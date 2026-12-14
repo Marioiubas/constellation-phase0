@@ -1,0 +1,294 @@
+schema: constellation.phase0.topology-build-manifest
+schema_version: 1
+program_version: v0.3+errata-v0.3.1
+issued_utc: "2026-08-21T00:00:00Z"
+manifest_id: phase0-lab-a-lab-b-build-v1
+state: BUILD_AUTHORIZED_OBSERVATION_PENDING
+
+scope:
+  benches: [LAB-A, LAB-B]
+  blueprint_classes: [H2, H4]
+  purpose:
+    - procure_and_assemble_reference_benches
+    - install_pinned_windows_and_toolchain
+    - generate_first_observed_topology_manifest
+    - begin_non_evidentiary_smoke_and_probe_scaffolding
+  excluded:
+    - g1_gate_credit_before_observed_manifest_acceptance
+    - performance_claims
+    - lab_c_rejection_evidence
+    - phase1_product_build
+
+authority:
+  engineering_build_authorized: true
+  procurement_bom_technically_approved: true
+  fiscal_or_purchase_order_approval: OUTSIDE_THIS_MANIFEST
+  g1_measurement_evidence_authorized: false
+  external_outreach_send_authorized: false
+  authority_source: current_session_explicit_program_owner_instruction
+  instruction: "drop the lab a lab b topology manifest so that the team can start building"
+
+global_controls:
+  motherboard_model: ASUS ProArt X870E-CREATOR WIFI
+  no_risers: true
+  local_console_measurement_only: true
+  windows:
+    edition: Windows 11 Pro
+    version: 25H2
+    pinned_build: "26200.9168"
+    cumulative_update: KB5121003
+    updates_paused_after_image_capture: true
+  memory:
+    capacity_gib: 64
+    population: "2 x 32 GiB UDIMM"
+    overclocking: disabled
+    lab_a_data_rate_mt_s: 5600
+    lab_b_data_rate_mt_s: 5200
+    rule: "Run at the CPU-supported non-OC data rate; record trained rate and timings."
+  storage:
+    device_class: "2 TB or larger NVMe SSD"
+    placement: M.2_1
+    attach_point: cpu
+    hard_rule: "M.2_2 MUST remain empty on both benches."
+    rationale: "On LAB-A, M.2_2 shares lanes with PCIEX16(G5)_2 and can degrade x8/x8 to x8/x4; on LAB-B it is unsupported with the 8700G."
+  chassis:
+    requirement: "Full tower with at least 8 horizontal expansion slots, unobstructed front intake, and room for a 360 mm radiator."
+    reference_model: Fractal Design Meshify 2 XL
+    risers_or_vertical_gpu_mounts: prohibited
+  power:
+    requirement: "1200 W ATX 3.1 PSU, native 12V-2x6, and at least four independent PCIe 8-pin leads."
+    reference_class: "Seasonic VERTEX GX-1200 or equivalent"
+    daisy_chained_gpu_power: prohibited
+  cooling:
+    cpu: "360 mm AIO or equivalent sustained-load cooler"
+    case_fans: "minimum 3 front intake + 1 rear exhaust; fixed curves during measurement"
+    ambient_target_c: 25
+    ambient_tolerance_c: 3
+  displays:
+    primary: "4K 144 Hz VRR, connected to the designated primary dGPU"
+    control: "1080p 60 Hz fixed refresh"
+    remote_present_testing: prohibited
+  firmware:
+    bios_policy: "Flash latest non-beta release available at bench acceptance, record version and image SHA-256, then freeze."
+    csm: disabled
+    secure_boot: enabled
+    above_4g_decoding: enabled
+    resizable_bar_baseline: enabled
+    expo_xmp: disabled
+  evidence_discipline:
+    build_values_are_expected_not_observed: true
+    result_sets_require_observed_manifest_hash: true
+    physical_change_invalidates_manifest: true
+    driver_change_requires_recalibration: true
+
+benches:
+  LAB-A:
+    class: H2
+    role: primary_serviceable_heterogeneous_bench
+    planned_hardware:
+      cpu:
+        model: AMD Ryzen 7 9700X
+        expected_native_pcie: "PCIe 5.0; 28 total / 24 usable lanes"
+        integrated_graphics: disabled_in_bios
+      motherboard:
+        model: ASUS ProArt X870E-CREATOR WIFI
+        chipset: AMD X870E
+      gpu_primary:
+        model: NVIDIA GeForce RTX 5070 Founders Edition
+        architecture: Blackwell
+        vram: "12 GB GDDR7"
+        form_factor: "242 mm, 2-slot"
+        power_w: 250
+        slot: PCIEX16(G5)_1
+        slot_source: cpu
+        slot_capability: "PCIe 5.0 x8 when both CPU graphics slots populated"
+        endpoint_capability_expected: "PCIe 5.0 x16 endpoint"
+        negotiated_under_load_expected: "PCIe 5.0 x8"
+        display_owner: true
+      gpu_secondary:
+        model: ASUS ProArt GeForce RTX 4060 Ti OC 16GB
+        sku: PROART-RTX4060TI-O16G
+        architecture: Ada_Lovelace
+        vram: "16 GB GDDR6"
+        form_factor: "300 x 120 x 50 mm, 2.5-slot"
+        slot: PCIEX16(G5)_2
+        slot_source: cpu
+        slot_capability: "PCIe 5.0 x8 when M.2_2 is empty"
+        endpoint_capability_expected: "PCIe 4.0 x8"
+        negotiated_under_load_expected: "PCIe 4.0 x8"
+        display_owner: false
+      nvme:
+        slot: M.2_1
+        expected_link: "CPU-attached PCIe 5.0 x4"
+      forbidden_population:
+        - M.2_2
+        - PCIEX16(G4)_3
+        - any_pcie_riser
+    expected_topology:
+      root: AMD_Ryzen_7_9700X_root_complex
+      children:
+        - "PCIEX16(G5)_1 -> RTX 5070 FE; expected Gen5 x8 under load"
+        - "PCIEX16(G5)_2 -> RTX 4060 Ti 16GB; expected Gen4 x8 under load"
+        - "M.2_1 -> CPU-attached NVMe; expected Gen5 x4"
+        - "X870E chipset uplink -> platform I/O only; no benchmark storage"
+      cross_adapter_placement_contract: system_memory_L0
+      route_bandwidth_latency_copy_count: OBSERVATION_REQUIRED
+    hard_acceptance_rules:
+      - "Both GPUs enumerate as distinct DXGI adapters."
+      - "Both parent-bridge chains terminate at CPU-attached root ports, not the chipset."
+      - "Under load, the primary negotiates Gen5 x8 and the secondary Gen4 x8; any narrower link is fail-closed pending diagnosis."
+      - "No thermal throttling during the pre-session sanity workload."
+
+  LAB-B:
+    class: H4
+    role: second_serviceable_heterogeneous_bench
+    planned_hardware:
+      cpu:
+        model: AMD Ryzen 7 8700G
+        expected_native_pcie: "PCIe 4.0; 20 total / 16 usable lanes"
+        integrated_graphics:
+          model: AMD Radeon 780M
+          role: secondary_adapter
+          enabled_in_bios: true
+          uma_frame_buffer: "Set explicit 4 GiB if firmware exposes the option; otherwise Auto and record actual."
+      motherboard:
+        model: ASUS ProArt X870E-CREATOR WIFI
+        chipset: AMD X870E
+        cpu_specific_slot_rule: "Only PCIEX16(G5)_1 is enabled, at PCIe 4.0 x8; PCIEX16(G5)_2 is disabled."
+      gpu_primary:
+        model: SAPPHIRE PULSE AMD Radeon RX 7600 XT 16GB
+        architecture: RDNA_3
+        vram: "16 GB GDDR6"
+        form_factor: "250 x 129.25 x 44.56 mm, 2.2-slot"
+        board_power_w: 192
+        slot: PCIEX16(G5)_1
+        slot_source: cpu
+        endpoint_capability: "PCIe 4.0 x8"
+        negotiated_under_load_expected: "PCIe 4.0 x8"
+        display_owner: true
+      gpu_secondary:
+        model: AMD Radeon 780M integrated graphics
+        memory: system_DRAM_UMA
+        display_owner_baseline: false
+      nvme:
+        slot: M.2_1
+        expected_link: "CPU-attached PCIe 4.0 x4"
+      forbidden_population:
+        - M.2_2
+        - PCIEX16(G5)_2
+        - PCIEX16(G4)_3
+        - any_pcie_riser
+    expected_topology:
+      root: AMD_Ryzen_7_8700G_package
+      children:
+        - "Integrated Radeon 780M -> system DRAM/UMA"
+        - "PCIEX16(G5)_1 -> RX 7600 XT; expected Gen4 x8 under load"
+        - "M.2_1 -> CPU-attached NVMe; expected Gen4 x4"
+        - "X870E chipset uplink -> platform I/O only; no benchmark storage"
+      cross_adapter_placement_contract: system_memory_L0
+      route_bandwidth_latency_copy_count: OBSERVATION_REQUIRED
+    hard_acceptance_rules:
+      - "The RX 7600 XT and Radeon 780M enumerate as distinct DXGI adapters."
+      - "The RX 7600 XT parent-bridge chain terminates at a CPU-attached root port."
+      - "Under load, the RX 7600 XT negotiates Gen4 x8; any narrower link is fail-closed pending diagnosis."
+      - "The primary 4K display is attached to the RX 7600 XT for baseline measurements."
+      - "No thermal throttling during the pre-session sanity workload."
+
+post_assembly_observation_template:
+  required_for_each_bench:
+    identity:
+      bench_asset_tag: null
+      assembler: null
+      assembly_completed_utc: null
+      chassis_serial: null
+      motherboard_serial: null
+      cpu_serial_or_batch: null
+      gpu_serials: []
+      psu_serial: null
+    firmware:
+      bios_version: null
+      bios_image_sha256: null
+      settings_export_or_photos_sha256: null
+    operating_system:
+      edition: null
+      version: null
+      build: null
+      installed_updates: []
+      system_image_sha256: null
+    topology:
+      physical_population_photo_sha256: null
+      board_block_diagram_sha256: null
+      setupapi_parent_bridge_chains: []
+      dxgi_adapters: []
+      adapter_luids: []
+      pci_vendor_device_subsystem_revision_ids: []
+      negotiated_links_idle: []
+      negotiated_links_under_load: []
+      resizable_bar_state: null
+      hags_state: null
+      vbs_hvci_state: null
+      display_attachment: null
+    software_fingerprint:
+      nvidia_driver: null
+      amd_driver: null
+      directx_agility_sdk: null
+      dxc: null
+      pix: null
+      presentmon: null
+      gpuview_wpr: null
+      hwinfo64: null
+    sanity:
+      spinning_cube_copy_loop_result: null
+      gpu_clock_band: null
+      thermal_throttle_observed: null
+      device_removal_or_validation_error: null
+    hashes:
+      topology_probe_json_sha256: null
+      complete_observed_manifest_sha256: null
+
+state_machine:
+  BUILD_AUTHORIZED_OBSERVATION_PENDING:
+    allowed:
+      - order_components_under_normal_budget_controls
+      - assemble
+      - flash_and_freeze_bios
+      - install_and_pin_os
+      - implement_and_run_topology_probe
+      - run_non_evidentiary_sanity_checks
+    transition_to: TOPOLOGY_ACCEPTED_G1_READY
+    requires:
+      - all_post_assembly_fields_complete_or_explicitly_not_applicable
+      - topology_probe_hash_present
+      - hard_acceptance_rules_pass
+      - independent_manifest_review
+  TOPOLOGY_ACCEPTED_G1_READY:
+    allowed:
+      - controlled_g1_measurements
+    note: "LAB-C remains mandatory for the separate rejection track; LAB-A + LAB-B alone cannot complete the Phase 0 gate."
+
+substitution_control:
+  motherboard: "No substitution without a vendor block diagram and CPU-attached x8/x8 support for LAB-A."
+  lab_a_primary_gpu: "RTX 5070 only; prefer the 2-slot Founders Edition. Any AIB change requires recorded dimensions, endpoint link, power, and cooling review."
+  lab_a_secondary_gpu: "Must remain RTX 4060 Ti 16GB, PCIe 4.0 x8. AIB model may change only after clearance and power review."
+  lab_b_apu: "Ryzen 7 8700G required; do not substitute 8500G/8300G because the board exposes only x4 for those CPUs."
+  lab_b_dgpu: "RX 7600 XT 16GB required unless a formal manifest revision names the replacement."
+  storage: "M.2_1 only. Never populate M.2_2."
+
+sources:
+  - name: ASUS_ProArt_X870E_Creator_technical_specification
+    url: https://www.asus.com/motherboards-components/motherboards/proart/proart-x870e-creator-wifi/techspec/
+  - name: AMD_Ryzen_7_9700X_specification
+    url: https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html
+  - name: AMD_Ryzen_7_8700G_specification
+    url: https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-7-8700g.html
+  - name: NVIDIA_RTX_5070_family_specification
+    url: https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/
+  - name: ASUS_ProArt_RTX_4060_Ti_16GB_specification
+    url: https://www.asus.com/us/motherboards-components/graphics-cards/proart/proart-rtx4060ti-o16g/techspec/
+  - name: ASUS_PCIe_interface_width_guidance
+    url: https://www.asus.com/me-en/support/faq/1055579/
+  - name: Sapphire_RX_7600_XT_16GB_specification
+    url: https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7600-xt-16g-gddr6
+  - name: Microsoft_Windows_11_release_information
+    url: https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
+

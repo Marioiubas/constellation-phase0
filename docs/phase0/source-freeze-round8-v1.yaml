@@ -1,0 +1,119 @@
+schema: constellation.phase0.source-freeze
+schema_version: 1
+freeze_id: source-freeze-round8-v1
+recorded_utc: "2026-09-03T17:18:16Z"
+ruling: SOURCE-LEVEL PASS — source freeze approved for the exact Round-8 digests
+authority_source: board ruling in session (program owner)
+
+# Any byte change to a frozen file voids this freeze and requires a new
+# ruling. The bench MUST verify these digests before building (step 0).
+frozen_files:
+  tools/observed_manifest.py:        f421928e5e14dd7934956391b7a3af6cca2880a61b52b39d8db7c4bd1ed01f5b
+  tests/test_observed_manifest.py:   29755aa4330f28772f6ee6baee2aae20495b16ffc1a429fcdce25371ad393bd1
+  tests/raw_json_sweep.py:           66ad405da01b52fe29e4c619ff1e3d7749888b027b8b528a42d432f10c5e3fde
+  tools/probe/constellation_probe.cpp: 6b748b70eba244874e835322238dec88a7cef932fda644e9efe9b082b4c1f002
+  tools/probe/CMakeLists.txt:        bba70ac10605f4f75b796c9b091ddd0e31332638d00f8122405596cfca29534d
+  tools/probe/README.md:             2389b96cba1b6d4199352c8389ff433cf416021943d8b2c2559b242da8f60235
+working_tree_verified_utc: "2026-09-03T17:18:16Z"   # shasum -c against the six digests: OK
+
+independent_verification_at_ruling:
+  checksums_match: true
+  python_compilation: PASS
+  test_suite: "155/155 PASS"
+  raw_byte_sweep: "576 cases, 0 violations"
+  verified_properties: [strict parser, report wording, output finiteness, probe 1.2.0 pin]
+recorded_scope:
+  - "Direct calls to validate() must supply JSON-domain dictionaries; the supported CLI path enforces this strictly."
+probe_version_pin: constellation-probe/1.2.0
+
+# ---------------------------------------------------------------------------
+# NEXT TASK: Windows Release bench acceptance (executed ON THE BENCH; nothing
+# below can be run from the macOS development machine). Evidence fields are
+# null until the operator fills them; the reviewer verifies each one.
+# ---------------------------------------------------------------------------
+bench_acceptance:
+  bench: null                              # LAB-A | LAB-B
+  operator: null
+  session_id: null                         # e.g. S2026-09-XX-A (same for both captures)
+
+  step0_verify_frozen_sources:
+    command: |
+      foreach ($f in "tools\observed_manifest.py","tests\test_observed_manifest.py","tests\raw_json_sweep.py","tools\probe\constellation_probe.cpp","tools\probe\CMakeLists.txt","tools\probe\README.md") {
+        "{0}  {1}" -f (Get-FileHash -Algorithm SHA256 $f).Hash.ToLower(), $f }
+    expected: all six digests equal frozen_files above (any mismatch = STOP; the freeze is void)
+    evidence: { all_match: null }
+
+  step1_build:
+    command: |
+      # VS2022 x64 Native Tools prompt, from the repo root
+      cmake -B build -S tools\probe
+      cmake --build build --config Release 2>&1 | Tee-Object -FilePath build\build.log
+      Select-String -Path build\build.log -Pattern "warning C","error C" | Measure-Object
+    expected: "exit 0; /W4 /permissive- (set by CMakeLists); errors = 0; warning count RECORDED (no /WX)"
+    evidence: { build_exit_code: null, warning_count: null, error_count: null,
+                build_log_sha256: null, compiler_version: null }
+
+  step2_hash_executable:
+    command: (Get-FileHash -Algorithm SHA256 build\Release\constellation_probe.exe).Hash.ToLower()
+    evidence: { exe_sha256: null }
+
+  step3_embedded_self_hash_matches:
+    command: |
+      build\Release\constellation_probe.exe --json probe_idle.json --session <SESSION> --condition idle
+      (Get-Content probe_idle.json -Raw | ConvertFrom-Json).probe_binary_sha256
+    expected: equal to step2 exe_sha256 (lowercase). The validator re-enforces this in step 6 via --expected-probe-sha256.
+    evidence: { embedded_sha256: null, matches_step2: null }
+
+  step4_negative_cli_checks:            # README "Bench acceptance checklist" 3, 4, 6
+    checks:
+      - name: json_without_session_or_condition
+        command: build\Release\constellation_probe.exe --json x.json; $LASTEXITCODE
+        expected_exit: 2
+        observed_exit: null
+      - name: json_to_unwritable_path
+        command: build\Release\constellation_probe.exe --json Z:\nonexistent\x.json --session T --condition idle; $LASTEXITCODE
+        expected_exit: 4
+        observed_exit: null
+      - name: drift_flag_fails_closed_and_never_prints_PASS
+        command: |
+          $o = build\Release\constellation_probe.exe --drift-topology probe_idle.json 2>&1; $LASTEXITCODE
+          ($o | Select-String -Pattern "PASS" | Measure-Object).Count
+        expected_exit: 2
+        expected_pass_lines: 0
+        observed_exit: null
+        observed_pass_lines: null
+      - name: verify_alias_fails_closed
+        command: build\Release\constellation_probe.exe --verify probe_idle.json; $LASTEXITCODE
+        expected_exit: 2
+        observed_exit: null
+    not_testable_on_a_populated_bench: [zero_adapter_enumeration_exit_3, hostname_failure_exit_5]
+
+  step5_capture_session_bound_pair:
+    command: |
+      build\Release\constellation_probe.exe --json probe_idle.json --session <SESSION> --condition idle
+      # start the sanity workload (spinning-cube + copy loop), let it settle
+      build\Release\constellation_probe.exe --json probe_load.json --session <SESSION> --condition load
+      Get-FileHash -Algorithm SHA256 probe_idle.json, probe_load.json
+    expected: same session_id and host_name, idle strictly before load, same boot (LUIDs), same embedded hash
+    evidence: { probe_idle_sha256: null, probe_load_sha256: null, idle_captured_utc: null, load_captured_utc: null }
+
+  step6_validate_with_external_hash:
+    command: |
+      python tools\observed_manifest.py --emit-operator-template <BENCH> > operator.json   # fill EVERY field
+      python tools\observed_manifest.py --bench <BENCH> --probe-idle probe_idle.json --probe-load probe_load.json --operator operator.json --expected-probe-sha256 <step2 exe_sha256> --out observed_<BENCH>.json
+      python tools\observed_manifest.py --check observed_<BENCH>.json
+    expected: "mechanical validation: PASS; --check: canonical + detached PASS; exit 0"
+    evidence: { validator_exit_code: null, checks_total: null, checks_failed: null,
+                observed_manifest_sha256: null, detached_sha256_file_present: null,
+                operator_json_sha256: null }
+
+  step7_independent_conformance_review:
+    submit: [observed_<BENCH>.json, observed_<BENCH>.json.sha256, probe_idle.json, probe_load.json, operator.json, build\build.log, this file with evidence filled]
+    reviewer_must_confirm: [step0 digests, exe hash == embedded hash == --expected-probe-sha256 in manifest, negative exit codes, attach classification against the recorded bridge chains, serials/photos against the physical bench]
+    evidence: { reviewer: null, reviewed_utc: null, verdict: null }
+
+gates_after_bench_acceptance:
+  topology_accepted_g1_ready: NOT_GRANTED_UNTIL_ALL_STEPS_PASS_AND_REVIEW
+  g1_credit: NONE
+  m2_m5_outreach: SEND_LOCKED
+  lab_c: REQUIRED_NOT_AUTHORIZED

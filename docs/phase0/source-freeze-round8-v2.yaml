@@ -1,0 +1,136 @@
+schema: constellation.phase0.source-freeze
+schema_version: 2
+freeze_id: source-freeze-round8-v2
+supersedes: source-freeze-round8-v1        # v1 is HOLD — PATCH REQUIRED; do not use it on the bench
+recorded_utc: "2026-09-20T12:39:13Z"
+ruling_basis: >
+  Source freeze remains valid (SOURCE-LEVEL PASS for the exact Round-8 digests);
+  the v1 bench-acceptance RECORD was ruled HOLD on six protocol findings. v2
+  carries protocol-only corrections. The six source digests are unchanged and no
+  new source ruling is required. No bench acceptance or G1 status is granted by
+  this record.
+authority_source: board ruling in session (program owner)
+
+frozen_files:                              # unchanged from v1; working tree re-verified before issuing v2
+  tools/observed_manifest.py:          f421928e5e14dd7934956391b7a3af6cca2880a61b52b39d8db7c4bd1ed01f5b
+  tests/test_observed_manifest.py:     29755aa4330f28772f6ee6baee2aae20495b16ffc1a429fcdce25371ad393bd1
+  tests/raw_json_sweep.py:             66ad405da01b52fe29e4c619ff1e3d7749888b027b8b528a42d432f10c5e3fde
+  tools/probe/constellation_probe.cpp: 6b748b70eba244874e835322238dec88a7cef932fda644e9efe9b082b4c1f002
+  tools/probe/CMakeLists.txt:          bba70ac10605f4f75b796c9b091ddd0e31332638d00f8122405596cfca29534d
+  tools/probe/README.md:               2389b96cba1b6d4199352c8389ff433cf416021943d8b2c2559b242da8f60235
+working_tree_verified_utc: "2026-09-20T12:39:13Z"
+probe_version_pin: constellation-probe/1.2.0
+recorded_scope:
+  - "Direct calls to validate() must supply JSON-domain dictionaries; the supported CLI path enforces this strictly."
+
+# The protocol is now EXECUTABLE, not prose: every evidence field is produced by
+# a command in the pinned script, every native exit code is checked immediately,
+# and any unexpected result aborts with the reason written to bench_evidence.json.
+protocol_script:
+  path: tools/probe/bench_acceptance.ps1
+  sha256: 7c6c4670262847fc94099c27ae51d248e2a2777c72c7c7b5221219618b9596b5                  # step 0 records the running script's own digest; the reviewer compares it to this value
+  script_revision: 2
+  verification_status_of_the_script_itself: >
+    Authored on macOS where no PowerShell is installed; it has NOT been executed
+    or parser-checked (a code-only bracket scan is balanced). Two independent
+    static reviews (PowerShell 7.4 semantics; protocol coverage of the six HOLD
+    findings) closed with minor findings only; every minor was applied in
+    revision 2: build.log write precedence, locale-independent compiler
+    gating (VCToolsVersion) with the banner recorded if matched, preflight
+    evidence file for step-0 aborts, a script-scope trap so unhandled errors
+    still record their reason, PYTHONUTF8/PYTHONIOENCODING so the validator
+    transcript is UTF-8, a previous operator.json is set aside and a fresh
+    template is required (post-fill hash must differ from the template),
+    every bundled artifact is re-hashed against its recorded digest, and a
+    bundle_seal.txt is written last after the inventory. Its first execution
+    is on the bench; any abort it raises on itself is a protocol defect to be
+    fixed in a v3 record — never worked around by hand-running steps.
+  invocation: |
+    pwsh -NoProfile -File tools\probe\bench_acceptance.ps1 -Bench <LAB-A|LAB-B> -Session <SESSION-ID>
+
+shell_contract:                            # finding 3
+  shell: "PowerShell 7.4 or later (pwsh.exe, PSEdition Core)"
+  developer_environment: "Visual Studio 2022 x64 developer environment imported into that pwsh (Enter-VsDevShell -Arch amd64, or 'Developer PowerShell for VS 2022' configured to launch pwsh)"
+  explicitly_not: ["Windows PowerShell 5.1", "Developer Command Prompt for VS 2022 (cmd.exe)"]
+  enforced_by_script: "refuses PSEdition != Core, version < 7.4, VSCMD_VER unset, VSCMD_ARG_TGT_ARCH != x64, or cl.exe/cmake.exe/python missing from PATH; records all of them"
+  file_encoding_rule: "every file the protocol writes goes through .NET UTF8Encoding(false) — never '>' (UTF-16LE under Windows PowerShell) and never Out-File -Encoding utf8 (BOM); operator.json is rejected if it carries a BOM"
+  references:
+    - https://learn.microsoft.com/en-us/visualstudio/ide/reference/command-prompt-powershell
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_error_handling
+
+findings_closed_by_v2:
+  1_step6_masked_validation_failure: >
+    The validator's exit code is captured into a variable on the line after the
+    call and gated BEFORE --check. On any nonzero exit the manifest and sidecar
+    the (frozen) validator wrote are renamed *.FAILED-<utc>, --check is never
+    run, and the session aborts. On exit 0 the script additionally asserts
+    mechanical_validation == "PASS", zero FAIL rows in the report array,
+    expected_probe_sha256 == the built executable's hash, and that the sidecar
+    value equals the manifest's bytes.
+  2_stale_evidence: >
+    Step 3 uses a distinct capture (selfhash_check.json, session SELFHASH-<utc>);
+    every expected output is removed before the command that produces it; a
+    pre-existing bundle directory aborts the run; every command's exit is
+    checked immediately by Invoke-Native and any unexpected exit aborts.
+  3_shell_contract: see shell_contract above.
+  4_evidence_without_producing_commands: >
+    All fields are produced mechanically — configure/build exits, separate
+    warning (warning C####) and error (error C####|LNK####|MSB####) counts,
+    compiler banner, cmake/python versions, build-log hash, vcxproj proof of
+    /W4 (WarningLevel Level4), /permissive- (ConformanceMode true) and static
+    CRT, exe hash and size, embedded hash, negative-check exits, capture exits
+    and hashes, operator.json hash after fill, validator exit, --check exit,
+    manifest hash, sidecar value, checks total/failed, bundle inventory.
+  5_reviewer_cannot_recompute_exe_hash: >
+    The bundle carries constellation_probe.exe, CMakeCache.txt, the generated
+    vcxproj, build.log, toolchain.txt (compiler/cmake/python/PowerShell/OS
+    build+UBR/VS env), all captures, operator.json, manifest + sidecar,
+    validator_output.txt, bench_evidence.json, the script and this record, plus
+    bundle_inventory.sha256 over every file.
+  6_environment_dependent_unwritable_path: >
+    Replaced by a deterministic target: a freshly created directory passed as
+    the --json output path (the probe's ofstream open fails → exit 4). The
+    script asserts the target is still a directory, that no entry appeared
+    inside it, and that no new entry appeared in the working directory.
+
+steps:                                     # name → expected exits → evidence keys written by the script
+  step0_environment_and_frozen_sources:
+    expected: all six digests match; shell contract satisfied
+    evidence: [powershell, vscmd_ver, vctools_version, target_arch, os_product, os_product_note, os_build, os_display, python_version, cmake_version, compiler_version, script_sha256, observed_digests, all_match]
+    abort_evidence: bench_evidence_preflight_<BENCH>_<SESSION>.json (written by any step-0 abort; later aborts write bench_evidence.json inside the bundle)
+  step1_build:
+    commands: ["cmake -B build -S tools\probe -G \"Visual Studio 17 2022\" -A x64", "cmake --build build --config Release"]
+    expected: both exit 0; error_count 0; vcxproj Level4 + ConformanceMode true
+    evidence: [configure_exit_code, build_exit_code, warning_count, warning_count_note, error_count, build_log_sha256, vcxproj_warning_level4, vcxproj_conformance_mode, vcxproj_static_crt]
+  step2_hash_executable:
+    evidence: [exe_sha256, exe_bytes]
+  step3_embedded_self_hash:
+    expected: capture exit 0; embedded == exe_sha256; probe_version == pin
+    evidence: [capture_exit_code, embedded_sha256, probe_version, matches_step2, selfhash_file_sha256]
+  step4_negative_cli_checks:
+    expected: {json_without_session: 2 and no file, json_to_directory: 4 and no entry created, drift_topology_flag: 2 and 0 PASS lines, verify_alias: 2 and 0 PASS lines}
+    not_testable_on_populated_bench: [zero_adapter_enumeration_exit_3, hostname_failure_exit_5]
+  step5_capture_session_bound_pair:
+    expected: both exits 0; same session_id/host_name; both embedded hashes == exe_sha256 (the validator applies the strict session/boot/time rules)
+    evidence: [idle_capture_exit_code, load_capture_exit_code, probe_idle_sha256, probe_load_sha256, idle_captured_utc, load_captured_utc, host_name, same_session_and_host, embedded_hash_both_match_exe]
+  step6_validate_with_external_hash:
+    expected: validator exit 0 (gated before --check); --check exit 0; mechanical_validation PASS; checks_failed 0
+    evidence: [operator_previous_file(if any), operator_previous_sha256(if any), operator_template_written_utc, operator_template_sha256, operator_filled_utc, operator_json_sha256 (must differ from the template), validator_exit_code, validator_output_sha256, check_exit_code, mechanical_validation, manifest_expected_sha, checks_total, checks_failed, observed_manifest_sha256, sidecar_sha256_value, quarantined(on failure)]
+  step7_bundle_for_independent_review:
+    submit: bundle_<BENCH>_<SESSION>/ (constellation_probe.exe, CMakeCache.txt, constellation_probe.vcxproj, build.log, toolchain.txt, selfhash_check.json, probe_idle.json, probe_load.json, operator.json, observed_<BENCH>.json, observed_<BENCH>.json.sha256, validator_output.txt, bench_evidence.json, bench_acceptance.ps1, source-freeze-round8-v2.yaml, bundle_inventory.sha256, bundle_seal.txt)
+    bundle_integrity: every copied artifact is re-hashed after the copy against the digest recorded when it was validated; the inventory covers every file except itself and the seal; bundle_seal.txt (inventory digest + COMPLETE status) is written last
+    reviewer_must_confirm:
+      - bundle_inventory.sha256 recomputes over every file; bundle_seal.txt carries the inventory's digest; bench_acceptance.ps1 digest == protocol_script.sha256; bench_evidence.json status == COMPLETE_PENDING_INDEPENDENT_REVIEW and every recorded artifact digest equals the bundled file's
+      - Get-FileHash of the bundled constellation_probe.exe == step2 exe_sha256 == every capture's probe_binary_sha256 == the manifest's expected_probe_sha256
+      - CMakeCache.txt/vcxproj show VS 17 2022, x64, Release, WarningLevel Level4, ConformanceMode true; build.log error_count 0 and the recorded warning count
+      - all recorded negative exits equal their expected values and the PASS-line counts are 0
+      - observed manifest: mechanical_validation PASS, zero FAIL rows, --check PASS; sidecar equals manifest bytes
+      - attach classification against the recorded bridge chains; serials and photos against the physical bench
+    evidence: [reviewer, reviewed_utc, verdict]   # filled by the reviewer, outside the script
+
+gates_after_bench_acceptance:
+  topology_accepted_g1_ready: NOT_GRANTED_UNTIL_ALL_STEPS_PASS_AND_REVIEW
+  g1_credit: NONE
+  m2_m5_outreach: SEND_LOCKED
+  lab_c: REQUIRED_NOT_AUTHORIZED

@@ -1,0 +1,3 @@
+# Byte-exact checkout. The frozen sources, the protocol record and the bench
+# script are pinned by SHA-256 over LF bytes; git must never rewrite them.
+* -text

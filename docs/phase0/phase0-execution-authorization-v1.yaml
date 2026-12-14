@@ -1,0 +1,78 @@
+schema: constellation.phase0.execution-authorization
+schema_version: 1
+issued_utc: "2026-08-21T00:00:00Z"
+authorization_id: phase0-execution-authorization-v1
+authority_source: current_session_explicit_program_owner_instruction
+authorized_by_role: program_owner
+authorized_by_name: null
+
+hardware_track:
+  status: AUTHORIZED_TO_BUILD
+  manifest: lab-a-lab-b-topology-build-manifest-v1.yaml
+  benches_authorized: [LAB-A, LAB-B]
+  actions_authorized:
+    - component_procurement_under_normal_budget_controls
+    - bench_assembly
+    - firmware_installation_and_freeze
+    - windows_11_installation_and_pin
+    - topology_probe_implementation
+    - topology_probe_execution
+    - non_evidentiary_sanity_testing
+  actions_not_yet_authorized:
+    - treating_planned_topology_as_observed
+    - claiming_g1_evidence_before_manifest_acceptance
+    - completing_g1_without_lab_c
+    - phase1_product_build
+  next_transition:
+    name: TOPOLOGY_ACCEPTED_G1_READY
+    requires:
+      - populated_post_assembly_observations
+      - topology_probe_json_and_sha256
+      - negotiated_link_checks_under_load
+      - setupapi_parent_bridge_chains
+      - independent_conformance_review
+
+market_outreach_track:
+  status: SEND_LOCKED
+  recipient_resolution_authorized: true
+  authenticated_route_preparation_authorized: true
+  drafting_authorized: false
+  external_send_authorized: false
+  reason: "Required sender identity, approved recipient IDs, authenticated EAC owner, BattlEye sender/sponsor, and publisher certification owner are unresolved."
+  required_confirmation:
+    sender:
+      legal_or_project_name: null
+      sender_name: null
+      role: null
+      email_domain: null
+    m2:
+      organization_list_approved: false
+      approved_ids: []
+      first_wave_ids: [P05, P08, P03, U01, U08, C01]
+    m5:
+      eac:
+        eos_organization: null
+        eos_product: null
+        route_owner: null
+      battleye:
+        route: license@battleye.com
+        sender_or_sponsor: null
+      publisher:
+        organization: Ubisoft
+        confirmed: false
+        certification_route_owner: null
+  unlock_rule: "A later explicit confirmation must populate the required fields and separately set external_send_authorized=true. This file does not self-authorize outreach."
+
+frozen_tracks:
+  architecture_design: FROZEN_V0_3
+  errata: FROZEN_V0_3_1
+  simulation_chain: FROZEN_PASS
+  reopening_rule: "Reopen only if observed lab evidence violates a declared stochastic, timing, topology, or carryover envelope; fail closed until reviewed."
+
+program_state_after_issue:
+  phase0_execution_support: ACTIVE
+  lab_a_lab_b_construction: ACTIVE
+  lab_c: REQUIRED_NOT_AUTHORIZED_BY_THIS_FILE
+  m2_m5_sending: LOCKED
+  g1_evidence_collection: PENDING_OBSERVED_TOPOLOGY_ACCEPTANCE
+  phase1: NOT_AUTHORIZED
