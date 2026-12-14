@@ -16,7 +16,7 @@
 use crate::api::*;
 use crate::kernels::{LaunchConfig, launch_config};
 use crate::queue::TicketTable;
-use crate::staging::Staging;
+use crate::staging::{Staging, TEARDOWN_TIMEOUT};
 use crate::util::resolve_launch;
 use constellation_core::device::helpers::check_supported;
 use constellation_core::{
@@ -29,9 +29,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-
-/// Deadline for host-immediate copies (`read`/`write`).
-const COPY_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, Copy)]
 struct Buf {
@@ -149,33 +146,6 @@ impl Inner {
         Ok(ptr + offset)
     }
 
-    /// Wait for the copy stream with a deadline.
-    pub(crate) fn finish_copy(&self, what: &str) -> Result<()> {
-        let start = Instant::now();
-        let mut spin = 0u32;
-        loop {
-            // SAFETY: stream created in `create`.
-            let rc = unsafe { (self.rt.hip_stream_query)(self.copy) };
-            match rc {
-                HIP_SUCCESS => return Ok(()),
-                HIP_ERROR_NOT_READY => {}
-                _ => return self.rt.check(rc, &self.label, what),
-            }
-            if start.elapsed() > COPY_TIMEOUT {
-                return Err(Error::Timeout {
-                    device: self.label.clone(),
-                    after: COPY_TIMEOUT,
-                });
-            }
-            spin += 1;
-            if spin < 64 {
-                std::thread::yield_now();
-            } else {
-                std::thread::sleep(Duration::from_micros(50));
-            }
-        }
-    }
-
     /// Run one resolved submission on the compute stream (worker thread).
     /// Returns the GPU-measured duration.
     fn run(&self, job: &Job, events: (HipEvent, HipEvent)) -> Result<Option<f64>> {
@@ -188,6 +158,27 @@ impl Inner {
             &self.label,
             "hipEventRecord(start)",
         )?;
+        let r = self.launch_all(job, end);
+        if r.is_err() {
+            // Launches 0..k-1 of this job may still be running: never post
+            // a Failed completion (after which the executor frees the
+            // job's buffers) while any of its kernels is on the GPU.
+            // SAFETY: stream owned by this device; result deliberately
+            // ignored (the original error is what we report).
+            unsafe {
+                (d.hip_stream_synchronize)(self.compute);
+            }
+        }
+        r?;
+        let mut ms = 0f32;
+        // SAFETY: both events recorded and complete.
+        let rc = unsafe { (d.hip_event_elapsed_time)(&mut ms, start, end) };
+        Ok((rc == HIP_SUCCESS).then_some(ms as f64 * 1e-3))
+    }
+
+    /// Enqueue every launch of `job`, record `end` and wait for it.
+    fn launch_all(&self, job: &Job, end: HipEvent) -> Result<()> {
+        let d = &self.rt;
         for l in &job.launches {
             let mut ptrs = l.ptrs;
             let mut params = l.params;
@@ -234,10 +225,7 @@ impl Inner {
                 "kernel execution",
             )?;
         }
-        let mut ms = 0f32;
-        // SAFETY: both events recorded and complete.
-        let rc = unsafe { (d.hip_event_elapsed_time)(&mut ms, start, end) };
-        Ok((rc == HIP_SUCCESS).then_some(ms as f64 * 1e-3))
+        Ok(())
     }
 }
 
@@ -248,23 +236,27 @@ impl Drop for Inner {
         if self.bind().is_err() {
             return;
         }
+        // Bounded waits: a hung GPU must never block shutdown. If either
+        // stream does not drain in time, every allocation, stream and the
+        // module are leaked -- freeing memory a hung kernel or copy still
+        // uses is undefined behaviour.
+        let idle = |s: HipStream| s.is_null() || self.stream_idle_within(s, TEARDOWN_TIMEOUT);
+        if !(idle(self.compute) && idle(self.copy)) {
+            return;
+        }
         let d = self.rt.clone();
         // SAFETY: every handle below was created by this Inner and is
         // released exactly once; the worker thread (the only other user)
-        // has exited because it holds an Arc to this Inner.
+        // has exited because it holds an Arc to this Inner; both streams
+        // are idle.
         unsafe {
-            if !self.compute.is_null() {
-                (d.hip_stream_synchronize)(self.compute);
-            }
             let bufs = std::mem::take(&mut *self.buffers.lock().unwrap_or_else(|p| p.into_inner()));
             for b in bufs.values() {
                 (d.hip_free)(b.ptr as *mut c_void);
             }
-            if !self.copy.is_null() && (d.hip_stream_query)(self.copy) == HIP_SUCCESS {
-                let mut st =
-                    std::mem::take(&mut *self.copy_lock.lock().unwrap_or_else(|p| p.into_inner()));
-                st.release(self);
-            }
+            let mut st =
+                std::mem::take(&mut *self.copy_lock.lock().unwrap_or_else(|p| p.into_inner()));
+            st.release(self);
             if !self.copy.is_null() {
                 (d.hip_stream_destroy)(self.copy);
             }
@@ -395,29 +387,35 @@ impl Device for HipDevice {
             })?
         };
         inner.bind()?;
-        // SAFETY: pointer allocated by hipMalloc and removed from the table.
-        let rc = unsafe { (inner.rt.hip_free)(b.ptr as *mut c_void) };
-        inner.rt.check(rc, &inner.label, "hipFree")
+        // Under the copy lock: deferred if a timed-out copy may touch it.
+        let mut st = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
+        st.free_device(inner, b.ptr)
     }
 
     fn write(&self, buf: BufferHandle, offset: u64, data: &[u8]) -> Result<()> {
         let inner = &self.inner;
+        // Copy lock first, then resolve the pointer while holding it: a
+        // concurrent `free` (which removes the handle, then takes the copy
+        // lock) can then never free the range between lookup and copy.
+        let mut st = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
         let dst = inner.buffer_range(buf, offset, data.len())?;
         if data.is_empty() {
             return Ok(());
         }
-        let mut st = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
         inner.bind()?;
         st.write(inner, dst, data)
     }
 
     fn read(&self, buf: BufferHandle, offset: u64, out: &mut [u8]) -> Result<()> {
         let inner = &self.inner;
+        // Copy lock first, then resolve the pointer while holding it: a
+        // concurrent `free` (which removes the handle, then takes the copy
+        // lock) can then never free the range between lookup and copy.
+        let mut st = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
         let src = inner.buffer_range(buf, offset, out.len())?;
         if out.is_empty() {
             return Ok(());
         }
-        let mut st = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
         inner.bind()?;
         st.read(inner, src, out)
     }

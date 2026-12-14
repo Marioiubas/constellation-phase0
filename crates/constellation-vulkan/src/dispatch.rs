@@ -47,14 +47,10 @@ pub fn group_counts(op: &Op, d: Dims, max: [u32; 3]) -> Result<[u32; 3]> {
 }
 
 /// Byte sizes a launch reads from each input and writes to its output
-/// (from the reference oracle's length rules), so a launch can be checked
-/// against the real buffer sizes before it reaches the GPU.
-pub fn required_bytes(op: &Op, d: Dims) -> (Vec<u64>, u64) {
-    let ins = reference::input_lens(op, d)
-        .into_iter()
-        .map(|n| n as u64 * 4)
-        .collect();
-    (ins, reference::output_len(op, d) as u64 * 4)
+/// (checked: `None` if the sizes overflow, or if any buffer exceeds
+/// `u32::MAX` elements, which the WGSL kernels' u32 indices cannot reach).
+pub fn required_bytes(op: &Op, d: Dims) -> Option<(Vec<u64>, u64)> {
+    reference::launch_bytes_u32(op, d)
 }
 
 /// Validate a launch against buffer sizes (`size_of(handle)`) and the
@@ -74,7 +70,13 @@ pub fn check_launch(
             launch.inputs.len()
         )));
     }
-    let (ins, out) = required_bytes(&launch.op, launch.dims);
+    let (ins, out) = required_bytes(&launch.op, launch.dims).ok_or_else(|| {
+        Error::InvalidArgument(format!(
+            "vulkan: {} at {:?} exceeds the 32-bit index range of the kernels",
+            kind.name(),
+            launch.dims
+        ))
+    })?;
     let bufs = launch.inputs.iter().zip(ins).chain([(&launch.output, out)]);
     for (h, need) in bufs {
         let have = size_of(h.0).ok_or_else(|| {
@@ -158,5 +160,20 @@ mod tests {
         assert!(check_launch(&l, short, u64::MAX).is_err());
         assert!(check_launch(&l, |_| None, u64::MAX).is_err());
         assert!(check_launch(&l, ok, 32).is_err());
+        // m * n * 4 wraps u64 to 0 at m = n = 2^31: rejected, not accepted.
+        let huge = Launch {
+            op: Op::SoftmaxRows,
+            dims: Dims {
+                m: 1 << 31,
+                n: 1 << 31,
+                k: 1,
+            },
+            inputs: vec![BufferHandle(1)],
+            output: BufferHandle(3),
+        };
+        assert!(matches!(
+            check_launch(&huge, ok, u64::MAX),
+            Err(Error::InvalidArgument(_))
+        ));
     }
 }

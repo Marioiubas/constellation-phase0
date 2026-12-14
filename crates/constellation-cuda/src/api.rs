@@ -101,6 +101,8 @@ dyn_api!(Driver {
     cu_module_unload = "cuModuleUnload": fn(CuModule) -> CuResult;
     cu_mem_alloc = "cuMemAlloc_v2": fn(*mut CuDevicePtr, usize) -> CuResult;
     cu_mem_free = "cuMemFree_v2": fn(CuDevicePtr) -> CuResult;
+    cu_mem_host_alloc = "cuMemHostAlloc": fn(*mut *mut c_void, usize, c_uint) -> CuResult;
+    cu_mem_free_host = "cuMemFreeHost": fn(*mut c_void) -> CuResult;
     cu_memcpy_htod_async = "cuMemcpyHtoDAsync_v2": fn(CuDevicePtr, *const c_void, usize, CuStream) -> CuResult;
     cu_memcpy_dtoh_async = "cuMemcpyDtoHAsync_v2": fn(*mut c_void, CuDevicePtr, usize, CuStream) -> CuResult;
     cu_stream_create = "cuStreamCreate": fn(*mut CuStream, c_uint) -> CuResult;

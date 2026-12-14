@@ -10,6 +10,7 @@ use ash::vk;
 use constellation_core::op::{BINDING_IN0, BINDING_IN1, BINDING_OUT, BINDING_PARAMS};
 use constellation_core::{BackendKind, Error, OpKind, Result, shaders};
 use std::collections::HashMap;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 /// One host-mapped buffer.
@@ -36,6 +37,16 @@ pub struct Context {
     pub pipelines: Mutex<HashMap<OpKind, vk::Pipeline>>,
     pub buffers: Mutex<HashMap<u64, Buf>>,
     pub name: String,
+    /// Set by the worker when a submission never completed: Drop then
+    /// leaks every object instead of waiting on a hung device.
+    pub hung: AtomicBool,
+    /// Set by the worker when a fence wait failed with a submission
+    /// possibly still pending: `free` then leaks allocations (the GPU may
+    /// still access them) instead of calling vkFreeMemory.
+    pub poisoned: AtomicBool,
+    /// Buffers freed while the context was poisoned or hung: kept alive
+    /// until Drop, which destroys them only once the device is idle.
+    pub graveyard: Mutex<Vec<Buf>>,
 }
 
 pub fn dev_err(name: &str, what: &str, e: vk::Result) -> Error {
@@ -117,6 +128,9 @@ impl Context {
             pipelines: Mutex::new(HashMap::new()),
             buffers: Mutex::new(HashMap::new()),
             name,
+            hung: AtomicBool::new(false),
+            poisoned: AtomicBool::new(false),
+            graveyard: Mutex::new(Vec::new()),
         })
     }
 
@@ -254,11 +268,23 @@ impl Drop for Context {
         // SAFETY: the worker thread has exited (it owns an Arc<Context>), so
         // nothing else uses these objects. A hung GPU makes
         // vkDeviceWaitIdle return DEVICE_LOST rather than block forever on
-        // conformant drivers.
+        // conformant drivers. If the worker saw a submission that never
+        // completed, everything is leaked instead (bounded shutdown).
+        if *self.hung.get_mut() {
+            return;
+        }
         unsafe {
-            let _ = self.device.device_wait_idle();
+            let idle = self.device.device_wait_idle().is_ok();
+            if !idle && *self.poisoned.get_mut() {
+                // Pending work may still reference these objects.
+                return;
+            }
             let bufs = std::mem::take(self.buffers.get_mut().unwrap_or_else(|p| p.into_inner()));
             for b in bufs.values() {
+                self.destroy_buffer(b);
+            }
+            let dead = std::mem::take(self.graveyard.get_mut().unwrap_or_else(|p| p.into_inner()));
+            for b in &dead {
                 self.destroy_buffer(b);
             }
             let pipes = std::mem::take(self.pipelines.get_mut().unwrap_or_else(|p| p.into_inner()));

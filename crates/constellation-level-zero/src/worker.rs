@@ -128,6 +128,8 @@ struct Recorder {
     list: H,
     fence: H,
     kernels: Kernels,
+    /// Executed and the fence not yet seen signalled.
+    in_flight: bool,
 }
 
 impl Recorder {
@@ -163,14 +165,25 @@ impl Recorder {
                 kernels: Kernels {
                     map: HashMap::new(),
                 },
+                in_flight: false,
             })
         }
     }
 
     fn destroy(&mut self, ctx: &ZeContext) {
-        // SAFETY: called once, at thread exit.
+        // SAFETY: called once, at thread exit. Destroying a list, fence or
+        // kernel the device may still use is undefined behaviour, so if the
+        // queue does not go idle in time everything is leaked and the
+        // context is marked hung (its Drop then leaks too), mirroring the
+        // Vulkan backend.
         unsafe {
-            let _ = (ctx.api.zeCommandQueueSynchronize)(ctx.queue, 5_000_000_000);
+            let idle = (ctx.api.zeCommandQueueSynchronize)(ctx.queue, 5_000_000_000)
+                == ze::ZE_RESULT_SUCCESS;
+            if !idle {
+                ctx.hung.store(true, Ordering::Release);
+                return;
+            }
+            self.in_flight = false;
             self.kernels.destroy(ctx);
             (ctx.api.zeFenceDestroy)(self.fence);
             (ctx.api.zeCommandListDestroy)(self.list);
@@ -185,10 +198,24 @@ pub fn run(
     shutdown: Arc<AtomicBool>,
 ) {
     let mut rec = Recorder::new(&ctx);
+    // Set when a fence wait failed with the list possibly still executing:
+    // the list/fence are never reset or reused after that, and every later
+    // job fails with the same error.
+    let mut poisoned: Option<Error> = None;
     for job in rx.iter() {
-        let result = match rec.as_mut() {
-            Ok(r) => execute(&ctx, r, &job.work, &shutdown),
-            Err(e) => Err(e.clone()),
+        let result = match (rec.as_mut(), &poisoned) {
+            (_, Some(e)) => Err(e.clone()),
+            (Ok(r), None) => {
+                let res = execute(&ctx, r, &job.work, &shutdown);
+                if let Err(e) = &res
+                    && r.in_flight
+                {
+                    poisoned = Some(e.clone());
+                    ctx.poisoned.store(true, Ordering::Release);
+                }
+                res
+            }
+            (Err(e), None) => Err(e.clone()),
         };
         let status = match result {
             Ok(()) => CompletionStatus::Ok,
@@ -322,9 +349,13 @@ fn execute(
             "zeCommandQueueExecuteCommandLists",
             (api.zeCommandQueueExecuteCommandLists)(ctx.queue, 1, lists.as_ptr(), rec.fence),
         )?;
+        rec.in_flight = true;
         loop {
             match (api.zeFenceHostSynchronize)(rec.fence, 50_000_000) {
-                ze::ZE_RESULT_SUCCESS => return Ok(()),
+                ze::ZE_RESULT_SUCCESS => {
+                    rec.in_flight = false;
+                    return Ok(());
+                }
                 ze::ZE_RESULT_NOT_READY => {
                     if shutdown.load(Ordering::Acquire) {
                         return Err(Error::device(
@@ -333,7 +364,18 @@ fn execute(
                         ));
                     }
                 }
-                r => return Err(ze_err(&ctx.name, "zeFenceHostSynchronize", r)),
+                // Never OutOfMemory: the list may still be executing, so the
+                // fault must be sticky (executor gives up on the device and
+                // defers its buffers).
+                r => {
+                    return Err(Error::device(
+                        &ctx.name,
+                        format!(
+                            "zeFenceHostSynchronize failed with work in flight: {}",
+                            ze::result_name(r)
+                        ),
+                    ));
+                }
             }
         }
     }

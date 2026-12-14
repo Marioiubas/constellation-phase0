@@ -93,3 +93,22 @@ def test_raw_api_only_touches_its_own_idle_buffers(rt):
     other.free(h)
     with pytest.raises(cst.ConstellationError):
         dev.free(h)  # double free refused
+
+
+def test_huge_read_raises_instead_of_aborting(rt):
+    # An absurd byte count must raise (fallible host allocation), never
+    # abort the interpreter in the Rust allocator.
+    dev = rt.device(0)
+    h = dev.alloc(16)
+    try:
+        with pytest.raises(cst.ConstellationError):
+            dev._d.read(h, 1 << 62, 0)
+        # A size the allocator would grant lazily (64 GiB) must be refused
+        # by the range check before any host memory is touched.
+        with pytest.raises(cst.ConstellationError):
+            dev._d.read(h, 1 << 36, 0)
+        with pytest.raises(cst.ConstellationError):
+            dev._d.read(h, 16, 4)  # in-range size, out-of-range offset
+        assert len(dev.read(h, 4, as_numpy=False)) == 4
+    finally:
+        dev.free(h)

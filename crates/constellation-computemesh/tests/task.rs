@@ -163,3 +163,22 @@ fn run_task_errors_on_malformed_files() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// result.json must be a faithful copy of the summary: f64 timings parse
+/// back bit-exactly (serde_json `float_roundtrip`; without it these values
+/// came back 1 ulp off and `run_task_writes_collectable_results` flaked).
+#[test]
+fn f64_timings_round_trip_exactly_through_json() {
+    let vals = [
+        0.000056500000000000005f64,
+        0.000047666999999999996,
+        0.00005650000000000001,
+        1.0 / 3.0,
+        123.456_789_012_345_67,
+    ];
+    for v in vals {
+        let s = serde_json::to_string(&v).unwrap();
+        let back: f64 = serde_json::from_str(&s).unwrap();
+        assert_eq!(back.to_bits(), v.to_bits(), "{v:e} -> {s} -> {back:e}");
+    }
+}

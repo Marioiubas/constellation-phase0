@@ -267,7 +267,8 @@ fn wgsl_kernels_match_reference_on_apple_gpu() {
         let mut want = vec![0.0; reference::output_len(&op, d)];
         reference::execute(&op, d, &ins, &mut want).unwrap();
         let got = gpu.run(op, d, &inputs, want.len());
-        let (rtol, atol) = reference::tolerance(&op, d, &ins);
+        let (rtol, atol) =
+            reference::tolerance_for(&op, d, &ins, reference::Accumulation::Strided256);
         assert!(
             reference::allclose(&got, &want, rtol, atol),
             "{} {d:?}: first mismatch {:?} (rtol {rtol}, atol {atol})",
@@ -277,4 +278,34 @@ fn wgsl_kernels_match_reference_on_apple_gpu() {
         covered.insert(op.kind());
     }
     assert_eq!(covered.len(), OpKind::ALL.len(), "every op exercised");
+}
+
+/// Edge case of the reference contract: a row of all -FLT_MAX has max
+/// -FLT_MAX and softmax 1/n (a finite max seed one ulp above -FLT_MAX would
+/// produce NaN).
+#[test]
+fn wgsl_softmax_all_min_row_matches_reference() {
+    let Some(device) = MTLCreateSystemDefaultDevice() else {
+        panic!("no Metal device on this Mac");
+    };
+    let queue = device.newCommandQueue().expect("queue");
+    let gpu = Gpu { device, queue };
+    let d = Dims { m: 2, n: 300, k: 1 };
+    let mut x = vec![f32::MIN; 300];
+    x.extend(reference::test_data(300, 5));
+    let mut want = vec![0.0; 600];
+    reference::execute(&Op::SoftmaxRows, d, &[&x], &mut want).unwrap();
+    let got = gpu.run(Op::SoftmaxRows, d, &[x.clone()], want.len());
+    assert!(got.iter().all(|v| v.is_finite()), "NaN/inf in output");
+    let (rtol, atol) = reference::tolerance_for(
+        &Op::SoftmaxRows,
+        d,
+        &[&x],
+        reference::Accumulation::Strided256,
+    );
+    assert!(
+        reference::allclose(&got, &want, rtol, atol),
+        "{:?}",
+        reference::first_mismatch(&got, &want, rtol, atol)
+    );
 }

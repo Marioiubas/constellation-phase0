@@ -156,7 +156,10 @@ void cst_relu(uint3 gid : SV_GroupID, uint3 tid : SV_GroupThreadID)
 }
 
 // ---- matmul: out[m,n] = a[m,k] * b[k,n], 16x16 shared-memory tiles -------
-// Tile loops depend only on the group id, so every barrier is uniform.
+// Every loop that contains a barrier has a trip count computed from cbuffer
+// values only (never from SV_GroupID), so FXC's uniformity analysis cannot
+// reject the barriers (X3663). Out-of-range tiles are masked with `live`;
+// only loads/stores are guarded, never the barriers.
 
 [numthreads(CST_TILE, CST_TILE, 1)]
 void cst_matmul(uint3 gid : SV_GroupID, uint3 tid : SV_GroupThreadID)
@@ -164,8 +167,13 @@ void cst_matmul(uint3 gid : SV_GroupID, uint3 tid : SV_GroupThreadID)
     uint tiles_m = cst_ceil_div(p_m, CST_TILE);
     uint tiles_n = cst_ceil_div(p_n, CST_TILE);
     uint tiles_k = cst_ceil_div(p_k, CST_TILE);
-    [loop] for (uint tr = gid.y; tr < tiles_m; tr += d_groups_y) {
-        [loop] for (uint tc = gid.x; tc < tiles_n; tc += d_groups_x) {
+    uint iters_m = cst_ceil_div(tiles_m, d_groups_y);
+    uint iters_n = cst_ceil_div(tiles_n, d_groups_x);
+    [loop] for (uint im = 0; im < iters_m; ++im) {
+        uint tr = gid.y + im * d_groups_y;
+        [loop] for (uint jn = 0; jn < iters_n; ++jn) {
+            uint tc = gid.x + jn * d_groups_x;
+            bool live = tr < tiles_m && tc < tiles_n;
             uint row = tr * CST_TILE + tid.y;
             uint col = tc * CST_TILE + tid.x;
             float acc = 0.0f;
@@ -174,8 +182,8 @@ void cst_matmul(uint3 gid : SV_GroupID, uint3 tid : SV_GroupThreadID)
                 uint br = t * CST_TILE + tid.y;
                 float av = 0.0f;
                 float bv = 0.0f;
-                if (row < p_m && ac < p_k) { av = cst_in0[row * p_k + ac]; }
-                if (br < p_k && col < p_n) { bv = cst_in1[br * p_n + col]; }
+                if (live && row < p_m && ac < p_k) { av = cst_in0[row * p_k + ac]; }
+                if (live && br < p_k && col < p_n) { bv = cst_in1[br * p_n + col]; }
                 cst_ta[tid.y][tid.x] = av;
                 cst_tb[tid.y][tid.x] = bv;
                 GroupMemoryBarrierWithGroupSync();
@@ -184,7 +192,7 @@ void cst_matmul(uint3 gid : SV_GroupID, uint3 tid : SV_GroupThreadID)
                 }
                 GroupMemoryBarrierWithGroupSync();
             }
-            if (row < p_m && col < p_n) { cst_out[row * p_n + col] = acc; }
+            if (live && row < p_m && col < p_n) { cst_out[row * p_n + col] = acc; }
         }
     }
 }
@@ -219,11 +227,15 @@ void cst_reduce_sum(uint3 tid : SV_GroupThreadID)
 [numthreads(CST_WG, 1, 1)]
 void cst_softmax_rows(uint3 gid : SV_GroupID, uint3 tid : SV_GroupThreadID)
 {
-    [loop] for (uint r = gid.x; r < p_m; r += d_groups_x) {
+    // Trip count from cbuffer values only (uniform barriers, see matmul).
+    uint iters = cst_ceil_div(p_m, d_groups_x);
+    [loop] for (uint it = 0; it < iters; ++it) {
+        uint r = gid.x + it * d_groups_x;
+        bool live = r < p_m;
         uint base = r * p_n;
         float mx = asfloat(0xff800000u); // -inf, as the reference fold
         uint j = tid.x;
-        [loop] while (j < p_n) {
+        [loop] while (live && j < p_n) {
             mx = max(mx, cst_in0[base + j]);
             if (p_n - j <= CST_WG) break;
             j += CST_WG;
@@ -239,7 +251,7 @@ void cst_softmax_rows(uint3 gid : SV_GroupID, uint3 tid : SV_GroupThreadID)
 
         float sum = 0.0f;
         j = tid.x;
-        [loop] while (j < p_n) {
+        [loop] while (live && j < p_n) {
             sum += exp(cst_in0[base + j] - mx);
             if (p_n - j <= CST_WG) break;
             j += CST_WG;
@@ -254,7 +266,7 @@ void cst_softmax_rows(uint3 gid : SV_GroupID, uint3 tid : SV_GroupThreadID)
         GroupMemoryBarrierWithGroupSync();
 
         j = tid.x;
-        [loop] while (j < p_n) {
+        [loop] while (live && j < p_n) {
             cst_out[base + j] = exp(cst_in0[base + j] - mx) / sum;
             if (p_n - j <= CST_WG) break;
             j += CST_WG;

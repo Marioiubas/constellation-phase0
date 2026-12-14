@@ -26,6 +26,8 @@ fn every_op_compiles_to_valid_vulkan_spirv() {
         let name = op.kernel_name();
         let words = shaders::wgsl_to_spirv(name).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!(words[0], 0x0723_0203, "{name}: SPIR-V magic");
+        // SPIR-V 1.0: consumable by Vulkan 1.0 instances/devices too.
+        assert_eq!(words[1], 0x0001_0000, "{name}: SPIR-V version");
 
         // rspirv: exactly one GLCompute entry point named cst_<op>, Shader
         // capability (Vulkan flavour), no Kernel capability.
@@ -106,17 +108,27 @@ fn probe_reports_unavailable_or_devices_without_panicking() {
 }
 
 /// On the development Mac (no Vulkan loader) the result is specifically
-/// Unavailable. Skipped if a loader (e.g. MoltenVK) is actually installed.
+/// Unavailable. If a loader (e.g. MoltenVK) is installed, the test says so
+/// on stderr and checks the general contract instead, so a pass is never
+/// silently counted as evidence of Unavailable handling.
 #[cfg(target_os = "macos")]
 #[test]
 fn probe_is_unavailable_on_this_mac_without_a_loader() {
     // SAFETY: only probes whether the loader library can be opened.
     let has_loader = unsafe { ash::Entry::load() }.is_ok();
-    if !has_loader {
-        assert!(matches!(
-            constellation_vulkan::backend().probe(),
-            Err(Error::Unavailable { .. })
-        ));
+    let r = constellation_vulkan::backend().probe();
+    if has_loader {
+        eprintln!(
+            "SKIP probe_is_unavailable_on_this_mac_without_a_loader: a Vulkan \
+             loader is installed; checking devices-or-Unavailable instead"
+        );
+        match r {
+            Ok(devs) => assert!(!devs.is_empty()),
+            Err(Error::Unavailable { .. }) => {}
+            Err(e) => panic!("probe must return devices or Unavailable, got {e}"),
+        }
+    } else {
+        assert!(matches!(r, Err(Error::Unavailable { .. })), "{:?}", r.err());
     }
 }
 
@@ -201,7 +213,8 @@ fn every_op_matches_reference_on_hardware() {
             assert!(c.is_ok(), "{:?}: {:?}", op.kind(), c.status);
             let mut got = vec![0.0f32; want.len()];
             dev.read(out, 0, f32_bytes_mut(&mut got)).unwrap();
-            let (rtol, atol) = reference::tolerance(&op, d, &ins);
+            let (rtol, atol) =
+                reference::tolerance_for(&op, d, &ins, reference::Accumulation::Strided256);
             assert!(
                 reference::allclose(&got, &want, rtol, atol),
                 "{} on {}: first mismatch {:?}",

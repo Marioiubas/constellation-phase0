@@ -18,7 +18,8 @@ use std::time::Duration;
 
 #[derive(Default)]
 struct State {
-    owned: HashSet<u64>,
+    /// handle -> allocation size in bytes
+    owned: HashMap<u64, u64>,
     busy: HashMap<u64, u32>,
     poisoned: HashSet<u64>,
     abandoned: Vec<(Ticket, Vec<u64>)>,
@@ -51,7 +52,7 @@ impl RawGuard {
     }
 
     fn check(st: &State, h: u64) -> Result<()> {
-        if !st.owned.contains(&h) {
+        if !st.owned.contains_key(&h) {
             return Err(Error::InvalidArgument(format!(
                 "buffer {h} was not allocated through this device's raw API"
             )));
@@ -71,24 +72,25 @@ impl RawGuard {
 
     pub fn alloc(&self, dev: &dyn Device, bytes: u64) -> Result<u64> {
         let h = dev.alloc(bytes)?.0;
-        self.lock().owned.insert(h);
+        self.lock().owned.insert(h, bytes);
         Ok(h)
     }
 
     /// Run `f` on an owned, idle buffer (the guard is held during `f`, so
     /// no launch can start using it meanwhile). `release` drops ownership
-    /// when `f` succeeds (free).
+    /// when `f` succeeds (free). `f` receives the buffer's byte size.
     pub fn with<T>(
         &self,
         dev: &dyn Device,
         h: u64,
         release: bool,
-        f: impl FnOnce() -> Result<T>,
+        f: impl FnOnce(u64) -> Result<T>,
     ) -> Result<T> {
         let mut st = self.lock();
         Self::reclaim(&mut st, dev);
         Self::check(&st, h)?;
-        let v = f()?;
+        let size = st.owned.get(&h).copied().unwrap_or(0);
+        let v = f(size)?;
         if release {
             st.owned.remove(&h);
         }
@@ -100,7 +102,7 @@ impl RawGuard {
         let mut st = self.lock();
         Self::reclaim(&mut st, dev);
         for &h in bufs {
-            if !st.owned.contains(&h) || st.poisoned.contains(&h) {
+            if !st.owned.contains_key(&h) || st.poisoned.contains(&h) {
                 return Self::check(&st, h);
             }
         }

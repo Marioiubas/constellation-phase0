@@ -115,10 +115,12 @@ pub fn inputs_for(g: &Graph) -> HostTensors {
         .collect()
 }
 
-/// Assert every output equals the CPU reference oracle within the
-/// per-op tolerance used across the workspace (abs 1e-4 + rel 1e-4 of the
-/// output's max magnitude; reductions are compared with a 1e-3 relative
-/// bound because f32 summation order differs between devices).
+/// Assert every output equals the CPU reference oracle within a FIXED
+/// graph-level tolerance: per element `|got - want| <= atol + 1e-4 *
+/// |want|` with `atol = 1e-4 + rel * max|want|`, `rel = 1e-3` for scalar
+/// (reduction) outputs and `1e-4` otherwise. This is deliberately NOT the
+/// per-op `reference::tolerance` used by the single-op backend tests
+/// (A2); it is a whole-graph bound for the A3-A6 scheduling/fault tests.
 pub fn assert_matches_reference(g: &Graph, inputs: &HostTensors, got: &HostTensors) {
     let want = reference::run_graph(g, inputs).unwrap();
     assert_eq!(want.len(), got.len(), "output count");
@@ -134,7 +136,8 @@ pub fn assert_matches_reference(g: &Graph, inputs: &HostTensors, got: &HostTenso
     }
 }
 
-/// Assert two result sets agree within the same tolerance.
+/// Assert two result sets agree within the same fixed graph-level
+/// tolerance as [`assert_matches_reference`].
 pub fn assert_close(a: &HostTensors, b: &HostTensors) {
     assert_eq!(a.len(), b.len());
     for (t, x) in a {

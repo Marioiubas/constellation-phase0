@@ -8,12 +8,14 @@
 //! submission order. `read`/`write` use the copy stream, which is created
 //! with `CU_STREAM_NON_BLOCKING`, so they never wait on queued compute work;
 //! they poll with a deadline so a hung device yields `Error::Timeout`
-//! instead of blocking forever (best effort: a pageable device-to-host copy
-//! may still block inside the driver).
+//! instead of blocking forever. Copies go through a pinned staging buffer
+//! (see `staging.rs`), so a timed-out async copy never touches the
+//! caller's slice after return.
 
 use crate::api::*;
 use crate::kernels::{LaunchConfig, launch_config};
 use crate::queue::TicketTable;
+use crate::staging::{Staging, TEARDOWN_TIMEOUT};
 use crate::util::resolve_launch;
 use constellation_core::device::helpers::check_supported;
 use constellation_core::{
@@ -26,9 +28,6 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-
-/// Deadline for host-immediate copies (`read`/`write`).
-const COPY_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, Copy)]
 struct Buf {
@@ -50,7 +49,8 @@ pub(crate) struct Inner {
     pub(crate) label: String,
     buffers: Mutex<BTreeMap<u64, Buf>>,
     next_buf: AtomicU64,
-    copy_lock: Mutex<()>,
+    /// Serializes copies and owns the pinned staging buffer.
+    copy_lock: Mutex<Staging>,
     pub(crate) tickets: TicketTable,
 }
 
@@ -83,7 +83,7 @@ impl Inner {
             label,
             buffers: Mutex::new(BTreeMap::new()),
             next_buf: AtomicU64::new(1),
-            copy_lock: Mutex::new(()),
+            copy_lock: Mutex::new(Staging::default()),
             tickets: TicketTable::new(),
         };
         // From here on `Drop for Inner` releases whatever was created.
@@ -161,33 +161,6 @@ impl Inner {
         Ok(ptr + offset)
     }
 
-    /// Wait for the copy stream with a deadline.
-    fn finish_copy(&self, what: &str) -> Result<()> {
-        let start = Instant::now();
-        let mut spin = 0u32;
-        loop {
-            // SAFETY: stream created in `create`.
-            let rc = unsafe { (self.driver.cu_stream_query)(self.copy) };
-            match rc {
-                CUDA_SUCCESS => return Ok(()),
-                CUDA_ERROR_NOT_READY => {}
-                _ => return self.driver.check(rc, &self.label, what),
-            }
-            if start.elapsed() > COPY_TIMEOUT {
-                return Err(Error::Timeout {
-                    device: self.label.clone(),
-                    after: COPY_TIMEOUT,
-                });
-            }
-            spin += 1;
-            if spin < 64 {
-                std::thread::yield_now();
-            } else {
-                std::thread::sleep(Duration::from_micros(50));
-            }
-        }
-    }
-
     /// Run one resolved submission on the compute stream (worker thread).
     /// Returns the GPU-measured duration.
     fn run(&self, job: &Job, events: (CuEvent, CuEvent)) -> Result<Option<f64>> {
@@ -200,6 +173,27 @@ impl Inner {
             &self.label,
             "cuEventRecord(start)",
         )?;
+        let r = self.launch_all(job, end);
+        if r.is_err() {
+            // Launches 0..k-1 of this job may still be running: never post
+            // a Failed completion (after which the executor frees the
+            // job's buffers) while any of its kernels is on the GPU.
+            // SAFETY: stream owned by this context; result deliberately
+            // ignored (the original error is what we report).
+            unsafe {
+                (d.cu_stream_synchronize)(self.compute);
+            }
+        }
+        r?;
+        let mut ms = 0f32;
+        // SAFETY: both events recorded and complete.
+        let rc = unsafe { (d.cu_event_elapsed_time)(&mut ms, start, end) };
+        Ok((rc == CUDA_SUCCESS).then_some(ms as f64 * 1e-3))
+    }
+
+    /// Enqueue every launch of `job`, record `end` and wait for it.
+    fn launch_all(&self, job: &Job, end: CuEvent) -> Result<()> {
+        let d = &self.driver;
         for l in &job.launches {
             let mut ptrs = l.ptrs;
             let mut params = l.params;
@@ -246,10 +240,7 @@ impl Inner {
                 "kernel execution",
             )?;
         }
-        let mut ms = 0f32;
-        // SAFETY: both events recorded and complete.
-        let rc = unsafe { (d.cu_event_elapsed_time)(&mut ms, start, end) };
-        Ok((rc == CUDA_SUCCESS).then_some(ms as f64 * 1e-3))
+        Ok(())
     }
 }
 
@@ -260,18 +251,27 @@ impl Drop for Inner {
         if self.bind().is_err() {
             return;
         }
+        // Bounded waits: a hung GPU must never block shutdown. If either
+        // stream does not drain in time, every allocation, stream and the
+        // module are leaked -- freeing memory a hung kernel or copy still
+        // uses is undefined behaviour.
+        let idle = |s: CuStream| s.is_null() || self.stream_idle_within(s, TEARDOWN_TIMEOUT);
+        if !(idle(self.compute) && idle(self.copy)) {
+            return;
+        }
         let d = self.driver.clone();
         // SAFETY: every handle below was created by this Inner and is
         // released exactly once; the worker thread (the only other user)
-        // has exited because it holds an Arc to this Inner.
+        // has exited because it holds an Arc to this Inner; both streams
+        // are idle.
         unsafe {
-            if !self.compute.is_null() {
-                (d.cu_stream_synchronize)(self.compute);
-            }
             let bufs = std::mem::take(&mut *self.buffers.lock().unwrap_or_else(|p| p.into_inner()));
             for b in bufs.values() {
                 (d.cu_mem_free)(b.ptr);
             }
+            let mut st =
+                std::mem::take(&mut *self.copy_lock.lock().unwrap_or_else(|p| p.into_inner()));
+            st.release(self);
             if !self.copy.is_null() {
                 (d.cu_stream_destroy)(self.copy);
             }
@@ -402,41 +402,37 @@ impl Device for CudaDevice {
             })?
         };
         inner.bind()?;
-        // SAFETY: pointer allocated by cuMemAlloc and removed from the table.
-        let rc = unsafe { (inner.driver.cu_mem_free)(b.ptr) };
-        inner.driver.check(rc, &inner.label, "cuMemFree")
+        // Under the copy lock: deferred if a timed-out copy may touch it.
+        let mut st = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
+        st.free_device(inner, b.ptr)
     }
 
     fn write(&self, buf: BufferHandle, offset: u64, data: &[u8]) -> Result<()> {
         let inner = &self.inner;
+        // Copy lock first, then resolve the pointer while holding it: a
+        // concurrent `free` (which removes the handle, then takes the copy
+        // lock) can then never free the range between lookup and copy.
+        let mut st = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
         let dst = inner.buffer_range(buf, offset, data.len())?;
         if data.is_empty() {
             return Ok(());
         }
-        let _g = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
         inner.bind()?;
-        // SAFETY: bounds checked; `data` outlives the copy (we wait below).
-        let rc = unsafe {
-            (inner.driver.cu_memcpy_htod_async)(dst, data.as_ptr().cast(), data.len(), inner.copy)
-        };
-        inner.driver.check(rc, &inner.label, "cuMemcpyHtoDAsync")?;
-        inner.finish_copy("cuMemcpyHtoDAsync")
+        st.write(inner, dst, data)
     }
 
     fn read(&self, buf: BufferHandle, offset: u64, out: &mut [u8]) -> Result<()> {
         let inner = &self.inner;
+        // Copy lock first, then resolve the pointer while holding it: a
+        // concurrent `free` (which removes the handle, then takes the copy
+        // lock) can then never free the range between lookup and copy.
+        let mut st = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
         let src = inner.buffer_range(buf, offset, out.len())?;
         if out.is_empty() {
             return Ok(());
         }
-        let _g = inner.copy_lock.lock().unwrap_or_else(|p| p.into_inner());
         inner.bind()?;
-        // SAFETY: bounds checked; `out` outlives the copy (we wait below).
-        let rc = unsafe {
-            (inner.driver.cu_memcpy_dtoh_async)(out.as_mut_ptr().cast(), src, out.len(), inner.copy)
-        };
-        inner.driver.check(rc, &inner.label, "cuMemcpyDtoHAsync")?;
-        inner.finish_copy("cuMemcpyDtoHAsync")
+        st.read(inner, src, out)
     }
 
     fn submit(&self, work: Submission) -> Result<Ticket> {

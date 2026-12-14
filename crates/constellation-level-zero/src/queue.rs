@@ -51,7 +51,9 @@ impl Tracker {
 
     /// Wait for `t` up to `timeout`; the completion is consumed.
     pub fn wait(&self, device: &str, t: u64, timeout: Duration) -> Result<Completion> {
-        let deadline = Instant::now() + timeout;
+        // None = no representable deadline (huge timeout): wait in bounded
+        // slices forever instead of panicking on Instant overflow.
+        let deadline = Instant::now().checked_add(timeout);
         let mut s = self.state.lock().unwrap_or_else(|p| p.into_inner());
         loop {
             if let Some(c) = s.done.remove(&t) {
@@ -62,16 +64,22 @@ impl Tracker {
                     "{device}: unknown or already-consumed ticket {t}"
                 )));
             }
-            let now = Instant::now();
-            if now >= deadline {
-                return Err(Error::Timeout {
-                    device: device.to_string(),
-                    after: timeout,
-                });
-            }
+            let slice = match deadline {
+                Some(dl) => {
+                    let now = Instant::now();
+                    if now >= dl {
+                        return Err(Error::Timeout {
+                            device: device.to_string(),
+                            after: timeout,
+                        });
+                    }
+                    dl - now
+                }
+                None => Duration::from_secs(3600),
+            };
             s = self
                 .cv
-                .wait_timeout(s, deadline - now)
+                .wait_timeout(s, slice)
                 .unwrap_or_else(|p| p.into_inner())
                 .0;
         }
@@ -79,19 +87,27 @@ impl Tracker {
 
     /// Block until no submission is pending (bounded by `timeout`).
     pub fn drain(&self, device: &str, timeout: Duration) -> Result<()> {
-        let deadline = Instant::now() + timeout;
+        // None = no representable deadline (huge timeout): wait in bounded
+        // slices forever instead of panicking on Instant overflow.
+        let deadline = Instant::now().checked_add(timeout);
         let mut s = self.state.lock().unwrap_or_else(|p| p.into_inner());
         while !s.pending.is_empty() {
-            let now = Instant::now();
-            if now >= deadline {
-                return Err(Error::Timeout {
-                    device: device.to_string(),
-                    after: timeout,
-                });
-            }
+            let slice = match deadline {
+                Some(dl) => {
+                    let now = Instant::now();
+                    if now >= dl {
+                        return Err(Error::Timeout {
+                            device: device.to_string(),
+                            after: timeout,
+                        });
+                    }
+                    dl - now
+                }
+                None => Duration::from_secs(3600),
+            };
             s = self
                 .cv
-                .wait_timeout(s, deadline - now)
+                .wait_timeout(s, slice)
                 .unwrap_or_else(|p| p.into_inner())
                 .0;
         }
@@ -126,5 +142,20 @@ mod tests {
             Err(Error::InvalidArgument(_))
         ));
         assert!(t.drain("d", Duration::from_millis(5)).is_ok());
+    }
+
+    #[test]
+    fn huge_timeout_does_not_panic() {
+        let t = Tracker::default();
+        let id = t.issue();
+        t.complete(Completion::new(
+            Ticket(id),
+            Generation::ZERO,
+            CompletionStatus::Ok,
+            None,
+            0.0,
+        ));
+        assert!(t.wait("d", id, Duration::MAX).unwrap().is_ok());
+        assert!(t.drain("d", Duration::MAX).is_ok());
     }
 }

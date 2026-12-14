@@ -41,7 +41,7 @@ constellation-ffi = { path = "crates/constellation-ffi" }
 constellation-computemesh = { path = "crates/constellation-computemesh" }
 # external
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 thiserror = "2"
 libloading = "0.9"
 ash = { version = "0.38", default-features = false, features = ["loaded", "debug", "std"] }

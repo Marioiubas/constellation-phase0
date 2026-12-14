@@ -9,17 +9,21 @@
 //! latency; the padding happens with no buffer lock held.
 
 use crate::host;
-use crate::kernels;
 use constellation_core::device::helpers::{check_supported, f32_bytes, f32_bytes_mut};
-use constellation_core::reference::{input_lens, output_len};
 use constellation_core::{
     BackendKind, BufferHandle, Completion, CompletionStatus, Device, DeviceCaps, DeviceInfo,
-    DeviceKind, Error, Launch, Result, Submission, Ticket,
+    DeviceKind, Error, Result, Submission, Ticket,
 };
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, RwLock, mpsc};
 use std::time::{Duration, Instant};
+
+mod launch;
+use launch::run;
+
+/// Upper bound on [`Device::synchronize`], matching the GPU backends.
+const SYNC_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// Construction options for one CPU device (real or virtual).
 #[derive(Debug, Clone, PartialEq)]
@@ -97,6 +101,8 @@ struct BufTable {
 #[derive(Default)]
 struct QueueState {
     done: HashMap<Ticket, Completion>,
+    /// Issued and not yet collected by `wait` (running or in `done`).
+    issued: HashSet<Ticket>,
     pending: u64,
 }
 
@@ -250,98 +256,6 @@ fn queue_thread(sh: Arc<Shared>, rx: mpsc::Receiver<Job>) {
     }
 }
 
-fn run(sh: &Shared, work: &Submission) -> Result<()> {
-    if !sh.latency.is_zero() {
-        std::thread::sleep(sh.latency);
-    }
-    for l in &work.launches {
-        let t = Instant::now();
-        run_launch(sh, l)?;
-        if sh.slowdown > 1.0 {
-            let pad = t.elapsed().mul_f64(sh.slowdown - 1.0);
-            std::thread::sleep(pad);
-        }
-    }
-    Ok(())
-}
-
-fn run_launch(sh: &Shared, l: &Launch) -> Result<()> {
-    let lens = input_lens(&l.op, l.dims);
-    if l.inputs.len() < lens.len() {
-        return Err(Error::InvalidArgument(format!(
-            "{}: {} input buffers, expected {}",
-            l.kind().name(),
-            l.inputs.len(),
-            lens.len()
-        )));
-    }
-    let out_len = output_len(&l.op, l.dims);
-    // Snapshot the Arcs; the table lock is not held while computing.
-    let (ins, out): (Vec<Buf>, Buf) = {
-        let t = lock(&sh.bufs);
-        let get = |h: BufferHandle| {
-            t.map
-                .get(&h.0)
-                .map(|(b, _)| Arc::clone(b))
-                .ok_or_else(|| Error::InvalidArgument(format!("unknown buffer {}", h.0)))
-        };
-        let ins = l.inputs[..lens.len()]
-            .iter()
-            .map(|&h| get(h))
-            .collect::<Result<Vec<_>>>()?;
-        (ins, get(l.output)?)
-    };
-    let aliased = ins.iter().any(|b| Arc::ptr_eq(b, &out));
-    // One read guard per distinct buffer (never two guards on one lock).
-    let mut guards: Vec<(Buf, std::sync::RwLockReadGuard<'_, Vec<f32>>)> = Vec::new();
-    let input_bufs: Vec<&Buf> = ins.iter().collect();
-    let mut idx = Vec::with_capacity(ins.len());
-    for b in &input_bufs {
-        match guards.iter().position(|(g, _)| Arc::ptr_eq(g, b)) {
-            Some(p) => idx.push(p),
-            None => {
-                let g = b.read().unwrap_or_else(|e| e.into_inner());
-                guards.push((Arc::clone(b), g));
-                idx.push(guards.len() - 1);
-            }
-        }
-    }
-    let mut slices: Vec<&[f32]> = Vec::with_capacity(ins.len());
-    for (i, &n) in lens.iter().enumerate() {
-        let v: &Vec<f32> = &guards[idx[i]].1;
-        if v.len() < n {
-            return Err(Error::InvalidArgument(format!(
-                "{}: input {i} holds {} elements, needs {n}",
-                l.kind().name(),
-                v.len()
-            )));
-        }
-        slices.push(&v[..n]);
-    }
-    if aliased {
-        // In-place launch: compute into scratch, release reads, then copy.
-        let mut tmp = vec![0.0f32; out_len];
-        kernels::execute(&l.op, l.dims, &slices, &mut tmp, sh.threads)?;
-        drop(slices);
-        drop(guards);
-        let mut o = out.write().unwrap_or_else(|e| e.into_inner());
-        if o.len() < out_len {
-            return Err(Error::InvalidArgument("output buffer too small".into()));
-        }
-        o[..out_len].copy_from_slice(&tmp);
-        return Ok(());
-    }
-    let mut o = out.write().unwrap_or_else(|e| e.into_inner());
-    if o.len() < out_len {
-        return Err(Error::InvalidArgument(format!(
-            "{}: output holds {} elements, needs {out_len}",
-            l.kind().name(),
-            o.len()
-        )));
-    }
-    kernels::execute(&l.op, l.dims, &slices, &mut o[..out_len], sh.threads)
-}
-
 fn byte_range(len: usize, offset: u64, n: usize, what: &str) -> Result<std::ops::Range<usize>> {
     let o =
         usize::try_from(offset).map_err(|_| Error::InvalidArgument(format!("{what} offset")))?;
@@ -414,10 +328,15 @@ impl Device for CpuDevice {
             check_supported(&self.info, l)?;
         }
         let t = Ticket(self.next_ticket.fetch_add(1, Ordering::SeqCst));
-        lock(&self.shared.queue).pending += 1;
+        {
+            let mut q = lock(&self.shared.queue);
+            q.pending += 1;
+            q.issued.insert(t);
+        }
         if lock(&self.tx).send((t, work, Instant::now())).is_err() {
             let mut q = lock(&self.shared.queue);
             q.pending = q.pending.saturating_sub(1);
+            q.issued.remove(&t);
             return Err(Error::device(
                 &self.info.name,
                 "queue thread is not running",
@@ -437,7 +356,16 @@ impl Device for CpuDevice {
         let mut q = lock(&self.shared.queue);
         loop {
             if let Some(c) = q.done.remove(&ticket) {
+                q.issued.remove(&ticket);
                 return Ok(c);
+            }
+            // Same contract as the GPU backends: a ticket already collected
+            // is an argument error, never a (device-fault) timeout.
+            if !q.issued.contains(&ticket) {
+                return Err(Error::InvalidArgument(format!(
+                    "unknown or already collected ticket {}",
+                    ticket.0
+                )));
             }
             let now = Instant::now();
             let left = match deadline {
@@ -460,9 +388,24 @@ impl Device for CpuDevice {
     }
 
     fn synchronize(&self) -> Result<()> {
+        // Bounded like the GPU backends: a slow virtual device (latency /
+        // slowdown) or a wedged queue yields Timeout, never a hang.
+        let deadline = Instant::now() + SYNC_TIMEOUT;
         let mut q = lock(&self.shared.queue);
         while q.pending > 0 {
-            q = self.shared.cv.wait(q).unwrap_or_else(|e| e.into_inner());
+            let now = Instant::now();
+            if now >= deadline {
+                return Err(Error::Timeout {
+                    device: self.info.name.clone(),
+                    after: SYNC_TIMEOUT,
+                });
+            }
+            q = self
+                .shared
+                .cv
+                .wait_timeout(q, deadline - now)
+                .unwrap_or_else(|e| e.into_inner())
+                .0;
         }
         Ok(())
     }

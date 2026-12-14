@@ -28,6 +28,15 @@ pub struct ZeContext {
     pub name: String,
     /// handle -> (host/device pointer, size in bytes)
     pub buffers: Mutex<HashMap<u64, (usize, u64)>>,
+    /// Set by the queue thread when the queue never went idle at teardown:
+    /// Drop then leaks every object (destroying in-use objects is UB).
+    pub hung: AtomicBool,
+    /// Set by the queue thread when a fence wait failed with a list
+    /// possibly still executing: `free` then leaks allocations.
+    pub poisoned: AtomicBool,
+    /// Allocations freed while poisoned/hung; released in Drop only once
+    /// the queue is idle.
+    pub graveyard: Mutex<Vec<usize>>,
 }
 
 pub fn ze_err(name: &str, what: &str, r: ze::ZeResult) -> Error {
@@ -84,6 +93,9 @@ impl ZeContext {
                 queue_ordinal,
                 name,
                 buffers: Mutex::new(HashMap::new()),
+                hung: AtomicBool::new(false),
+                poisoned: AtomicBool::new(false),
+                graveyard: Mutex::new(Vec::new()),
             })
         }
     }
@@ -91,12 +103,26 @@ impl ZeContext {
 
 impl Drop for ZeContext {
     fn drop(&mut self) {
-        // SAFETY: the queue thread (the only other owner) has exited.
+        // SAFETY: the queue thread (the only other owner) has exited. If
+        // the queue may still be executing (hung, or a failed sync after a
+        // poisoned wait), everything is leaked: freeing or destroying
+        // objects a list still uses is undefined behaviour.
+        if *self.hung.get_mut() {
+            return;
+        }
         unsafe {
-            let _ = (self.api.zeCommandQueueSynchronize)(self.queue, 5_000_000_000);
+            let idle = (self.api.zeCommandQueueSynchronize)(self.queue, 5_000_000_000)
+                == ze::ZE_RESULT_SUCCESS;
+            if !idle {
+                return;
+            }
             let bufs = std::mem::take(self.buffers.get_mut().unwrap_or_else(|p| p.into_inner()));
             for (ptr, _) in bufs.values() {
                 (self.api.zeMemFree)(self.context, *ptr as *mut _);
+            }
+            let dead = std::mem::take(self.graveyard.get_mut().unwrap_or_else(|p| p.into_inner()));
+            for ptr in dead {
+                (self.api.zeMemFree)(self.context, ptr as *mut _);
             }
             (self.api.zeCommandQueueDestroy)(self.queue);
             (self.api.zeContextDestroy)(self.context);
@@ -171,10 +197,31 @@ pub fn check_launch(
             launch.inputs.len()
         )));
     }
-    let ins = reference::input_lens(&launch.op, launch.dims);
-    let out = reference::output_len(&launch.op, launch.dims);
-    for (h, n) in launch.inputs.iter().zip(ins).chain([(&launch.output, out)]) {
-        let need = n as u64 * 4;
+    // Zero dims are rejected (as CUDA/HIP/D3D12 do): the kernels have no
+    // row guard, so e.g. softmax_rows with m == 0 would still run one
+    // work-group and write past a minimum-size output buffer.
+    let d = launch.dims;
+    let zero = match kind {
+        constellation_core::OpKind::Matmul => d.m == 0 || d.n == 0 || d.k == 0,
+        constellation_core::OpKind::SoftmaxRows => d.m == 0 || d.n == 0,
+        _ => d.n == 0,
+    };
+    if zero {
+        return Err(Error::InvalidArgument(format!(
+            "level-zero: {} with a zero dimension {:?}",
+            kind.name(),
+            d
+        )));
+    }
+    // Checked sizes; the OpenCL SPIR-V kernels index with u32.
+    let (ins, out) = reference::launch_bytes_u32(&launch.op, launch.dims).ok_or_else(|| {
+        Error::InvalidArgument(format!(
+            "level-zero: {} at {:?} exceeds the 32-bit index range of the kernels",
+            kind.name(),
+            launch.dims
+        ))
+    })?;
+    for (h, need) in launch.inputs.iter().zip(ins).chain([(&launch.output, out)]) {
         let have = size_of(h.0)
             .ok_or_else(|| Error::InvalidArgument(format!("level-zero: unknown buffer {}", h.0)))?;
         if have < need {
@@ -256,6 +303,16 @@ impl Device for LevelZeroDevice {
                     self.info.name, buf.0
                 ))
             })?;
+        if self.ctx.poisoned.load(Ordering::Acquire) || self.ctx.hung.load(Ordering::Acquire) {
+            // A list may still be executing: leak (graveyard) instead of
+            // zeMemFree on memory the device may still access.
+            self.ctx
+                .graveyard
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .push(ptr);
+            return Ok(());
+        }
         // SAFETY: allocated by zeMemAllocShared in this context; the executor
         // never frees a buffer an in-flight submission uses.
         let r = unsafe { (self.ctx.api.zeMemFree)(self.ctx.context, ptr as *mut _) };
@@ -363,5 +420,32 @@ mod tests {
             ..l
         };
         assert!(check_launch(&bad, |_| Some(40)).is_err());
+        let huge = Launch {
+            op: Op::SoftmaxRows,
+            dims: Dims {
+                m: 1 << 31,
+                n: 1 << 31,
+                k: 1,
+            },
+            inputs: vec![BufferHandle(1)],
+            output: BufferHandle(3),
+        };
+        assert!(check_launch(&huge, |_| Some(40)).is_err());
+        // m == 0 needs 0 bytes, so a minimum 16-byte buffer would pass the
+        // size check; the zero-dim check must reject it.
+        let empty_rows = Launch {
+            op: Op::SoftmaxRows,
+            dims: Dims { m: 0, n: 64, k: 1 },
+            inputs: vec![BufferHandle(1)],
+            output: BufferHandle(3),
+        };
+        assert!(check_launch(&empty_rows, |_| Some(16)).is_err());
+        let empty_mm = Launch {
+            op: Op::Matmul,
+            dims: Dims { m: 4, n: 4, k: 0 },
+            inputs: vec![BufferHandle(1), BufferHandle(2)],
+            output: BufferHandle(3),
+        };
+        assert!(check_launch(&empty_mm, |_| Some(1 << 20)).is_err());
     }
 }

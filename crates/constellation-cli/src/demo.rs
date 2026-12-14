@@ -97,11 +97,13 @@ fn maxabs(v: &[f32]) -> f32 {
 }
 
 /// Compare `got` with the reference. Each tensor carries an absolute error
-/// bound: the producing op's `reference::tolerance` (atol + rtol * max|out|)
+/// bound: the producing op's `reference::tolerance_for` at the strided
+/// accumulation class (atol + rtol * max|out|)
 /// plus the inputs' bounds propagated through the op. Propagation is
 /// root-sum-square over accumulated elements (upstream rounding errors are
 /// uncorrelated): matmul sqrt(k) * (b_a * max|b| + b_b * max|a|),
-/// reduce_sum sqrt(n) * b, softmax_rows min(b, 1) (outputs lie in [0, 1]),
+/// reduce_sum sqrt(n) * b, softmax_rows 2 * b * max|out| (first-order
+/// sensitivity: d out_i = out_i * (d x_i - sum_j out_j d x_j), capped at 1),
 /// scale |alpha| * b, mul b_x * max|y| + b_y * max|x|, add/saxpy summed,
 /// copy/relu b. A safety factor of 4 covers reassociation differences
 /// between backends (FMA, reduction order). This is a heuristic, not a
@@ -119,7 +121,10 @@ pub fn verify(graph: &Graph, inputs: &HostTensors, got: &HostTensors) -> Result<
     for node in &graph.nodes {
         let d = graph.dims(node.id);
         let ins: Vec<&[f32]> = node.inputs.iter().map(|t| vals[t].as_slice()).collect();
-        let (rtol, atol) = reference::tolerance(&node.op, d, &ins);
+        // Backend-agnostic: the looser strided-accumulation class covers
+        // every device kind a demo run may place this node on.
+        let (rtol, atol) =
+            reference::tolerance_for(&node.op, d, &ins, reference::Accumulation::Strided256);
         let out = &vals[&node.output];
         let own = atol + rtol * maxabs(out);
         let b = |i: usize| bound[&node.inputs[i]];
@@ -127,7 +132,8 @@ pub fn verify(graph: &Graph, inputs: &HostTensors, got: &HostTensors) -> Result<
             Op::Fill { .. } => 0.0,
             Op::Matmul => (d.k as f32).sqrt() * (b(0) * maxabs(ins[1]) + b(1) * maxabs(ins[0])),
             Op::ReduceSum => (d.n as f32).sqrt() * b(0),
-            Op::SoftmaxRows => b(0).min(1.0),
+            // Outputs lie in [0, 1], so 1 caps any absolute error.
+            Op::SoftmaxRows => (2.0 * b(0) * maxabs(out)).min(1.0),
             Op::Scale { alpha } => alpha.abs() * b(0),
             Op::Saxpy { alpha } => alpha.abs() * b(0) + b(1),
             Op::Mul => b(0) * maxabs(ins[1]) + b(1) * maxabs(ins[0]),

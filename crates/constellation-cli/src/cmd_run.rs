@@ -170,7 +170,9 @@ fn execute(
         }
         if !exec.no_verify {
             println!(
-                "result {} the CPU reference",
+                "result {} the CPU reference (within the heuristic graph bound of \
+                 demo::verify: a smoke check, not an accuracy check; per-op \
+                 accuracy is tested by the backend op suites)",
                 if all_ok { "matches" } else { "DOES NOT match" }
             );
         }

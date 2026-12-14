@@ -22,6 +22,7 @@ pub mod device;
 pub mod dispatch;
 pub mod instance;
 pub mod resources;
+pub mod tracker;
 pub mod worker;
 
 pub use device::VulkanDevice;

@@ -255,7 +255,12 @@ fn bench_one(
             let want = reference::run_graph(&graph, &inputs)?;
             let node = &graph.nodes[0];
             let ins: Vec<&[f32]> = node.inputs.iter().map(|t| inputs[t].as_slice()).collect();
-            let (rtol, atol) = reference::tolerance(&node.op, graph.dims(node.id), &ins);
+            let (rtol, atol) = reference::tolerance_for(
+                &node.op,
+                graph.dims(node.id),
+                &ins,
+                reference::Accumulation::Strided256,
+            );
             let t = graph.outputs[0];
             correct = reference::allclose(&res.outputs[&t], &want[&t], rtol, atol);
             continue;

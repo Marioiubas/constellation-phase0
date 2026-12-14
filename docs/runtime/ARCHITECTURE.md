@@ -199,12 +199,24 @@ Every op is f32, row-major and single-output.
 * FMA contraction is allowed. Fast-math that changes `exp` or NaN semantics
   is not: Metal compiles with `MTLCompileOptions.mathMode = Safe`.
 * Tolerance: every backend test compares with `reference::allclose` at
-  `reference::tolerance(op, dims, inputs)`: fixed `rtol=1e-4, atol=1e-5`
-  for elementwise ops; matmul `atol = 2 k eps max|a| max|b|`; reduce_sum
-  `atol = 2 sqrt(n) eps sum|x|` (statistical bound); softmax `1e-6`. The
-  reference accumulates reduce_sum in f64. Tensors are limited to
-  `u32::MAX` elements (`GraphBuilder` rejects larger ones); length
-  arithmetic is done in `usize`.
+  `reference::tolerance_for(op, dims, inputs, acc)` where `acc` is the
+  kernel's accumulation class (`reference::tolerance` = `Compensated`):
+  fixed `rtol=1e-4, atol=1e-5` for elementwise ops; matmul
+  `atol = 2 k eps max|a| max|b|`; reduce_sum `atol = 2 sqrt(n) eps sum|x|`
+  for `Compensated` kernels (CPU f64 blocks, MSL/HLSL Kahan, CUDA/HIP f64)
+  and `max(2 sqrt(n), ceil(n/256) + 8) eps sum|x|` for `Strided256` kernels
+  (plain-f32 WGSL on Metal/Vulkan and Level Zero rspirv: 256 lanes, then an
+  8-level tree; used only by those backends' tests); softmax_rows
+  `rtol = max(1e-4, (max(2 sqrt(n), ceil(n/256)+8) + 8) eps)` (every
+  softmax kernel sums its row per lane in f32) with `atol = 1e-30`, so the
+  bound is relative even for wide rows. The reference accumulates
+  reduce_sum and the softmax row sum in f64 (`reference::softmax_row`,
+  shared with the CPU backend, which stays bit-identical). Tensors are
+  limited to `u32::MAX` elements (`GraphBuilder` rejects larger ones);
+  launch byte sizes are computed with checked arithmetic
+  (`reference::launch_bytes`, plus `launch_bytes_u32` for the u32-indexed
+  WGSL/HLSL/OpenCL kernels), so caller-chosen raw-API dims cannot wrap a
+  size check.
 
 **Kernel sources:**
 

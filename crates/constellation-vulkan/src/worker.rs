@@ -10,11 +10,12 @@ use ash::vk;
 use constellation_core::{
     Completion, CompletionStatus, Error, Generation, Result, Submission, Ticket,
 };
-use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
-use std::sync::{Arc, Condvar, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Instant;
+
+pub use crate::tracker::Tracker;
 
 pub struct Job {
     pub ticket: u64,
@@ -22,92 +23,8 @@ pub struct Job {
     pub submitted_at: Instant,
 }
 
-/// Ticket bookkeeping shared by the device front-end and the worker.
-#[derive(Default)]
-pub struct Tracker {
-    state: Mutex<TrackState>,
-    cv: Condvar,
-}
-
-#[derive(Default)]
-struct TrackState {
-    next: u64,
-    pending: HashSet<u64>,
-    done: HashMap<u64, Completion>,
-}
-
-impl Tracker {
-    pub fn issue(&self) -> u64 {
-        let mut s = self.state.lock().unwrap_or_else(|p| p.into_inner());
-        s.next += 1;
-        let t = s.next;
-        s.pending.insert(t);
-        t
-    }
-
-    /// Forget a ticket that never reached the worker (send failed).
-    pub fn cancel(&self, t: u64) {
-        let mut s = self.state.lock().unwrap_or_else(|p| p.into_inner());
-        s.pending.remove(&t);
-        self.cv.notify_all();
-    }
-
-    pub fn complete(&self, c: Completion) {
-        let mut s = self.state.lock().unwrap_or_else(|p| p.into_inner());
-        s.pending.remove(&c.ticket.0);
-        s.done.insert(c.ticket.0, c);
-        self.cv.notify_all();
-    }
-
-    /// Wait for `t` up to `timeout`; the completion is consumed.
-    pub fn wait(&self, device: &str, t: u64, timeout: Duration) -> Result<Completion> {
-        let deadline = Instant::now() + timeout;
-        let mut s = self.state.lock().unwrap_or_else(|p| p.into_inner());
-        loop {
-            if let Some(c) = s.done.remove(&t) {
-                return Ok(c);
-            }
-            if !s.pending.contains(&t) {
-                return Err(Error::InvalidArgument(format!(
-                    "{device}: unknown or already-consumed ticket {t}"
-                )));
-            }
-            let now = Instant::now();
-            if now >= deadline {
-                return Err(Error::Timeout {
-                    device: device.to_string(),
-                    after: timeout,
-                });
-            }
-            s = self
-                .cv
-                .wait_timeout(s, deadline - now)
-                .unwrap_or_else(|p| p.into_inner())
-                .0;
-        }
-    }
-
-    /// Block until no submission is pending (bounded by `timeout`).
-    pub fn drain(&self, device: &str, timeout: Duration) -> Result<()> {
-        let deadline = Instant::now() + timeout;
-        let mut s = self.state.lock().unwrap_or_else(|p| p.into_inner());
-        while !s.pending.is_empty() {
-            let now = Instant::now();
-            if now >= deadline {
-                return Err(Error::Timeout {
-                    device: device.to_string(),
-                    after: timeout,
-                });
-            }
-            s = self
-                .cv
-                .wait_timeout(s, deadline - now)
-                .unwrap_or_else(|p| p.into_inner())
-                .0;
-        }
-        Ok(())
-    }
-}
+/// Bound on the teardown fence wait (nanoseconds).
+const TEARDOWN_NS: u64 = 5_000_000_000;
 
 /// Objects owned by the worker thread only.
 struct Recorder {
@@ -119,6 +36,8 @@ struct Recorder {
     desc_cap: u32,
     params: Option<Buf>,
     params_cap: u64,
+    /// A submission was made and its fence has not been seen signalled.
+    in_flight: bool,
 }
 
 impl Recorder {
@@ -166,6 +85,7 @@ impl Recorder {
                 desc_cap: 0,
                 params: None,
                 params_cap: 0,
+                in_flight: false,
             })
         }
     }
@@ -213,9 +133,22 @@ impl Recorder {
 
     fn destroy(&mut self, ctx: &Context) {
         let d = &ctx.device;
-        // SAFETY: called after the queue is idle.
+        // Bounded: only this worker submits to the queue, so the last
+        // submission's fence covers all queued work. If it does not signal
+        // in time (hung GPU), leak every object it may still use and mark
+        // the context hung so its Drop leaks the device too -- teardown
+        // must never block forever.
+        if self.in_flight {
+            // SAFETY: valid fence owned by this recorder.
+            let done = unsafe { d.wait_for_fences(&[self.fence], true, TEARDOWN_NS) }.is_ok();
+            if !done {
+                ctx.hung.store(true, Ordering::Release);
+                return;
+            }
+            self.in_flight = false;
+        }
+        // SAFETY: no submission is pending (fence signalled or none made).
         unsafe {
-            let _ = d.queue_wait_idle(ctx.queue);
             if let Some(p) = self.params.take() {
                 ctx.destroy_buffer(&p);
             }
@@ -251,9 +184,25 @@ pub fn run(ctx: Arc<Context>, rx: Receiver<Job>, tracker: Arc<Tracker>, shutdown
         }
     };
     if let Some(r) = rec.as_mut() {
+        // Set when a fence wait failed (e.g. DEVICE_LOST) with the
+        // submission possibly still pending: the command buffer, fence and
+        // descriptor pool must never be reset or reused after that, so
+        // every later job fails with the same error.
+        let mut poisoned: Option<Error> = None;
         for job in rx.iter() {
             let generation: Generation = job.work.generation;
-            let (status, device_time) = match execute(&ctx, r, &job.work, &shutdown) {
+            let result = match &poisoned {
+                Some(e) => Err(e.clone()),
+                None => execute(&ctx, r, &job.work, &shutdown),
+            };
+            if let Err(e) = &result
+                && r.in_flight
+                && poisoned.is_none()
+            {
+                poisoned = Some(e.clone());
+                ctx.poisoned.store(true, Ordering::Release);
+            }
+            let (status, device_time) = match result {
                 Ok(t) => (CompletionStatus::Ok, t),
                 Err(e) => (CompletionStatus::Failed(e), None),
             };
@@ -445,15 +394,27 @@ fn execute(
         let submit = vk::SubmitInfo::default().command_buffers(&cbs);
         d.queue_submit(ctx.queue, &[submit], rec.fence)
             .map_err(|e| dev_err(name, "vkQueueSubmit", e))?;
+        rec.in_flight = true;
         loop {
             match d.wait_for_fences(&[rec.fence], true, 50_000_000) {
-                Ok(()) => break,
+                Ok(()) => {
+                    rec.in_flight = false;
+                    break;
+                }
                 Err(vk::Result::TIMEOUT) => {
                     if shutdown.load(Ordering::Acquire) {
                         return Err(Error::device(name, "device shut down with work in flight"));
                     }
                 }
-                Err(e) => return Err(dev_err(name, "vkWaitForFences", e)),
+                // Never OutOfMemory here: the submission may still be on
+                // the GPU, so the fault must be sticky (the executor then
+                // gives up on the device and defers its buffers).
+                Err(e) => {
+                    return Err(Error::device(
+                        name,
+                        format!("vkWaitForFences failed with work in flight: {e}"),
+                    ));
+                }
             }
         }
         let mut device_time = None;

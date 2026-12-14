@@ -53,7 +53,7 @@ impl PyDevice {
     fn free(&self, py: Python<'_>, handle: u64) -> PyResult<()> {
         let (d, g) = (&self.dev, &self.guard);
         guarded(py, || {
-            g.with(d.as_ref(), handle, true, || d.free(BufferHandle(handle)))
+            g.with(d.as_ref(), handle, true, |_| d.free(BufferHandle(handle)))
         })
     }
 
@@ -69,7 +69,7 @@ impl PyDevice {
         let v = f32_vec(data)?;
         let (d, g) = (&self.dev, &self.guard);
         guarded(py, || {
-            g.with(d.as_ref(), handle, false, || {
+            g.with(d.as_ref(), handle, false, |_| {
                 d.write(
                     BufferHandle(handle),
                     offset,
@@ -90,8 +90,27 @@ impl PyDevice {
     ) -> PyResult<Bound<'py, PyBytes>> {
         let (d, g) = (&self.dev, &self.guard);
         let buf = guarded(py, || {
-            g.with(d.as_ref(), handle, false, || {
-                let mut b = vec![0u8; nbytes];
+            g.with(d.as_ref(), handle, false, |size| {
+                // Range check BEFORE allocating: a large `nbytes` the
+                // allocator would grant lazily must not be zero-filled
+                // (touching every page) only to be rejected by `d.read`.
+                let fits = offset
+                    .checked_add(nbytes as u64)
+                    .is_some_and(|end| end <= size);
+                if !fits {
+                    return Err(Error::InvalidArgument(format!(
+                        "read of {nbytes} bytes at offset {offset} exceeds buffer {handle} ({size} bytes)"
+                    )));
+                }
+                // Fallible allocation: an absurd `nbytes` from Python must
+                // raise, not abort the interpreter in handle_alloc_error.
+                let mut b: Vec<u8> = Vec::new();
+                b.try_reserve_exact(nbytes)
+                    .map_err(|_| Error::OutOfMemory {
+                        device: "host (read staging)".into(),
+                        requested: nbytes as u64,
+                    })?;
+                b.resize(nbytes, 0);
                 d.read(BufferHandle(handle), offset, &mut b)?;
                 Ok(b)
             })

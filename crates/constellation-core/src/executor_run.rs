@@ -313,15 +313,21 @@ fn run_loop(
         };
         let stop = match attempt.run(ctx) {
             Ok(()) => {
-                attempt.release(ctx, &BTreeSet::new());
-                return Ok(());
+                // Outputs are on the host; a device that faults while its
+                // queue is drained here is still quarantined.
+                let (met, fatal) = split_fatal(attempt.release(ctx, &BTreeSet::new()));
+                record_faults(ctx, report, met, &mut excluded);
+                return fatal.map_or(Ok(()), Err);
             }
             Err(s) => s,
         };
         let mut faults = match stop {
             Stop::Fatal(e) => {
-                // release() drains in-flight work before freeing anything.
-                attempt.release(ctx, &BTreeSet::new());
+                // release() drains in-flight work before freeing anything;
+                // devices that fault during that drain are quarantined.
+                // The original fatal error wins over one met while draining.
+                let (met, _) = split_fatal(attempt.release(ctx, &BTreeSet::new()));
+                record_faults(ctx, report, met, &mut excluded);
                 return Err(e);
             }
             f @ Stop::Fault { .. } => vec![f],
@@ -329,35 +335,7 @@ fn run_loop(
         let salvage_err = attempt.salvage(ctx, original, &mut faults);
         drop(attempt);
         recoveries += 1;
-        let mut first_err = None;
-        for f in faults {
-            let Stop::Fault {
-                device,
-                error,
-                sticky,
-            } = f
-            else {
-                continue;
-            };
-            if !excluded.insert(device) {
-                continue;
-            }
-            let (old, new) = if sticky {
-                ctx.guard.quarantine(device)
-            } else {
-                let g = ctx.guard.current(device);
-                (g, g)
-            };
-            first_err.get_or_insert(error.clone());
-            report.faults.push(FaultEvent {
-                device,
-                old_generation: old,
-                new_generation: new,
-                error: error.to_string(),
-                reexecuted: Vec::new(),
-                sticky,
-            });
-        }
+        let first_err = record_faults(ctx, report, faults, &mut excluded);
         if let Some(e) = salvage_err {
             // Faults seen so far are recorded (and quarantined) above.
             return Err(e);
@@ -404,6 +382,62 @@ fn run_loop(
             .collect();
         owned = Some((rg, p, m, ot, on));
     }
+}
+
+/// Quarantine (sticky) or exclude (OOM) every faulted device not yet
+/// excluded and record a [`FaultEvent`]. Returns the first new error.
+/// Separate device faults from the first fatal error in `stops`.
+fn split_fatal(stops: Vec<Stop>) -> (Vec<Stop>, Option<Error>) {
+    let mut fatal = None;
+    let faults = stops
+        .into_iter()
+        .filter_map(|s| match s {
+            Stop::Fatal(e) => {
+                fatal.get_or_insert(e);
+                None
+            }
+            f => Some(f),
+        })
+        .collect();
+    (faults, fatal)
+}
+
+fn record_faults(
+    ctx: &mut Ctx,
+    report: &mut ExecutionReport,
+    faults: Vec<Stop>,
+    excluded: &mut BTreeSet<DeviceId>,
+) -> Option<Error> {
+    let mut first_err = None;
+    for f in faults {
+        let Stop::Fault {
+            device,
+            error,
+            sticky,
+        } = f
+        else {
+            continue;
+        };
+        if !excluded.insert(device) {
+            continue;
+        }
+        let (old, new) = if sticky {
+            ctx.guard.quarantine(device)
+        } else {
+            let g = ctx.guard.current(device);
+            (g, g)
+        };
+        first_err.get_or_insert(error.clone());
+        report.faults.push(FaultEvent {
+            device,
+            old_generation: old,
+            new_generation: new,
+            error: error.to_string(),
+            reexecuted: Vec::new(),
+            sticky,
+        });
+    }
+    first_err
 }
 
 /// Wait for every abandoned ticket once (late completions are checked

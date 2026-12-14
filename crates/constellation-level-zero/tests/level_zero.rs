@@ -230,7 +230,8 @@ fn every_op_matches_reference_on_hardware() {
             assert!(c.is_ok(), "{:?}: {:?}", op.kind(), c.status);
             let mut got = vec![0.0f32; want.len()];
             dev.read(out, 0, f32_bytes_mut(&mut got)).unwrap();
-            let (rtol, atol) = reference::tolerance(&op, d, &ins);
+            let (rtol, atol) =
+                reference::tolerance_for(&op, d, &ins, reference::Accumulation::Strided256);
             assert!(
                 reference::allclose(&got, &want, rtol, atol),
                 "{}: {:?}",

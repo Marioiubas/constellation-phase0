@@ -5,7 +5,7 @@
 //! machine (never GPU utilisation).
 
 use constellation_core::{
-    CalibrationOptions, DecisionReason, Plan, RunOptions, Runtime, RuntimeConfig,
+    CalibrationOptions, DecisionReason, OpKind, Plan, RunOptions, Runtime, RuntimeConfig,
 };
 use constellation_integration::*;
 
@@ -22,14 +22,50 @@ fn calibrated(devs: Vec<std::sync::Arc<dyn constellation_core::Device>>) -> Runt
     calibrated_with(devs, &CalibrationOptions::quick())
 }
 
-/// Calibration that measures matmul up to the size the heavy graph uses,
-/// so the admission decision rests on measured (not extrapolated) costs.
+/// Calibration that measures matmul around the size the heavy graph uses,
+/// so the admission decision rests on measured (not extrapolated) costs
+/// and the linear fit is not dominated by small-size misfit.
 fn heavy_calibration() -> CalibrationOptions {
     CalibrationOptions {
-        matrix_sizes: vec![64, 128, 256],
-        repeats: 3,
+        matrix_sizes: vec![128, 192, 256],
+        repeats: 6,
         ..CalibrationOptions::quick()
     }
+}
+
+/// Held-out error above which a calibration is treated as disturbed (e.g.
+/// the OS preempted a 2-thread virtual device mid-measurement): one outlier
+/// inflates the fit's residual std, and with it the LCB's uncertainty.
+const MAX_MATMUL_HOLDOUT_MAPE: f64 = 0.20;
+
+/// Calibrate a fresh runtime over two identical CPU peers, retrying (with
+/// a new runtime, so outliers are discarded) while the matmul fit of
+/// either peer has a held-out error above [`MAX_MATMUL_HOLDOUT_MAPE`].
+/// The admission assertion is then made against a calibration whose
+/// prediction error was checked, never against a disturbed one.
+fn calibrated_peers() -> Runtime {
+    let mut last = 0.0;
+    for attempt in 1..=4 {
+        let rt = Runtime::from_devices(
+            vec![virtual_cpu("peer-a", 1.0, 1), virtual_cpu("peer-b", 1.0, 2)],
+            Vec::new(),
+            RuntimeConfig::default(),
+        )
+        .unwrap();
+        let rep = rt.calibrate(&heavy_calibration()).unwrap();
+        last = rep
+            .devices
+            .iter()
+            .flat_map(|d| d.ops.iter())
+            .filter(|o| o.op == OpKind::Matmul)
+            .map(|o| o.holdout_mape)
+            .fold(0.0, f64::max);
+        if last <= MAX_MATMUL_HOLDOUT_MAPE {
+            return rt;
+        }
+        eprintln!("calibration attempt {attempt}: matmul held-out MAPE {last:.3}, recalibrating");
+    }
+    panic!("matmul calibration stayed noisy (held-out MAPE {last:.3}) after 4 attempts");
 }
 
 fn show(label: &str, p: &Plan) {
@@ -37,16 +73,21 @@ fn show(label: &str, p: &Plan) {
     let c = &d.candidate;
     eprintln!(
         "{label}: admitted={} {:?} net_mean={:.1} us net_lcb={:.1} us threshold={:.1} us \
-         (saved={:.1} secondary={:.1} transfer={:.1} sync={:.1} redundant={:.1} us) used={:?}",
+         (saved={:.1}+-{:.1} secondary={:.1}+-{:.1} transfer={:.1}+-{:.1} sync={:.1}+-{:.1} \
+         redundant={:.1} us) used={:?}",
         d.admitted,
         d.reason,
         d.net_mean * 1e6,
         d.net_lcb * 1e6,
         d.threshold * 1e6,
         c.t_saved.mean * 1e6,
+        c.t_saved.std * 1e6,
         c.t_secondary.mean * 1e6,
+        c.t_secondary.std * 1e6,
         c.t_transfer.mean * 1e6,
+        c.t_transfer.std * 1e6,
         c.t_sync.mean * 1e6,
+        c.t_sync.std * 1e6,
         c.t_redundant.mean * 1e6,
         p.devices_used()
     );
@@ -95,10 +136,7 @@ fn a4_heavy_offload_is_admitted_and_runs_correctly() {
     // Two identical CPU peers (same thread count, no throttling):
     // offloading one of two large matmul branches clearly pays, even after
     // pricing the transfers.
-    let rt = calibrated_with(
-        vec![virtual_cpu("peer-a", 1.0, 1), virtual_cpu("peer-b", 1.0, 2)],
-        &heavy_calibration(),
-    );
+    let rt = calibrated_peers();
     let delta = rt.config().scheduler.policy.delta;
     let g = branchy(2, 256);
     let inputs = inputs_for(&g);

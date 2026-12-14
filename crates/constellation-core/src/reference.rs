@@ -4,9 +4,10 @@
 //! Tolerance policy (see ARCHITECTURE.md section 15): every backend test
 //! compares with [`allclose`] at the bounds returned by [`tolerance`], which
 //! scale with the problem: matmul by `k * eps * max|a| * max|b|`,
-//! reduce_sum by `n * eps * sum|x|` (summation order differs across
-//! devices; FMA contraction is allowed). Elementwise ops use the fixed
-//! `RTOL`/`ATOL`.
+//! reduce_sum by `2*sqrt(n) * eps * sum|x|` for compensated kernels or
+//! `(ceil(n/256)+8) * eps * sum|x|` for strided f32 kernels (see
+//! [`Accumulation`]); softmax_rows is held to a relative bound (strided
+//! row-sum growth) with a negligible absolute floor. Elementwise ops use the fixed `RTOL`/`ATOL`.
 
 use crate::error::{Error, Result};
 use crate::op::{Dims, Op};
@@ -33,6 +34,54 @@ pub fn output_len(op: &Op, d: Dims) -> usize {
         Op::ReduceSum => 1,
         Op::Matmul | Op::SoftmaxRows => d.m as usize * d.n as usize,
         _ => d.n as usize,
+    }
+}
+
+/// Byte sizes a launch reads from each input and writes to its output,
+/// computed with checked arithmetic. `None` if any size overflows `u64`
+/// (caller-chosen dims such as softmax at m = n = 2^31 would otherwise
+/// wrap `elems * 4` to a tiny number and pass every buffer-size check).
+/// Every GPU backend validates launches through this helper.
+pub fn launch_bytes(op: &Op, d: Dims) -> Option<(Vec<u64>, u64)> {
+    let m = u64::from(d.m);
+    let n = u64::from(d.n);
+    let k = u64::from(d.k);
+    let ins: Vec<u64> = match op {
+        Op::Fill { .. } => vec![],
+        Op::Copy | Op::Scale { .. } | Op::Relu | Op::ReduceSum => vec![n],
+        Op::Add | Op::Mul | Op::Saxpy { .. } => vec![n, n],
+        Op::Matmul => vec![m.checked_mul(k)?, k.checked_mul(n)?],
+        Op::SoftmaxRows => vec![m.checked_mul(n)?],
+    };
+    let out = match op {
+        Op::ReduceSum => 1,
+        Op::Matmul | Op::SoftmaxRows => m.checked_mul(n)?,
+        _ => n,
+    };
+    let ins = ins
+        .into_iter()
+        .map(|e| e.checked_mul(4))
+        .collect::<Option<Vec<_>>>()?;
+    Some((ins, out.checked_mul(4)?))
+}
+
+/// [`launch_bytes`] for backends whose kernels index with 32-bit
+/// integers (WGSL, HLSL, OpenCL SPIR-V): additionally rejects any buffer
+/// of more than `u32::MAX` elements.
+pub fn launch_bytes_u32(op: &Op, d: Dims) -> Option<(Vec<u64>, u64)> {
+    let (ins, out) = launch_bytes(op, d)?;
+    let limit = u64::from(u32::MAX) * 4;
+    (ins.iter().all(|&b| b <= limit) && out <= limit).then_some((ins, out))
+}
+
+/// Numerically careful softmax of one row: f32 max (exact), then the
+/// exponentials, their sum and the division in f64, rounded once to f32.
+/// Shared by the oracle and the CPU backend so both stay bit-identical.
+pub fn softmax_row(row: &[f32], out: &mut [f32]) {
+    let mx = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let sum: f64 = row.iter().map(|&x| f64::from(x - mx).exp()).sum();
+    for (o, &x) in out.iter_mut().zip(row) {
+        *o = (f64::from(x - mx).exp() / sum) as f32;
     }
 }
 
@@ -83,16 +132,7 @@ pub fn execute(op: &Op, d: Dims, inputs: &[&[f32]], out: &mut [f32]) -> Result<(
         Op::SoftmaxRows => {
             let (m, n) = (d.m as usize, d.n as usize);
             for r in 0..m {
-                let row = &inputs[0][r * n..(r + 1) * n];
-                let mx = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-                let mut sum = 0.0f32;
-                for (o, &x) in out[r * n..(r + 1) * n].iter_mut().zip(row) {
-                    *o = (x - mx).exp();
-                    sum += *o;
-                }
-                for o in &mut out[r * n..(r + 1) * n] {
-                    *o /= sum;
-                }
+                softmax_row(&inputs[0][r * n..(r + 1) * n], &mut out[r * n..(r + 1) * n]);
             }
         }
     }
@@ -127,11 +167,38 @@ pub fn first_mismatch(a: &[f32], b: &[f32], rtol: f32, atol: f32) -> Option<(usi
         .map(|(i, (x, y))| (i, *x, *y))
 }
 
-/// Comparison bounds `(rtol, atol)` for `op` at `dims` with these inputs.
-/// Required by every backend-vs-reference test.
+/// How a kernel accumulates long sums (reduce_sum, the softmax row sum).
+/// Selects the tolerance class in [`tolerance_for`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Accumulation {
+    /// Compensated, pairwise or f64 sums (CPU, MSL, HLSL, CUDA, HIP):
+    /// error ~ 2*sqrt(n)*eps.
+    Compensated,
+    /// Plain-f32 per-lane strided loops over 256 lanes followed by a
+    /// log2(256)-level tree (WGSL on Metal/Vulkan, Level Zero rspirv):
+    /// worst case (ceil(n/256) + 8) * eps.
+    Strided256,
+}
+
+/// Comparison bounds `(rtol, atol)` for `op` at `dims` with these inputs,
+/// for kernels with compensated accumulation (the tight default).
+/// Required by every backend-vs-reference test; see [`tolerance_for`].
 pub fn tolerance(op: &Op, d: Dims, inputs: &[&[f32]]) -> (f32, f32) {
+    tolerance_for(op, d, inputs, Accumulation::Compensated)
+}
+
+/// Comparison bounds for a kernel of accumulation class `acc`.
+pub fn tolerance_for(op: &Op, d: Dims, inputs: &[&[f32]], acc: Accumulation) -> (f32, f32) {
     let eps = f32::EPSILON as f64;
     let maxabs = |v: &[f32]| v.iter().fold(0.0f64, |m, &x| m.max((x as f64).abs()));
+    let n = d.n as f64;
+    // Error growth (in units of eps) of an n-term sum by each class.
+    let sqrt_terms = 2.0 * n.sqrt().max(1.0);
+    let strided_terms = sqrt_terms.max((n / 256.0).ceil() + 8.0);
+    let terms = match acc {
+        Accumulation::Compensated => sqrt_terms,
+        Accumulation::Strided256 => strided_terms,
+    };
     match op {
         Op::Matmul if inputs.len() == 2 => {
             let atol = 2.0 * d.k as f64 * eps * maxabs(inputs[0]) * maxabs(inputs[1]);
@@ -139,10 +206,20 @@ pub fn tolerance(op: &Op, d: Dims, inputs: &[&[f32]]) -> (f32, f32) {
         }
         Op::ReduceSum if !inputs.is_empty() => {
             let sum: f64 = inputs[0].iter().map(|&x| (x as f64).abs()).sum();
-            let atol = 2.0 * (d.n as f64).sqrt().max(1.0) * eps * sum;
+            let atol = terms * eps * sum;
             (1e-4, (atol as f32).max(ATOL))
         }
-        Op::SoftmaxRows => (1e-4, 1e-6_f32.max(ATOL)),
+        Op::SoftmaxRows => {
+            // Relative bound: a few ulp of exp/division plus the row-sum
+            // error. Every shipped softmax kernel (MSL, WGSL, CUDA, HIP,
+            // HLSL, rspirv) sums the row with per-lane f32 strided loops
+            // and a tree, so the strided growth applies whatever `acc`
+            // says. The absolute floor is far below any normal output (it
+            // only absorbs denormal flush-to-zero on GPUs), so a
+            // normalisation defect cannot hide inside it even for wide rows.
+            let rtol = (1e-4f64).max((strided_terms + 8.0) * eps);
+            (rtol as f32, 1e-30)
+        }
         _ => (RTOL, ATOL),
     }
 }
@@ -201,4 +278,59 @@ pub fn run_graph(
         .iter()
         .map(|&t| (t, vals.remove(&t).unwrap_or_default()))
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn launch_bytes_is_checked() {
+        let d = Dims { m: 3, n: 5, k: 7 };
+        assert_eq!(
+            launch_bytes(&Op::Matmul, d),
+            Some((vec![3 * 7 * 4, 7 * 5 * 4], 3 * 5 * 4))
+        );
+        // m * n = 2^62 elements; * 4 bytes wraps u64 to 0 unchecked.
+        let huge = Dims {
+            m: 1 << 31,
+            n: 1 << 31,
+            k: 1,
+        };
+        assert_eq!(launch_bytes(&Op::SoftmaxRows, huge), None);
+        // Fits u64 but not the 32-bit kernel index range.
+        let wide = Dims {
+            m: 1 << 16,
+            n: 1 << 17,
+            k: 1,
+        };
+        assert!(launch_bytes(&Op::SoftmaxRows, wide).is_some());
+        assert_eq!(launch_bytes_u32(&Op::SoftmaxRows, wide), None);
+        assert!(launch_bytes_u32(&Op::SoftmaxRows, d).is_some());
+    }
+
+    #[test]
+    fn softmax_bound_is_relative() {
+        let d = Dims {
+            m: 1,
+            n: 1 << 20,
+            k: 1,
+        };
+        let (rtol, atol) = tolerance(&Op::SoftmaxRows, d, &[]);
+        // Outputs are ~1/n ~ 1e-6: the absolute floor must be far below,
+        // and the relative bound well under 0.1 %.
+        assert!(atol < 1e-20, "{atol}");
+        assert!(rtol < 1e-3, "{rtol}");
+        let narrow = Dims {
+            m: 4,
+            n: 4096,
+            k: 1,
+        };
+        assert_eq!(tolerance(&Op::SoftmaxRows, narrow, &[]).0, 1e-4);
+        // reduce_sum: the strided class is looser only for large n.
+        let x = vec![1.0f32; 1 << 20];
+        let (_, tight) = tolerance(&Op::ReduceSum, d, &[&x]);
+        let (_, loose) = tolerance_for(&Op::ReduceSum, d, &[&x], Accumulation::Strided256);
+        assert!(loose > 1.9 * tight, "{loose} vs {tight}");
+    }
 }

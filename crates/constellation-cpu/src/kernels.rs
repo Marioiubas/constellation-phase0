@@ -5,7 +5,7 @@
 //!
 //! * Elementwise ops, `matmul` and `softmax_rows` compute every output
 //!   element with the same operation order as the reference (matmul sums
-//!   over `k` in index order; softmax uses the same max/exp/sum order), so
+//!   over `k` in index order; softmax calls `reference::softmax_row`), so
 //!   results are bit-identical to the reference for any thread count.
 //!   Threads only partition *independent* outputs (rows / ranges).
 //! * `reduce_sum` splits the input into fixed blocks of [`REDUCE_BLOCK`]
@@ -18,7 +18,7 @@
 //! on the calling thread to avoid spawn overhead.
 
 use constellation_core::op::{Dims, Op};
-use constellation_core::reference::{input_lens, output_len};
+use constellation_core::reference::{input_lens, output_len, softmax_row};
 use constellation_core::{Error, Result};
 
 /// Fixed reduction block (elements). Changing it changes reduce_sum bits.
@@ -33,6 +33,12 @@ const MIN_WORK_PER_THREAD: usize = 1 << 16;
 /// Validates slice lengths like the reference does.
 pub fn execute(op: &Op, d: Dims, inputs: &[&[f32]], out: &mut [f32], threads: usize) -> Result<()> {
     check_lengths(op, d, inputs, out)?;
+    // Empty output (e.g. matmul/softmax with n == 0): nothing to compute,
+    // exactly like the reference (and avoids chunks_mut(0) panicking).
+    // ReduceSum always has a 1-element output, so it is never skipped.
+    if out.is_empty() {
+        return Ok(());
+    }
     let t = threads.max(1);
     match *op {
         Op::Fill { value } => par_rows(out, 1, t, MIN_ELEMS_PER_THREAD, |_, o| o.fill(value)),
@@ -168,15 +174,7 @@ fn softmax_rows(a: &[f32], out: &mut [f32], d: Dims, t: usize) {
     let n = d.n as usize;
     par_rows(out, n, t, MIN_WORK_PER_THREAD / 8, |s, o| {
         for (orow, row) in o.chunks_mut(n).zip(a[s..].chunks(n)) {
-            let mx = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-            let mut sum = 0.0f32;
-            for (o, &x) in orow.iter_mut().zip(row) {
-                *o = (x - mx).exp();
-                sum += *o;
-            }
-            for o in orow.iter_mut() {
-                *o /= sum;
-            }
+            softmax_row(row, orow);
         }
     });
 }
@@ -220,5 +218,26 @@ mod tests {
         let mut out = vec![0.0; 4];
         let e = execute(&Op::Add, d, &[&[1.0; 4]], &mut out, 2).unwrap_err();
         assert!(matches!(e, Error::InvalidArgument(_)));
+    }
+
+    #[test]
+    fn zero_width_matches_reference() {
+        use constellation_core::reference;
+        let cases: [(Op, Dims); 3] = [
+            (Op::Matmul, Dims { m: 3, n: 0, k: 2 }),
+            (Op::SoftmaxRows, Dims { m: 3, n: 0, k: 1 }),
+            (Op::ReduceSum, Dims { m: 1, n: 0, k: 1 }),
+        ];
+        for (op, d) in cases {
+            let lens = input_lens(&op, d);
+            let ins: Vec<Vec<f32>> = lens.iter().map(|&l| vec![1.0; l]).collect();
+            let refs: Vec<&[f32]> = ins.iter().map(|v| v.as_slice()).collect();
+            let out_len = if matches!(op, Op::ReduceSum) { 1 } else { 0 };
+            let mut want = vec![7.0f32; out_len];
+            reference::execute(&op, d, &refs, &mut want).unwrap();
+            let mut got = vec![7.0f32; out_len];
+            execute(&op, d, &refs, &mut got, 4).unwrap();
+            assert_eq!(got, want, "{op:?} {d:?}");
+        }
     }
 }

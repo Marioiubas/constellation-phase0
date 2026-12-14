@@ -4,6 +4,9 @@ neither and always runs."""
 
 from __future__ import annotations
 
+import importlib
+import os
+
 import pytest
 
 import constellation as cst
@@ -27,9 +30,17 @@ def test_unavailable_raises_import_error_cleanly(rt):
         cns.attach_topology(rt)
 
 
+def _need(name: str):
+    # CST_REQUIRE_NS=1 (set by scripts/check_all.sh when NeuralSurgeon is
+    # present) turns a missing import into a failure instead of a skip.
+    if os.environ.get("CST_REQUIRE_NS") == "1":
+        return importlib.import_module(name)
+    return pytest.importorskip(name)
+
+
 def test_torch_offload_logs_into_session(rt, tmp_path):
-    torch = pytest.importorskip("torch")
-    ns = pytest.importorskip("neuralsurgeon")
+    torch = _need("torch")
+    ns = _need("neuralsurgeon")
     model = torch.nn.Linear(8, 4)
     opt = torch.optim.SGD(model.parameters(), lr=0.1)
     off = cns.TorchOffload(rt, mode="auto")

@@ -62,6 +62,11 @@ fn check(dev: &dyn Device, op: Op, d: Dims, seed: u64) -> Option<f64> {
     assert!(c.is_ok(), "{:?} failed: {:?}", op.kind(), c.status);
     assert_eq!(c.generation, gen_, "completion must echo the generation");
     assert_eq!(c.ticket, t);
+    // In-test evidence that a GPU command buffer actually executed.
+    let dt = c
+        .device_time
+        .expect("Metal must report GPUStartTime/GPUEndTime");
+    assert!(dt > 0.0, "GPU time {dt}");
 
     let mut got = vec![0.0f32; want.len()];
     dev.read(out, 0, f32_bytes_mut(&mut got)).expect("read");
@@ -216,7 +221,12 @@ fn multi_launch_submission_runs_in_order() {
             ],
         })
         .unwrap();
-    assert!(dev.wait(t, WAIT).unwrap().is_ok());
+    let c = dev.wait(t, WAIT).unwrap();
+    assert!(c.is_ok());
+    let dt = c
+        .device_time
+        .expect("Metal must report GPUStartTime/GPUEndTime");
+    assert!(dt > 0.0, "GPU time {dt}");
     let mut s = vec![0.0; 32];
     reference::execute(&Op::Add, ew(32), &[&a, &b], &mut s).unwrap();
     let mut r = vec![0.0; 32];

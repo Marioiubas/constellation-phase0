@@ -2,7 +2,7 @@
 //! hints and launch validation. Unit-tested on every platform.
 
 use constellation_core::device::Launch;
-use constellation_core::reference::{input_lens, output_len};
+use constellation_core::reference::launch_bytes;
 use constellation_core::{BufferHandle, Error, Result};
 
 /// Normalise a PCI bus id as returned by `cuDeviceGetPCIBusId`
@@ -100,11 +100,18 @@ pub fn resolve_launch(
             kind.name()
         )));
     }
-    let get = |h: BufferHandle, need_elems: usize, role: &str| -> Result<u64> {
+    // Checked byte sizes: dims whose byte count overflows u64 are rejected
+    // instead of wrapping to a tiny size that passes the checks below.
+    let (in_bytes, out_bytes) = launch_bytes(&launch.op, d).ok_or_else(|| {
+        Error::InvalidArgument(format!(
+            "{device}: {} at {d:?} overflows the addressable size",
+            kind.name()
+        ))
+    })?;
+    let get = |h: BufferHandle, need: u64, role: &str| -> Result<u64> {
         let (ptr, bytes) = lookup(h).ok_or_else(|| {
             Error::InvalidArgument(format!("{device}: unknown buffer {} ({role})", h.0))
         })?;
-        let need = need_elems as u64 * 4;
         if bytes < need {
             return Err(Error::InvalidArgument(format!(
                 "{device}: buffer {} ({role}) holds {bytes} bytes, {} needs {need}",
@@ -114,10 +121,9 @@ pub fn resolve_launch(
         }
         Ok(ptr)
     };
-    let out = get(launch.output, output_len(&launch.op, d), "out")?;
-    let lens = input_lens(&launch.op, d);
+    let out = get(launch.output, out_bytes, "out")?;
     let mut ptrs = [out, out, out];
-    for (i, (&h, &len)) in launch.inputs.iter().zip(&lens).enumerate() {
+    for (i, (&h, &len)) in launch.inputs.iter().zip(&in_bytes).enumerate() {
         ptrs[i] = get(h, len, if i == 0 { "in0" } else { "in1" })?;
     }
     Ok(ptrs)
@@ -218,5 +224,21 @@ mod tests {
             ..add
         };
         assert!(resolve_launch(&arity, "d", table).is_err());
+        // m * n * 4 = 2^64 wraps u64 to 0: must be rejected, not accepted
+        // against a 64-byte buffer.
+        let huge = Launch {
+            op: Op::SoftmaxRows,
+            dims: Dims {
+                m: 1 << 31,
+                n: 1 << 31,
+                k: 1,
+            },
+            inputs: vec![BufferHandle(1)],
+            output: BufferHandle(3),
+        };
+        assert!(matches!(
+            resolve_launch(&huge, "d", table),
+            Err(Error::InvalidArgument(_))
+        ));
     }
 }

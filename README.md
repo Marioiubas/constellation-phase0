@@ -67,10 +67,11 @@ error) are inputs to the runtime design.
   simulators; `tools/probe/` is the Windows topology probe;
   `tools/observed_manifest.py` validates probe captures.
 - These files are frozen and must stay byte-identical. The digest file
-  pins all 39 of them:
+  pins all 39 of them, and the diff is taken against the Phase 0 commit
+  `e17169a` (not `HEAD`), so a later commit that touches them is caught:
 
       shasum -a 256 -c scripts/phase0_digests.sha256
-      git diff --exit-code HEAD -- docs/phase0 tools src results tests
+      git diff --exit-code e17169a -- docs/phase0 tools src results tests
       python3 tests/test_observed_manifest.py
       python3 tests/raw_json_sweep.py
       python3 tests/test_decline_sim.py   # needs numpy + scipy

@@ -47,8 +47,12 @@ pub fn wgsl_to_spirv(entry_point: &str) -> crate::Result<Vec<u32>> {
         )));
     }
     let options = spv::Options {
-        // SPIR-V 1.3 = Vulkan 1.1 baseline.
-        lang_version: (1, 3),
+        // SPIR-V 1.0: valid on every Vulkan version (1.0 devices and
+        // instances included; SPIR-V 1.3 would need Vulkan 1.1, and the
+        // Vulkan backend still enumerates 1.0 devices). The kernels use
+        // nothing newer; naga lowers storage buffers to Uniform+BufferBlock
+        // for versions below 1.3.
+        lang_version: (1, 0),
         flags: spv::WriterFlags::empty(),
         // No binding map: with this flag naga emits the WGSL
         // @group/@binding numbers verbatim as DescriptorSet/Binding.

@@ -70,13 +70,10 @@ pub fn simulate_elementwise_coverage(n: u32) -> Vec<u8> {
     hits
 }
 
-/// Bytes each input slot and the output must hold for `op` at `dims`.
-pub fn required_bytes(op: &Op, d: Dims) -> (Vec<u64>, u64) {
-    let ins = reference::input_lens(op, d)
-        .into_iter()
-        .map(|l| l as u64 * 4)
-        .collect();
-    (ins, reference::output_len(op, d) as u64 * 4)
+/// Bytes each input slot and the output must hold for `op` at `dims`
+/// (checked: `None` on overflow or beyond the HLSL kernels' u32 indices).
+pub fn required_bytes(op: &Op, d: Dims) -> Option<(Vec<u64>, u64)> {
+    reference::launch_bytes_u32(op, d)
 }
 
 /// Validates a launch before recording it. Root UAV descriptors are not
@@ -103,7 +100,13 @@ pub fn validate_launch(
             launch.dims
         )));
     }
-    let (need_in, need_out) = required_bytes(&launch.op, launch.dims);
+    let (need_in, need_out) = required_bytes(&launch.op, launch.dims).ok_or_else(|| {
+        Error::InvalidArgument(format!(
+            "d3d12 {}: dims {:?} exceed the 32-bit index range of the kernels",
+            kind.name(),
+            launch.dims
+        ))
+    })?;
     let check = |h: BufferHandle, need: u64, what: &str| -> Result<()> {
         let have = size_of(h).ok_or_else(|| {
             Error::InvalidArgument(format!(

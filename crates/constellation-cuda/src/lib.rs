@@ -25,6 +25,7 @@ mod api;
 mod device;
 pub mod kernels;
 mod queue;
+mod staging;
 pub mod util;
 
 pub use device::CudaDevice;

@@ -105,6 +105,16 @@ impl Device for VulkanDevice {
                     self.info.name, buf.0
                 ))
             })?;
+        if self.ctx.poisoned.load(Ordering::Acquire) || self.ctx.hung.load(Ordering::Acquire) {
+            // A submission may still be on the GPU: leak the allocation
+            // (graveyard) rather than free memory the device may access.
+            self.ctx
+                .graveyard
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .push(b);
+            return Ok(());
+        }
         self.ctx.destroy_buffer(&b);
         Ok(())
     }

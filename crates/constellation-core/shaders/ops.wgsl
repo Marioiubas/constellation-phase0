@@ -183,8 +183,12 @@ fn cst_softmax_rows(@builtin(workgroup_id) wid: vec3<u32>,
     let live_row = row < m;
     let base = row * n;
 
+    // Seed from the row's first element (the reference folds from -inf;
+    // max(-inf, x0) = x0). A finite seed such as -3.402823e+38 rounds one
+    // ulp above -FLT_MAX and turns an all -FLT_MAX row into NaN.
     var mx = -3.402823e+38;
-    if (live_row) {
+    if (live_row && n > 0u) {
+        mx = in0[base];
         for (var j = lid.x; j < n; j = j + WG) {
             mx = max(mx, in0[base + j]);
         }

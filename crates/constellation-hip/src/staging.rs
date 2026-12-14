@@ -9,23 +9,86 @@
 //! next copy allocates a fresh one. The caller's memory is therefore never
 //! written or read behind Rust's back after `write`/`read` returns.
 
+use crate::api::{HIP_ERROR_NOT_READY, HIP_SUCCESS, HipDevicePtr, HipStream};
 use crate::device::Inner;
 use constellation_core::{Error, Result};
 use std::ffi::c_void;
+use std::time::{Duration, Instant};
+
+/// Deadline for host-immediate copies (`read`/`write`).
+const COPY_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Bound on each stream wait during device teardown.
+pub(crate) const TEARDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Staging buffer size; larger copies are chunked.
 pub(crate) const STAGING_BYTES: usize = 8 << 20;
 
 /// The device's pinned staging buffer (null until first use / after a
 /// quarantine). Guarded by the copy lock, which also serializes copies.
+///
+/// A timed-out copy also keeps its DEVICE range as a pending operand of
+/// the copy stream, so while `copy_hung` is set no device allocation is
+/// passed to `hipFree`: frees are parked in `limbo` until the copy stream
+/// reports idle (checked on every later free and at teardown; leaked if
+/// it never does). Mirrors the D3D12 copy graveyard.
 pub(crate) struct Staging {
     pub(crate) ptr: *mut u8,
+    copy_hung: bool,
+    limbo: Vec<HipDevicePtr>,
 }
 
 impl Default for Staging {
     fn default() -> Self {
         Staging {
             ptr: std::ptr::null_mut(),
+            copy_hung: false,
+            limbo: Vec::new(),
+        }
+    }
+}
+
+impl Inner {
+    /// Poll `stream` until it is idle or `timeout` passes. `false` on
+    /// timeout or on a stream error (the stream may still own work).
+    pub(crate) fn stream_idle_within(&self, stream: HipStream, timeout: Duration) -> bool {
+        let start = Instant::now();
+        loop {
+            // SAFETY: stream created by this device.
+            match unsafe { (self.rt.hip_stream_query)(stream) } {
+                HIP_SUCCESS => return true,
+                HIP_ERROR_NOT_READY if start.elapsed() < timeout => {
+                    std::thread::sleep(Duration::from_micros(200));
+                }
+                _ => return false,
+            }
+        }
+    }
+
+    /// Wait for the copy stream with a deadline.
+    pub(crate) fn finish_copy(&self, what: &str) -> Result<()> {
+        let start = Instant::now();
+        let mut spin = 0u32;
+        loop {
+            // SAFETY: stream created in `create`.
+            let rc = unsafe { (self.rt.hip_stream_query)(self.copy) };
+            match rc {
+                HIP_SUCCESS => return Ok(()),
+                HIP_ERROR_NOT_READY => {}
+                _ => return self.rt.check(rc, &self.label, what),
+            }
+            if start.elapsed() > COPY_TIMEOUT {
+                return Err(Error::Timeout {
+                    device: self.label.clone(),
+                    after: COPY_TIMEOUT,
+                });
+            }
+            spin += 1;
+            if spin < 64 {
+                std::thread::yield_now();
+            } else {
+                std::thread::sleep(Duration::from_micros(50));
+            }
         }
     }
 }
@@ -60,14 +123,41 @@ impl Staging {
     /// runtime may still use it, so it is never freed.
     fn quarantine(&mut self) {
         self.ptr = std::ptr::null_mut();
+        self.copy_hung = true;
     }
 
-    /// Free the staging buffer (device teardown; no copy in flight).
+    /// Free device allocation `ptr` (already removed from the buffer
+    /// table), unless a timed-out copy may still touch device memory: then
+    /// it is parked until the copy stream is idle. Never blocks.
+    pub(crate) fn free_device(&mut self, inner: &Inner, ptr: HipDevicePtr) -> Result<()> {
+        if self.copy_hung {
+            if !inner.stream_idle_within(inner.copy, Duration::ZERO) {
+                self.limbo.push(ptr);
+                return Ok(());
+            }
+            self.copy_hung = false;
+            for p in std::mem::take(&mut self.limbo) {
+                // SAFETY: allocated by hipMalloc; the copy stream is idle.
+                unsafe { (inner.rt.hip_free)(p as *mut c_void) };
+            }
+        }
+        // SAFETY: allocated by hipMalloc and removed from the table; no
+        // pending copy references it.
+        let rc = unsafe { (inner.rt.hip_free)(ptr as *mut c_void) };
+        inner.rt.check(rc, &inner.label, "hipFree")
+    }
+
+    /// Free the staging buffer and parked device allocations (device
+    /// teardown; the caller verified both streams are idle).
     pub(crate) fn release(&mut self, inner: &Inner) {
         if !self.ptr.is_null() {
             // SAFETY: allocated by hipHostMalloc, no copy uses it.
             unsafe { (inner.rt.hip_host_free)(self.ptr.cast()) };
             self.ptr = std::ptr::null_mut();
+        }
+        for p in std::mem::take(&mut self.limbo) {
+            // SAFETY: allocated by hipMalloc; streams idle.
+            unsafe { (inner.rt.hip_free)(p as *mut c_void) };
         }
     }
 
