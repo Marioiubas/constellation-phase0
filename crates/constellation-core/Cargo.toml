@@ -1,0 +1,23 @@
+[package]
+name = "constellation-core"
+description = "Constellation runtime core: graph IR, op set, device traits, topology, cost model, scheduler, memory planner, executor."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# WGSL -> SPIR-V compilation of the portable kernel source (used by the
+# Vulkan and Level Zero backends).
+spirv = ["dep:naga"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+naga = { workspace = true, optional = true }
+
+[lints]
+workspace = true

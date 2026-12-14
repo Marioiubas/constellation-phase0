@@ -1,0 +1,15 @@
+[package]
+name = "constellation-cuda"
+description = "Constellation NVIDIA CUDA backend: dynamically loaded driver API + NVRTC-compiled CUDA C++ kernels."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+constellation-core.workspace = true
+libloading.workspace = true
+
+[lints]
+workspace = true

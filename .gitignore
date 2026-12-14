@@ -23,3 +23,12 @@ observed_*.json
 observed_*.json.sha256
 *.FAILED-*
 neg_*
+# Rust / Python build outputs (runtime)
+target/
+.venv/
+*.so
+*.dylib
+*.dll
+*.pyd
+*.egg-info/
+.pytest_cache/

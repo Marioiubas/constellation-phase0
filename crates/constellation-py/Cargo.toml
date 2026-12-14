@@ -1,0 +1,37 @@
+[package]
+name = "constellation-py"
+description = "Constellation Python bindings (PyO3), module constellation._native."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+# Enabled by maturin (python/pyproject.toml); off for plain cargo build/test
+# so the crate links against libpython normally.
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+constellation-core.workspace = true
+# Backends are linked directly (not through constellation-ffi) so the Python
+# module carries its own registry and can configure the CPU backend
+# (virtual devices) per Runtime.
+constellation-cpu.workspace = true
+constellation-metal.workspace = true
+constellation-cuda.workspace = true
+constellation-hip.workspace = true
+constellation-level-zero.workspace = true
+constellation-vulkan.workspace = true
+constellation-d3d12.workspace = true
+pyo3.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

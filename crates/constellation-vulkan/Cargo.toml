@@ -1,0 +1,35 @@
+[package]
+name = "constellation-vulkan"
+description = "Constellation Vulkan compute backend: dynamically loaded loader (ash) + SPIR-V kernels from WGSL via naga."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# macOS-only hardware check of the WGSL kernels: translate them with naga's
+# MSL backend and execute them on the Apple GPU (tests/wgsl_on_metal.rs).
+# Off by default so ordinary workspace builds do not pull the extra objc2
+# builds. Run: cargo test -p constellation-vulkan --features metal-check
+metal-check = ["dep:objc2", "dep:objc2-foundation", "dep:objc2-metal", "dep:naga", "naga/msl-out"]
+
+[dependencies]
+constellation-core = { workspace = true, features = ["spirv"] }
+ash.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { workspace = true, features = ["exception"], optional = true }
+objc2-foundation = { workspace = true, optional = true }
+objc2-metal = { workspace = true, optional = true }
+naga = { workspace = true, optional = true }
+
+[dev-dependencies]
+# Round-trip validation of the emitted SPIR-V: parse it back with naga's
+# SPIR-V frontend and run the naga validator on the result.
+naga = { workspace = true, features = ["spv-in"] }
+rspirv.workspace = true
+
+[lints]
+workspace = true

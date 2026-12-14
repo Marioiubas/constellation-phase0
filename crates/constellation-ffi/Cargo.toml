@@ -1,0 +1,24 @@
+[package]
+name = "constellation-ffi"
+description = "Constellation stable C ABI (include/constellation.h) and the default backend registry."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+constellation-core.workspace = true
+constellation-cpu.workspace = true
+constellation-metal.workspace = true
+constellation-cuda.workspace = true
+constellation-hip.workspace = true
+constellation-level-zero.workspace = true
+constellation-vulkan.workspace = true
+constellation-d3d12.workspace = true
+
+[lints]
+workspace = true

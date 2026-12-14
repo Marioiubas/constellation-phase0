@@ -1,0 +1,23 @@
+[package]
+name = "constellation-metal"
+description = "Constellation Apple Metal backend (MSL compiled at runtime)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+constellation-core.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# `exception` lets the backend turn Objective-C exceptions raised by Metal
+# (bad encoder state, unknown selectors on old OS versions) into
+# `Error::Device` instead of aborting the process.
+objc2 = { workspace = true, features = ["exception"] }
+objc2-foundation.workspace = true
+objc2-metal.workspace = true
+block2 = "0.6"
+
+[lints]
+workspace = true

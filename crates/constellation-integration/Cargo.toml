@@ -1,0 +1,16 @@
+[package]
+name = "constellation-integration"
+description = "Workspace-level integration tests: real Metal + CPU + throttled virtual CPU devices driven through the core runtime (A3-A6)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+constellation-core.workspace = true
+constellation-cpu.workspace = true
+constellation-metal.workspace = true
+
+[lints]
+workspace = true

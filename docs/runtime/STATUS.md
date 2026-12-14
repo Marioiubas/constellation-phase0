@@ -1,0 +1,157 @@
+# Constellation runtime: status (v0.1)
+
+Last full run: 2026-12-14 on the development Mac (Apple M4, 10 CPU threads,
+macOS 26.5.2, Metal 4, Rust 1.100.1). Nothing else was available: no
+NVIDIA, AMD or Intel GPU, no CUDA/ROCm/Level Zero/Vulkan loader, no Windows
+or Linux machine.
+
+**Honesty rule.** A backend is "hardware-validated" only when a test
+executed it on real hardware here. Everything else is "implemented, not
+hardware-validated": it compiles (natively or via `cargo check` for a cross
+target), and on this Mac it reports `Unavailable` at runtime without
+panicking.
+
+## 1. Per-backend status
+
+| Backend | Crate | Kernels | Hardware-validated here | Implemented only (not hardware-validated) |
+|---|---|---|---|---|
+| Metal (Apple) | `constellation-metal` | MSL in `src/msl.rs`, compiled at runtime (`newLibraryWithSource`) | **Yes, on the Apple M4 GPU.** Every op of the portable set (fill, copy, add, mul, scale, saxpy, relu, matmul, reduce_sum, softmax_rows) matches `core::reference` within `reference::tolerance` (`tests/metal_ops.rs`); async submit/wait/deadline contract (`tests/metal_contract.rs`); heterogeneous runs, fault recovery and memory reuse through the runtime (`crates/constellation-integration`); CLI demo; C ABI; Python | A real Metal GPU fault (command buffer ending in `MTLCommandBufferStatusError`) has never occurred; the fault path is exercised only through `FaultyDevice` wrapping the real Metal device. The off-macOS `Unavailable` test was compiled (clippy) for Linux/Windows but not executed there |
+| CPU (host) + throttled virtual CPUs | `constellation-cpu` | Rust loops, `std::thread::scope` | **Yes, on the M4 CPU.** Every op vs reference; virtual slowdown/latency devices; cross-device chain | Windows/Linux host-info paths only cross-checked. `peak_gflops_hint` / bandwidth hints are seed guesses until calibration replaces them |
+| Portable WGSL kernel source (shared by Vulkan and, as SPIR-V, Level Zero design) | `constellation-core/shaders/ops.wgsl` | WGSL | **Kernel semantics only:** all 10 WGSL kernels translated by naga to MSL and executed on the M4 GPU match the reference (`cargo test -p constellation-vulkan --features metal-check --test wgsl_on_metal`) | This does NOT validate the Vulkan API path |
+| Vulkan | `constellation-vulkan` | WGSL -> SPIR-V via naga (`core::shaders::wgsl_to_spirv`) | Probe reports `Unavailable` (no loader); every op compiles to SPIR-V and passes naga validation | ash pipelines, descriptor sets, fences, worker thread: never run on a Vulkan driver. Hardware test: `cargo test -p constellation-vulkan -- --ignored` on a machine with a Vulkan driver |
+| Level Zero (Intel) | `constellation-level-zero` | OpenCL-kernel SPIR-V generated with `rspirv` (`kernels/ops.cl` is the reference source) | Probe reports `Unavailable` (no `ze_loader`); SPIR-V checked structurally (magic, Kernel capability, no Shader capability, entry points) | No Level Zero driver has consumed the SPIR-V. Hardware test: `cargo test -p constellation-level-zero -- --ignored` on an Intel GPU |
+| CUDA (NVIDIA) | `constellation-cuda` | `kernels/ops.cu`, NVRTC -> PTX -> `cuModuleLoadData` | Probe reports `Unavailable` (`libcuda: no loadable library`); `ops.cu` passes clang's CUDA front end (`-fsyntax-only -Werror`, test-only prelude); launch geometry / ticket-table unit tests | NVRTC never compiled the source, no PTX generated, nothing ran on an NVIDIA GPU. Hardware test: `cargo test -p constellation-cuda --test hardware -- --ignored --nocapture` |
+| HIP (AMD) | `constellation-hip` | `kernels/ops.hip`, hiprtc -> code object -> `hipModuleLoadData` | Probe reports `Unavailable`; `ops.hip` passes clang's HIP/AMDGPU front end (`-cc1 -triple amdgcn-amd-amdhsa -fsyntax-only`) | hiprtc never compiled it, nothing ran on an AMD GPU. `compute_capability` is reported as HIP major.minor, not a gfx name. Hardware test: `cargo test -p constellation-hip --test hardware -- --ignored --nocapture` |
+| D3D12 (Windows) | `constellation-d3d12` | HLSL in `src/hlsl.rs`, compiled at runtime | Probe reports `Unavailable` off Windows; 9 portable tests (entry points, registers, grid-stride coverage, launch-bounds validation) | No D3D12 code has run anywhere; the HLSL has never been compiled (no FXC/DXC here; main risk FXC X3663 for barriers in grid-stride loops). Type-checked and clippy-clean for `x86_64-pc-windows-msvc`. Hardware test: `cargo test -p constellation-d3d12 -- --ignored` on Windows (`CST_D3D12_WARP=1` for WARP; fails, never skips, without an adapter) |
+
+## 2. Acceptance criteria and evidence
+
+| Id | Status | Evidence (command) |
+|---|---|---|
+| A1 | Pass | `cargo build --workspace`, `cargo test --workspace` (184 passed, 0 failed, 8 ignored = the hardware tests for CUDA x3, HIP x3, Level Zero x1, Vulkan x1), `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all -- --check`: all exit 0 |
+| A2 | Pass (M4 GPU) | `cargo test -p constellation-metal` (metal_ops 6, metal_contract 6, unit 3). Tolerance: per-op `core::reference::tolerance` (rtol/atol derived from f32 epsilon, reduction length and input magnitude) |
+| A3 | Pass (M4 GPU + M4 CPU + one 3x-throttled virtual CPU) | `cargo test -p constellation-integration --test a3_heterogeneous`: after quick calibration, `ForceHeterogeneous` HEFT plan over Metal + CPU + one 3x-throttled virtual CPU uses >= 2 dissimilar devices (asserted: the Metal GPU and at least one CPU, host or virtual, both receive work), executes priced cross-device transfers, equals the reference and the single-device Metal run; a pinned variant runs work on all three devices. Core-level equivalents on reference devices: `constellation-core --test executor_hetero` |
+| A4 | Pass | `cargo test -p constellation-integration --test a4_admission`: tiny transfer-dominated graph DECLINED (`BelowDelta`, `net_lcb <= delta`, single device) on Metal+CPU+virtual and on CPU+virtual; heavy two-branch matmul ADMITTED (`net_lcb > threshold`, heterogeneous plan) on two identical 2-thread CPU peers, result equals reference. Deterministic-model version: `constellation-core --test scheduler_admission` |
+| A5 | Pass (fault injected around real devices) | `cargo test -p constellation-integration --test a5_faults`: `FaultyDevice` around the real Metal device (FailSubmission and Hang) and around a virtual CPU; quarantine by generation bump, in-flight tickets abandoned, nodes re-executed on the remaining devices, stale late results rejected (`stale_rejected >= 1`, `check_completion` returns `StaleGeneration`), sticky quarantine, `restore`. Also `constellation-core --test executor_faults`, `examples/c/fault.c` |
+| A6 | Pass | `cargo test -p constellation-integration --test a6_memory`: 24-op chain on Metal peaks at 512 KiB vs 6.25 MiB naive; heterogeneous plan checked for no live aliasing and peak < naive; results equal reference. Property test over 200 random DAGs: `constellation-core --test memory_planner`; fence mutation check: `executor_hetero::a6_slowed_reader_slot_reuse_is_fenced` |
+| A7 | Pass | `cargo test -p constellation-ffi --test c_abi` or `sh scripts/run_c_examples.sh`: `devices.c`, `smoke.c` (every op, forced-hetero / auto / single-device / allow-list / after calibrate, checked against a C reference), `fault.c` (inject hang and fail, recovery, stale rejection, restore) compiled with `clang -Wall -Wextra -Werror` against `include/constellation.h`, all exit 0 |
+| A8 | Pass | `cd python && VIRTUAL_ENV=$PWD/../.venv ../.venv/bin/maturin develop --release`, then `.venv/bin/python -m pytest python/tests -q -rs` (29 passed, 1 skipped: the NeuralSurgeon offload test skips cleanly because `neuralsurgeon` is not installed in `.venv`). With `PYTHONPATH=$HOME/ns-bench/src` the real NeuralSurgeon path runs (2 passed, 1 skipped: the "unavailable" check). Experiment: `.venv/bin/python python/experiments/admission_sweep.py` |
+| A9 | Pass (compile only) | `cargo check --workspace --all-targets --target x86_64-pc-windows-msvc` and `--target x86_64-unknown-linux-gnu`: exit 0 for every crate, including the PyO3 crate (`generate-import-lib`); `cargo clippy ... -D warnings` also clean for both targets. Runtime `Unavailable` reporting is tested on this Mac for CUDA, HIP, Level Zero, Vulkan and D3D12 |
+| A10 | Pass (sources + front-end checks) | `crates/constellation-cuda/kernels/ops.cu` (NVRTC), `crates/constellation-hip/kernels/ops.hip` (hiprtc), `crates/constellation-core/shaders/ops.wgsl` -> SPIR-V via naga (Vulkan) and rspirv OpenCL SPIR-V (Level Zero), HLSL in `crates/constellation-d3d12/src/hlsl.rs` (runtime compile). See section 1 for what was and was not compiled by the real toolchains |
+| A11 | Pass (no live cluster) | `cargo test -p constellation-computemesh -p constellation-cli` (advertise 9, task 4, cli 10). `constellation mesh-tags` maps topology to ComputeMesh worker tags per its `docs/integration-spec.md`; `constellation mesh-run GRAPH --inputs I --out out` (alias `cmesh-task`) is the task entry point and reads `CMESH_JOB`, `CMESH_TASK_INDEX`, `CMESH_ATTEMPT`, `CMESH_GPUS`; `constellation mesh-submit` prints the `cmesh submit` line. Never run under a real `cmesh worker` |
+| A12 | Pass (M4) | `target/debug/constellation devices`, `constellation run --demo` (exit 3 on a reference mismatch), `constellation bench` |
+| A13 | Pass | `shasum -a 256 -c scripts/phase0_digests.sha256` covers every frozen Phase 0 file (39: 20 under `docs/phase0`, `tools/observed_manifest.py`, 4 under `tools/probe`, 6 `src/*.py`, 4 `results/*.json`, 4 Phase 0 tests), all OK; it includes the 8 digests named in A13. `git diff --exit-code HEAD -- docs/phase0 tools src results tests` is empty. Both run in `scripts/check_all.sh` |
+| A14 | This file, `ARCHITECTURE.md`, `GRAPH_FORMAT.md`, root `README.md` | |
+
+## 3. How to run every check
+
+One script runs everything that can run on the Mac, stopping at the first
+failure:
+
+    sh scripts/check_all.sh
+
+Individually:
+
+    shasum -a 256 -c scripts/phase0_digests.sha256           # A13 (39 frozen files)
+    git diff --exit-code HEAD -- docs/phase0 tools src results tests   # A13
+    cargo build --workspace                                   # A1
+    cargo fmt --all -- --check
+    cargo clippy --workspace --all-targets -- -D warnings
+    cargo test --workspace                                    # A1-A7, A9 runtime, A11
+    cargo test -p constellation-integration -- --nocapture    # A3-A6 on Metal+CPU, prints placements
+    cargo test -p constellation-vulkan --features metal-check --test wgsl_on_metal
+    cargo check --workspace --all-targets --target x86_64-pc-windows-msvc
+    cargo check --workspace --all-targets --target x86_64-unknown-linux-gnu
+    sh scripts/run_c_examples.sh                              # A7
+    (cd python && VIRTUAL_ENV=$PWD/../.venv ../.venv/bin/maturin develop --release)
+    .venv/bin/python -m pytest python/tests -q -rs            # A8
+    .venv/bin/python python/experiments/admission_sweep.py
+    target/debug/constellation devices                        # A12
+    target/debug/constellation run --demo
+    target/debug/constellation bench
+    target/debug/constellation mesh-tags                      # A11
+    target/debug/constellation export-demo --size 64
+    CMESH_JOB=j1 CMESH_TASK_INDEX=0 CMESH_ATTEMPT=1 CMESH_GPUS=0 \
+        target/debug/constellation mesh-run graph.json --inputs inputs.json --out out
+
+On hardware this Mac lacks:
+
+    cargo test -p constellation-cuda --test hardware -- --ignored --nocapture   # NVIDIA
+    cargo test -p constellation-hip --test hardware -- --ignored --nocapture    # AMD ROCm
+    cargo test -p constellation-level-zero -- --ignored                         # Intel L0
+    cargo test -p constellation-vulkan -- --ignored                             # any Vulkan driver
+    cargo test -p constellation-d3d12 -- --ignored                              # Windows (CST_D3D12_WARP=1 for WARP)
+
+## 4. Known limitations and findings
+
+* **Cost model accuracy is the weak point, and it is reported, not hidden.**
+  Per-op MAPE on Metal is high for small elementwise ops (hundreds of
+  percent in one `bench` run) because launch overhead dominates. In the
+  admission sweep (`python/experiments/admission_sweep.py`), decisions
+  disagreed with the measured margin in 2 of 5 sizes in one run (n=160
+  admitted with predicted +0.66 ms, measured -0.79 ms; n=256 declined with
+  measured +0.33 ms) and agreed 5 of 5 in another. Quick calibration
+  (matmul fitted at 16 and 64, extrapolated) is noisy under machine load: an
+  admission test on the real CPU vs a 2-thread virtual CPU flipped between
+  admitted and declined across runs, so the A4 "admitted" test uses two
+  identical CPU peers and calibrates matmul up to the size it runs.
+* Uncalibrated (seeded) costs carry std = mean, so the lower bound is
+  negative and Auto mode declines every offload until `calibrate` runs.
+  This is conservative by design.
+* Scheduler simplifications: non-insertion HEFT; moves do not contend for
+  links; uploads of one input to several devices are priced as
+  `t_redundant` (no node duplication).
+* Virtual CPU throttling sleeps after each launch; the real slowdown
+  overshoots (a 4x device measured ~7x on tiny matmuls). Only relative
+  ordering is guaranteed. Virtual devices share the host's cores with the
+  real CPU device.
+* Device timestamps: Metal reports command-buffer GPUStartTime/GPUEndTime; the CPU backend reports
+  host-measured wall time as `device_time`.
+* Deferred buffers of a quarantined device are freed only after all its
+  abandoned tickets drain. Tickets still outstanding when a run returns are
+  kept by the executor and retried at the next run and on `restore`; a
+  truly hung GPU keeps its buffers (never freed under in-flight work).
+  Tested with scripted devices in `constellation-core --test executor_safety`
+  (OOM-failed completion not salvaged, fatal stop drains before freeing,
+  outstanding work reclaimed on restore, calibration survives a hung
+  device). Calibration records per-device failures in
+  `CalibrationReport.failures` and quarantines devices that time out.
+* Vulkan memory placement (review finding, NOT fixed in v0.1): buffers
+  prefer `DEVICE_LOCAL | HOST_VISIBLE` (the BAR heap on discrete GPUs) and
+  `read`/`write` are host memcpys of mapped memory. On a discrete GPU
+  without Resizable BAR, readback is uncached and later buffers can fall
+  back to system memory, so learned transfer/compute costs depend on
+  allocation order. The fix (DEVICE_LOCAL buffers + staged
+  `vkCmdCopyBuffer`, zero-copy only on UMA) needs a Vulkan driver to
+  validate and was not attempted blind. Storage descriptors bind the whole
+  buffer; `alloc` caps sizes at `maxStorageBufferRange` rounded down to 16
+  bytes so the bound range never exceeds the limit.
+* Raw Python `Device` API: only buffers allocated through it may be freed,
+  written or read; buffers of a running launch are busy, and buffers of a
+  timed-out (abandoned) launch stay locked until a later poll sees it
+  complete. Runtime-owned executor buffers are unreachable from Python.
+* HIP `read`/`write` go through a device-owned pinned staging buffer
+  (`hipHostMalloc`, 8 MiB chunks); after a copy timeout the staging buffer
+  is leaked, never the caller's memory touched. CUDA compiles PTX for
+  `min(device cc, newest arch NVRTC supports)` and explains
+  `CUDA_ERROR_UNSUPPORTED_PTX_VERSION`. Metal drops matmul from a device's
+  caps if its pipeline cannot run a 16x16 threadgroup. D3D12 copy timeouts
+  retain both the staging and the device resource until the copy fence
+  passes. None of these GPU paths (except Metal, which reports 1024 threads
+  on the M4) could be exercised here.
+* D3D12 `physical_id` falls back to `luid:` (changes per boot) when the
+  PCI query fails (WARP, remote sessions), which defeats alias
+  de-duplication and persisted cost snapshots for that adapter.
+* Python: the wheel is abi3-py310; tensors cross as little-endian f32
+  bytes (one copy each way). `torch` and `pyarrow` are installed in
+  `.venv` (to verify the NeuralSurgeon path); `neuralsurgeon` is not, so the
+  default pytest run skips the offload test. For a pure "torch absent" run:
+  `.venv/bin/pip uninstall torch pyarrow`.
+* C ABI: linked dynamically in tests; static linking against
+  `libconstellation_ffi.a` is not exercised. C tests run on Unix only.
+* Optional API requests not implemented in v0.1: a latency field in the
+  `CONSTELLATION_VIRTUAL_CPUS` spec syntax (latency is available through
+  `CpuDeviceOptions::with_latency` / `VirtualFleet::latency` only); a
+  lock-free quarantine snapshot (`cst_device_info_get` waits for a run in
+  progress on another thread); an explicit JSON sentinel for infinite
+  bandwidth (serde writes `null`, Python maps it to `None`).

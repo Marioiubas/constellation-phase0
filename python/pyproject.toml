@@ -1,0 +1,31 @@
+# Python package for the Constellation runtime.
+#
+#   python3 -m venv .venv && .venv/bin/pip install maturin pytest numpy
+#   cd python && ../.venv/bin/maturin develop --release
+#   ../.venv/bin/python -m pytest tests
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "constellation"
+description = "Constellation heterogeneous multi-GPU runtime: Python bindings and research tools"
+requires-python = ">=3.10"
+license = { text = "MIT OR Apache-2.0" }
+dynamic = ["version"]
+dependencies = []
+
+[project.optional-dependencies]
+numpy = ["numpy"]
+test = ["pytest", "numpy"]
+neuralsurgeon = ["torch"]
+
+[tool.maturin]
+manifest-path = "../crates/constellation-py/Cargo.toml"
+module-name = "constellation._native"
+python-source = "."
+python-packages = ["constellation"]
+features = ["extension-module"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

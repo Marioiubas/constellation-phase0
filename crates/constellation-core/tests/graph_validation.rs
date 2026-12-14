@@ -1,0 +1,81 @@
+//! Graph IR validation: shapes, dtypes/roles, cycles, dangling ids.
+
+use constellation_core::{GraphBuilder, NodeId, Shape, TensorId, TensorRole};
+
+fn small() -> constellation_core::Graph {
+    let mut b = GraphBuilder::new();
+    let x = b.input("x", Shape::vector(8)).unwrap();
+    let y = b.relu(x).unwrap();
+    let z = b.scale(y, 2.0).unwrap();
+    b.output(z).unwrap();
+    b.build().unwrap()
+}
+
+#[test]
+fn valid_graph_round_trips_through_json() {
+    let g = small();
+    let j = g.to_json().unwrap();
+    let h = constellation_core::Graph::from_json(&j).unwrap();
+    assert_eq!(g, h);
+    assert_eq!(g.fingerprint(), h.fingerprint());
+}
+
+#[test]
+fn cycles_are_rejected() {
+    let mut g = small();
+    // n0 reads n1's output: a back edge.
+    g.nodes[0].inputs = vec![TensorId(2)];
+    assert!(g.validate().is_err());
+    // Self loop.
+    let mut g = small();
+    g.nodes[1].inputs = vec![TensorId(2)];
+    assert!(g.validate().is_err());
+}
+
+#[test]
+fn shape_mismatch_is_rejected() {
+    let mut b = GraphBuilder::new();
+    let x = b.input("x", Shape::vector(8)).unwrap();
+    let y = b.input("y", Shape::vector(9)).unwrap();
+    assert!(b.add(x, y).is_err());
+    let a = b.input("a", Shape::matrix(2, 3)).unwrap();
+    assert!(b.matmul(a, a).is_err());
+    let mut g = small();
+    g.tensors[2].shape = Shape::vector(4);
+    assert!(g.validate().is_err());
+}
+
+#[test]
+fn roles_and_ids_are_checked() {
+    let mut g = small();
+    g.inputs.clear();
+    assert!(g.validate().is_err(), "unlisted input");
+    let mut g = small();
+    g.tensors[0].producer = Some(NodeId(0));
+    assert!(g.validate().is_err(), "input with producer");
+    let mut g = small();
+    g.tensors[1].role = TensorRole::Input;
+    assert!(g.validate().is_err(), "produced tensor marked input");
+    let mut g = small();
+    g.outputs = vec![TensorId(99)];
+    assert!(g.validate().is_err(), "dangling output");
+    let mut g = small();
+    g.nodes[1].inputs = vec![TensorId(42)];
+    assert!(g.validate().is_err(), "dangling input");
+}
+
+#[test]
+fn overflowing_shapes_are_rejected_not_wrapped() {
+    // Product is 2^31 * (641*6700417)^2 = 2^31 * (2^32+1)^2: wraps to 2^31
+    // in u64 arithmetic, which would pass a naive MAX_NUMEL check.
+    let s = Shape::new(&[641, 6_700_417, 641, 6_700_417, 2_147_483_648]);
+    assert_eq!(s.checked_numel(), None);
+    assert_eq!(s.numel(), u64::MAX, "saturates, never panics or wraps");
+    let mut b = GraphBuilder::new();
+    assert!(b.input("x", s.clone()).is_err());
+    let mut g = small();
+    g.tensors[0].shape = s;
+    assert!(g.validate().is_err());
+    let j = g.to_json().unwrap();
+    assert!(constellation_core::Graph::from_json(&j).is_err());
+}

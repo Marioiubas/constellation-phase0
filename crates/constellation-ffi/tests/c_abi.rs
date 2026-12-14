@@ -1,0 +1,131 @@
+//! A7: compile the C examples in `examples/c/` with clang (or `$CC`)
+//! against `include/constellation.h` and the cdylib built by this cargo
+//! invocation, run them, and require exit status 0.
+//!
+//! The library is the one cargo uplifts to `target/<profile>/`
+//! (`libconstellation_ffi.{dylib,so}`), rebuilt with the crate before
+//! integration tests run.
+
+#![cfg(unix)]
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("repo root")
+}
+
+/// Directory holding the cdylib: `$CST_FFI_LIB_DIR` if set, else the
+/// nearest ancestor of this test binary that contains it (`target/<profile>`
+/// for both the classic `deps/` layout and the newer `build/<pkg>/<hash>/`
+/// build-dir layout).
+fn lib_dir() -> PathBuf {
+    let name = if cfg!(target_os = "macos") {
+        "libconstellation_ffi.dylib"
+    } else {
+        "libconstellation_ffi.so"
+    };
+    if let Ok(d) = std::env::var("CST_FFI_LIB_DIR") {
+        return PathBuf::from(d);
+    }
+    let exe = std::env::current_exe().expect("current_exe");
+    exe.ancestors()
+        .skip(1)
+        .take(6)
+        .find(|d| d.join(name).exists())
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| panic!("{name} not found above {}", exe.display()))
+}
+
+fn compiler() -> String {
+    std::env::var("CC").unwrap_or_else(|_| "clang".into())
+}
+
+/// Compile `examples/c/<name>.c`, run it, and return (stdout, stderr).
+fn build_and_run(name: &str) -> (String, String) {
+    let root = repo_root();
+    let lib = lib_dir();
+    let out_dir = lib.join("c-abi-tests");
+    std::fs::create_dir_all(&out_dir).expect("mkdir");
+    let exe = out_dir.join(name);
+    let src = root.join("examples/c").join(format!("{name}.c"));
+    let mut cc = Command::new(compiler());
+    cc.arg("-std=c11")
+        .args(["-Wall", "-Wextra", "-Werror", "-O1"])
+        .arg("-I")
+        .arg(root.join("include"))
+        .arg(&src)
+        .arg("-o")
+        .arg(&exe)
+        .arg("-L")
+        .arg(&lib)
+        .arg("-lconstellation_ffi")
+        .arg(format!("-Wl,-rpath,{}", lib.display()));
+    if cfg!(target_os = "linux") {
+        cc.args(["-lm", "-lpthread", "-ldl"]);
+    }
+    let out = cc
+        .output()
+        .unwrap_or_else(|e| panic!("cannot run C compiler {:?}: {e}", compiler()));
+    assert!(
+        out.status.success(),
+        "compiling {} failed:\n{}{}",
+        src.display(),
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    let mut child = Command::new(&exe)
+        .env("DYLD_LIBRARY_PATH", &lib)
+        .env("LD_LIBRARY_PATH", &lib)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn C example");
+    let deadline = Instant::now() + Duration::from_secs(300);
+    let status = loop {
+        if let Some(s) = child.try_wait().expect("try_wait") {
+            break s;
+        }
+        if Instant::now() > deadline {
+            let _ = child.kill();
+            panic!("{name} timed out after 300 s");
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    let out = child.wait_with_output().expect("output");
+    let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+    println!("--- {name} stdout ---\n{stdout}--- {name} stderr ---\n{stderr}");
+    assert!(
+        status.success(),
+        "{name} exited with {status}\nstdout:\n{stdout}\nstderr:\n{stderr}"
+    );
+    (stdout, stderr)
+}
+
+/// Enumeration, versioning and argument-validation paths (no execution).
+#[test]
+fn c_devices_example_exits_zero() {
+    let (stdout, _) = build_and_run("devices");
+    assert!(stdout.contains("devices.c: OK"));
+}
+
+/// A7 proper: context, devices, multi-op graph across devices, results
+/// checked against a C reference, exit 0.
+#[test]
+fn c_smoke_example_exits_zero() {
+    let (stdout, _) = build_and_run("smoke");
+    assert!(stdout.contains("smoke.c: OK"));
+}
+
+/// Fault injection through `cst_context_options.inject_fault`.
+#[test]
+fn c_fault_example_exits_zero() {
+    let (stdout, _) = build_and_run("fault");
+    assert!(stdout.contains("fault.c: OK"));
+}

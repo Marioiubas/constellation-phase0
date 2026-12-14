@@ -1,0 +1,16 @@
+[package]
+name = "constellation-level-zero"
+description = "Constellation Intel Level Zero backend: dynamically loaded ze_loader + OpenCL-kernel SPIR-V generated in Rust (rspirv)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+constellation-core.workspace = true
+libloading.workspace = true
+rspirv.workspace = true
+
+[lints]
+workspace = true

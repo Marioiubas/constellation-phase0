@@ -1,0 +1,105 @@
+//! Calibration: microbenchmarks that fit the cost model per device per op
+//! and measure host<->device link bandwidth/latency into the topology.
+//! Calibration quality is reported as prediction error on a held-out
+//! repetition, not as utilization.
+
+use crate::cost::CostModel;
+use crate::error::Result;
+use crate::op::OpKind;
+use crate::registry::DeviceSlot;
+use crate::topology::{LinkEstimate, Topology};
+use crate::types::{DeviceId, Seconds};
+use serde::{Deserialize, Serialize};
+
+#[path = "calibrate_run.rs"]
+mod imp;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CalibrationOptions {
+    /// Element counts for elementwise/reduction ops.
+    pub sizes: Vec<u32>,
+    /// Square matmul / softmax edge sizes.
+    pub matrix_sizes: Vec<u32>,
+    /// Timed repetitions per (op, size) after one warm-up.
+    pub repeats: u32,
+    /// Byte sizes for link measurement.
+    pub transfer_sizes: Vec<u64>,
+    /// Restrict to these ops (all when empty).
+    pub ops: Vec<OpKind>,
+}
+
+impl Default for CalibrationOptions {
+    fn default() -> Self {
+        CalibrationOptions {
+            sizes: vec![1 << 10, 1 << 14, 1 << 18, 1 << 20],
+            matrix_sizes: vec![32, 128, 256],
+            repeats: 3,
+            transfer_sizes: vec![4 << 10, 256 << 10, 4 << 20, 16 << 20],
+            ops: Vec::new(),
+        }
+    }
+}
+
+impl CalibrationOptions {
+    /// Small/fast settings for unit tests.
+    pub fn quick() -> CalibrationOptions {
+        CalibrationOptions {
+            sizes: vec![1 << 10, 1 << 16],
+            matrix_sizes: vec![16, 64],
+            repeats: 2,
+            transfer_sizes: vec![4 << 10, 1 << 20],
+            ops: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct OpCalibration {
+    pub op: OpKind,
+    pub samples: u32,
+    /// Mean observed seconds at the largest calibrated size.
+    pub largest_mean: Seconds,
+    /// Held-out mean absolute percentage error of the fitted model.
+    pub holdout_mape: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DeviceCalibration {
+    pub device: DeviceId,
+    pub ops: Vec<OpCalibration>,
+    pub h2d: LinkEstimate,
+    pub d2h: LinkEstimate,
+    pub sync: Seconds,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct CalibrationReport {
+    pub devices: Vec<DeviceCalibration>,
+    pub wall_time: Seconds,
+    /// Devices whose calibration failed (the others are still calibrated).
+    #[serde(default)]
+    pub failures: Vec<CalibrationFailure>,
+}
+
+/// One device whose calibration failed. `quarantined` is true when the
+/// error was a device fault (timeout / device error) and the runtime
+/// quarantined the device.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CalibrationFailure {
+    pub device: DeviceId,
+    pub error: String,
+    pub quarantined: bool,
+}
+
+/// Calibrate one device: run every supported op at the configured sizes,
+/// feed `cost.observe_compute`, measure h2d/d2h and write the measured
+/// links into `topo` (marking them `measured`), and the sync overhead
+/// (empty-ish submission round trip) via `observe_sync`.
+pub fn calibrate_device(
+    slot: &DeviceSlot,
+    topo: &mut Topology,
+    cost: &mut dyn CostModel,
+    opts: &CalibrationOptions,
+) -> Result<DeviceCalibration> {
+    imp::calibrate_device(slot, topo, cost, opts)
+}

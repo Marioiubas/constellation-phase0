@@ -1,0 +1,224 @@
+//! Multi-threaded CPU kernels for the portable op set.
+//!
+//! Semantics are exactly those of `constellation_core::reference` (the
+//! oracle). Determinism policy:
+//!
+//! * Elementwise ops, `matmul` and `softmax_rows` compute every output
+//!   element with the same operation order as the reference (matmul sums
+//!   over `k` in index order; softmax uses the same max/exp/sum order), so
+//!   results are bit-identical to the reference for any thread count.
+//!   Threads only partition *independent* outputs (rows / ranges).
+//! * `reduce_sum` splits the input into fixed blocks of [`REDUCE_BLOCK`]
+//!   elements (independent of the thread count), sums each block in `f64`
+//!   in index order, then sums the block partials in block order. The
+//!   result is therefore bit-identical for every thread count (reproducible
+//!   runs), and within `reference::tolerance` of the oracle.
+//!
+//! Threads are scoped (`std::thread::scope`) per launch; small launches run
+//! on the calling thread to avoid spawn overhead.
+
+use constellation_core::op::{Dims, Op};
+use constellation_core::reference::{input_lens, output_len};
+use constellation_core::{Error, Result};
+
+/// Fixed reduction block (elements). Changing it changes reduce_sum bits.
+pub const REDUCE_BLOCK: usize = 1 << 15;
+
+/// Minimum elements per thread for elementwise ops before splitting.
+const MIN_ELEMS_PER_THREAD: usize = 1 << 15;
+/// Minimum multiply-adds per thread for matmul/softmax before splitting.
+const MIN_WORK_PER_THREAD: usize = 1 << 16;
+
+/// Run `op` with up to `threads` worker threads (0 or 1 = single thread).
+/// Validates slice lengths like the reference does.
+pub fn execute(op: &Op, d: Dims, inputs: &[&[f32]], out: &mut [f32], threads: usize) -> Result<()> {
+    check_lengths(op, d, inputs, out)?;
+    let t = threads.max(1);
+    match *op {
+        Op::Fill { value } => par_rows(out, 1, t, MIN_ELEMS_PER_THREAD, |_, o| o.fill(value)),
+        Op::Copy => par_rows(out, 1, t, MIN_ELEMS_PER_THREAD, |s, o| {
+            o.copy_from_slice(&inputs[0][s..s + o.len()])
+        }),
+        Op::Add => zip2(inputs, out, t, |a, b| a + b),
+        Op::Mul => zip2(inputs, out, t, |a, b| a * b),
+        Op::Scale { alpha } => map1(inputs[0], out, t, move |a| alpha * a),
+        Op::Saxpy { alpha } => zip2(inputs, out, t, move |x, y| alpha * x + y),
+        Op::Relu => map1(inputs[0], out, t, |a| if a > 0.0 { a } else { 0.0 }),
+        Op::Matmul => matmul(inputs[0], inputs[1], out, d, t),
+        Op::ReduceSum => out[0] = reduce_sum(inputs[0], t),
+        Op::SoftmaxRows => softmax_rows(inputs[0], out, d, t),
+    }
+    Ok(())
+}
+
+fn check_lengths(op: &Op, d: Dims, inputs: &[&[f32]], out: &[f32]) -> Result<()> {
+    let want = input_lens(op, d);
+    if inputs.len() != want.len() || inputs.iter().zip(&want).any(|(a, &w)| a.len() != w) {
+        return Err(Error::InvalidArgument(format!(
+            "{}: input lengths {:?}, expected {:?}",
+            op.kind().name(),
+            inputs.iter().map(|a| a.len()).collect::<Vec<_>>(),
+            want
+        )));
+    }
+    if out.len() != output_len(op, d) {
+        return Err(Error::InvalidArgument(format!(
+            "{}: output length {}, expected {}",
+            op.kind().name(),
+            out.len(),
+            output_len(op, d)
+        )));
+    }
+    Ok(())
+}
+
+/// Split `out` (viewed as rows of `row_len` items) into at most `threads`
+/// contiguous row ranges and call `f(first_item_index, chunk)` on each,
+/// in parallel. Runs inline when the work is below `min_items_per_thread`.
+pub(crate) fn par_rows<T, F>(
+    out: &mut [T],
+    row_len: usize,
+    threads: usize,
+    min_items_per_thread: usize,
+    f: F,
+) where
+    T: Send,
+    F: Fn(usize, &mut [T]) + Sync,
+{
+    let row_len = row_len.max(1);
+    let rows = out.len() / row_len;
+    let by_work = out.len() / min_items_per_thread.max(1);
+    let workers = threads.min(rows).min(by_work.max(1)).max(1);
+    if workers <= 1 {
+        f(0, out);
+        return;
+    }
+    let rows_per = rows.div_ceil(workers);
+    let chunk = rows_per * row_len;
+    std::thread::scope(|s| {
+        let f = &f;
+        let mut chunks = out.chunks_mut(chunk).enumerate();
+        let first = chunks.next();
+        for (i, c) in chunks {
+            s.spawn(move || f(i * chunk, c));
+        }
+        if let Some((_, c)) = first {
+            f(0, c);
+        }
+    });
+}
+
+fn map1(a: &[f32], out: &mut [f32], t: usize, f: impl Fn(f32) -> f32 + Sync) {
+    par_rows(out, 1, t, MIN_ELEMS_PER_THREAD, |s, o| {
+        for (o, &x) in o.iter_mut().zip(&a[s..]) {
+            *o = f(x);
+        }
+    });
+}
+
+fn zip2(inputs: &[&[f32]], out: &mut [f32], t: usize, f: impl Fn(f32, f32) -> f32 + Sync) {
+    let (a, b) = (inputs[0], inputs[1]);
+    par_rows(out, 1, t, MIN_ELEMS_PER_THREAD, |s, o| {
+        for ((o, &x), &y) in o.iter_mut().zip(&a[s..]).zip(&b[s..]) {
+            *o = f(x, y);
+        }
+    });
+}
+
+/// `out[m,n] = a[m,k] * b[k,n]`, parallel over output rows. Each element
+/// accumulates `a[i,p]*b[p,j]` for p = 0..k in order starting from 0.0,
+/// exactly like the reference (bit-identical; Rust does not contract FMA).
+fn matmul(a: &[f32], b: &[f32], out: &mut [f32], d: Dims, t: usize) {
+    let (k, n) = (d.k as usize, d.n as usize);
+    let min_items = (MIN_WORK_PER_THREAD / k.max(1)).max(1);
+    par_rows(out, n, t, min_items, |s, o| {
+        let row0 = s / n.max(1);
+        for (r, orow) in o.chunks_mut(n).enumerate() {
+            let i = row0 + r;
+            orow.fill(0.0);
+            let arow = &a[i * k..(i + 1) * k];
+            for (p, &aip) in arow.iter().enumerate() {
+                let brow = &b[p * n..(p + 1) * n];
+                for (o, &bv) in orow.iter_mut().zip(brow) {
+                    *o += aip * bv;
+                }
+            }
+        }
+    });
+}
+
+/// Deterministic blocked `f64` sum (see module doc).
+fn reduce_sum(x: &[f32], t: usize) -> f32 {
+    let blocks = x.len().div_ceil(REDUCE_BLOCK);
+    let mut partials = vec![0.0f64; blocks];
+    // One "item" here is a whole block, so any non-trivial count splits.
+    let min_blocks = (MIN_ELEMS_PER_THREAD / REDUCE_BLOCK).max(1);
+    par_rows(&mut partials, 1, t, min_blocks, |s, ps| {
+        for (bi, p) in ps.iter_mut().enumerate() {
+            let start = (s + bi) * REDUCE_BLOCK;
+            let end = (start + REDUCE_BLOCK).min(x.len());
+            *p = x[start..end].iter().map(|&v| v as f64).sum::<f64>();
+        }
+    });
+    partials.iter().sum::<f64>() as f32
+}
+
+/// Row-wise max-subtracted softmax, same operation order as the reference.
+fn softmax_rows(a: &[f32], out: &mut [f32], d: Dims, t: usize) {
+    let n = d.n as usize;
+    par_rows(out, n, t, MIN_WORK_PER_THREAD / 8, |s, o| {
+        for (orow, row) in o.chunks_mut(n).zip(a[s..].chunks(n)) {
+            let mx = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+            let mut sum = 0.0f32;
+            for (o, &x) in orow.iter_mut().zip(row) {
+                *o = (x - mx).exp();
+                sum += *o;
+            }
+            for o in orow.iter_mut() {
+                *o /= sum;
+            }
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn par_rows_covers_every_item_once() {
+        for len in [0usize, 1, 7, 100, 1 << 17] {
+            for t in [1usize, 2, 3, 8] {
+                let mut v = vec![0u32; len];
+                par_rows(&mut v, 1, t, 4, |s, c| {
+                    for (i, x) in c.iter_mut().enumerate() {
+                        *x += (s + i) as u32 + 1;
+                    }
+                });
+                assert!(v.iter().enumerate().all(|(i, &x)| x == i as u32 + 1));
+            }
+        }
+    }
+
+    #[test]
+    fn par_rows_keeps_rows_whole() {
+        let n = 13;
+        let mut v = vec![0usize; n * 50];
+        par_rows(&mut v, n, 7, 1, |s, c| {
+            assert_eq!(s % n, 0);
+            assert_eq!(c.len() % n, 0);
+            c.fill(s);
+        });
+    }
+
+    #[test]
+    fn length_mismatch_is_invalid_argument() {
+        let d = Dims { m: 1, n: 4, k: 1 };
+        let mut out = vec![0.0; 3];
+        let e = execute(&Op::Relu, d, &[&[1.0; 4]], &mut out, 2).unwrap_err();
+        assert!(matches!(e, Error::InvalidArgument(_)));
+        let mut out = vec![0.0; 4];
+        let e = execute(&Op::Add, d, &[&[1.0; 4]], &mut out, 2).unwrap_err();
+        assert!(matches!(e, Error::InvalidArgument(_)));
+    }
+}
