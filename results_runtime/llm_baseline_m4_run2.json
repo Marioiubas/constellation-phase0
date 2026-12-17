@@ -1,0 +1,387 @@
+{
+  "schema": "constellation.llm_baseline/v1",
+  "model": {
+    "path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "prompt_sha256": "edfc7311f9fb05cbeeead376d742c6bd7c0ea0038e8f9a8c6126bc42a34e7bf9",
+  "max_tokens": 128,
+  "decoding": "greedy (temperature 0, top_k 1, seed 0)",
+  "env": {
+    "chip": "Apple M4",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "llama_cpp_python": "0.3.38"
+  },
+  "peak_rss_bytes_process": 895975424,
+  "energy": "unmeasured (no unprivileged energy counter on macOS)",
+  "cross_backend_identical_output": false,
+  "backends": {
+    "cpu": {
+      "n_gpu_layers": 0,
+      "load_ms": 193.3030000072904,
+      "runs": 20,
+      "ttft_ms": {
+        "p50": 71.48741697892547,
+        "p95": 149.00912501616403,
+        "p99": 149.00912501616403
+      },
+      "e2e_ms": {
+        "p50": 479.38479197910056,
+        "p95": 572.378332959488,
+        "p99": 572.378332959488
+      },
+      "decode_tok_s": {
+        "median": 139.07196634778649,
+        "min": 117.71018180105317,
+        "max": 146.48029026020552
+      },
+      "deterministic_across_runs": true,
+      "samples": [
+        {
+          "ttft_ms": 122.22241697600111,
+          "e2e_ms": 553.665249957703,
+          "stream_chunks": 59,
+          "decode_tok_s": 134.43264220930948,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 145.99866594653577,
+          "e2e_ms": 572.378332959488,
+          "stream_chunks": 59,
+          "decode_tok_s": 136.02900064706444,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 149.00912501616403,
+          "e2e_ms": 569.9098340119235,
+          "stream_chunks": 59,
+          "decode_tok_s": 137.7997203625151,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 73.9026659866795,
+          "e2e_ms": 504.39429096877575,
+          "stream_chunks": 59,
+          "decode_tok_s": 134.72968260976543,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 87.01129199471325,
+          "e2e_ms": 512.9282919806428,
+          "stream_chunks": 59,
+          "decode_tok_s": 136.17676683935147,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 62.93883401667699,
+          "e2e_ms": 476.20845900382847,
+          "stream_chunks": 59,
+          "decode_tok_s": 140.3442123330579,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 61.24754197662696,
+          "e2e_ms": 462.4711669748649,
+          "stream_chunks": 59,
+          "decode_tok_s": 144.55778869017178,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 56.922457995824516,
+          "e2e_ms": 463.96833297330886,
+          "stream_chunks": 59,
+          "decode_tok_s": 142.49008174621167,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 55.336665944196284,
+          "e2e_ms": 451.93483296316117,
+          "stream_chunks": 59,
+          "decode_tok_s": 146.24374196168816,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 50.99479196360335,
+          "e2e_ms": 446.95249997312203,
+          "stream_chunks": 59,
+          "decode_tok_s": 146.48029026020552,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 79.24945798004046,
+          "e2e_ms": 571.9850829918869,
+          "stream_chunks": 59,
+          "decode_tok_s": 117.71018180105317,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 80.31670900527388,
+          "e2e_ms": 504.17962501524016,
+          "stream_chunks": 59,
+          "decode_tok_s": 136.8366936791334,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 80.30650002183393,
+          "e2e_ms": 503.52670799475163,
+          "stream_chunks": 59,
+          "decode_tok_s": 137.04449576687387,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 95.30945803271607,
+          "e2e_ms": 519.1207500174642,
+          "stream_chunks": 59,
+          "decode_tok_s": 136.85336161851788,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 94.05241697095335,
+          "e2e_ms": 515.8297920133919,
+          "stream_chunks": 59,
+          "decode_tok_s": 137.51330306459454,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 71.48741697892547,
+          "e2e_ms": 479.38479197910056,
+          "stream_chunks": 59,
+          "decode_tok_s": 142.19262872180803,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 55.42904103640467,
+          "e2e_ms": 466.5134160313755,
+          "stream_chunks": 59,
+          "decode_tok_s": 141.0902567160563,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 56.83145800139755,
+          "e2e_ms": 457.4487920035608,
+          "stream_chunks": 59,
+          "decode_tok_s": 144.77656126503706,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 53.06020798161626,
+          "e2e_ms": 455.7032079901546,
+          "stream_chunks": 59,
+          "decode_tok_s": 144.04820150547772,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        },
+        {
+          "ttft_ms": 52.867499995045364,
+          "e2e_ms": 452.6308330241591,
+          "stream_chunks": 59,
+          "decode_tok_s": 145.08584256719715,
+          "text_sha256": "de2ad531912cafd5de1c17a280a6ec01afacd852a08a43a86174dc6e074a05c2",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly efficient and optimized manner. This allows for better performance and faster access to data, while also reducing the overall memory usage on the device."
+        }
+      ]
+    },
+    "metal": {
+      "n_gpu_layers": -1,
+      "load_ms": 105.16587505117059,
+      "runs": 20,
+      "ttft_ms": {
+        "p50": 20.804208994377404,
+        "p95": 29.695832985453308,
+        "p99": 29.695832985453308
+      },
+      "e2e_ms": {
+        "p50": 524.3838339811191,
+        "p95": 718.9155829837546,
+        "p99": 718.9155829837546
+      },
+      "decode_tok_s": {
+        "median": 127.91821114567979,
+        "min": 94.30954350939625,
+        "max": 141.6996822389298
+      },
+      "deterministic_across_runs": true,
+      "samples": [
+        {
+          "ttft_ms": 21.185083023738116,
+          "e2e_ms": 519.3721250398085,
+          "stream_chunks": 66,
+          "decode_tok_s": 130.47308444024776,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 19.349042035173625,
+          "e2e_ms": 498.90766700264066,
+          "stream_chunks": 66,
+          "decode_tok_s": 135.5413011379152,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 19.41683399491012,
+          "e2e_ms": 552.3531670332886,
+          "stream_chunks": 66,
+          "decode_tok_s": 121.9657883511559,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 19.39900004072115,
+          "e2e_ms": 530.3179170005023,
+          "stream_chunks": 66,
+          "decode_tok_s": 127.22175249799315,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 21.7559160082601,
+          "e2e_ms": 576.5490000485443,
+          "stream_chunks": 66,
+          "decode_tok_s": 117.16079718701086,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 22.022792021743953,
+          "e2e_ms": 656.9734170334414,
+          "stream_chunks": 66,
+          "decode_tok_s": 102.37016460737011,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 29.695832985453308,
+          "e2e_ms": 718.9155829837546,
+          "stream_chunks": 66,
+          "decode_tok_s": 94.30954350939625,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 21.586041955742985,
+          "e2e_ms": 548.5682499711402,
+          "stream_chunks": 66,
+          "decode_tok_s": 123.34382264021492,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 18.998250016011298,
+          "e2e_ms": 524.3838339811191,
+          "stream_chunks": 66,
+          "decode_tok_s": 128.61466979336643,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 20.779041980858892,
+          "e2e_ms": 513.3706670021638,
+          "stream_chunks": 66,
+          "decode_tok_s": 131.955146409947,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 19.651332986541092,
+          "e2e_ms": 503.2566249719821,
+          "stream_chunks": 66,
+          "decode_tok_s": 134.40713134701767,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 19.673332979436964,
+          "e2e_ms": 506.7803330020979,
+          "stream_chunks": 66,
+          "decode_tok_s": 133.44090722772637,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 20.229167013894767,
+          "e2e_ms": 564.2905000131577,
+          "stream_chunks": 66,
+          "decode_tok_s": 119.47182432846786,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 21.438707946799695,
+          "e2e_ms": 558.5079579614103,
+          "stream_chunks": 66,
+          "decode_tok_s": 121.02722320861177,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 22.860958008095622,
+          "e2e_ms": 504.0523750358261,
+          "stream_chunks": 66,
+          "decode_tok_s": 135.08137863617407,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 18.11837498098612,
+          "e2e_ms": 476.83499997947365,
+          "stream_chunks": 66,
+          "decode_tok_s": 141.6996822389298,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 20.804208994377404,
+          "e2e_ms": 515.0768749881536,
+          "stream_chunks": 66,
+          "decode_tok_s": 131.50636171496984,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 22.277000010944903,
+          "e2e_ms": 582.8776659909636,
+          "stream_chunks": 66,
+          "decode_tok_s": 115.94706168671725,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 22.173292003571987,
+          "e2e_ms": 505.070292041637,
+          "stream_chunks": 66,
+          "decode_tok_s": 134.6042737786242,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        },
+        {
+          "ttft_ms": 22.191208030562848,
+          "e2e_ms": 548.933083016891,
+          "stream_chunks": 66,
+          "decode_tok_s": 123.40009990982225,
+          "text_sha256": "0ccdf0e7cdf13ec6c668f40539ae237656a41b0f5316802eb0b26d3af9ec7d15",
+          "text": "GPU memory is not pooled across devices because it is designed to be highly specialized for each device, allowing it to access and utilize the available memory in a highly optimized manner. This allows for better performance and efficiency, as each device can access its own memory in a separate, isolated manner, rather than sharing the same memory pool."
+        }
+      ]
+    }
+  }
+}

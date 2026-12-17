@@ -1,0 +1,387 @@
+{
+  "schema": "constellation.llm_baseline/v1",
+  "model": {
+    "path": "qwen2.5-3b-instruct-q4_k_m.gguf",
+    "sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d"
+  },
+  "prompt_sha256": "edfc7311f9fb05cbeeead376d742c6bd7c0ea0038e8f9a8c6126bc42a34e7bf9",
+  "max_tokens": 128,
+  "decoding": "greedy (temperature 0, top_k 1, seed 0)",
+  "env": {
+    "chip": "Apple M4",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "llama_cpp_python": "0.3.38"
+  },
+  "peak_rss_bytes_process": 4015325184,
+  "energy": "unmeasured (no unprivileged energy counter on macOS)",
+  "cross_backend_identical_output": false,
+  "backends": {
+    "cpu": {
+      "n_gpu_layers": 0,
+      "load_ms": 1047.0546660362743,
+      "runs": 20,
+      "ttft_ms": {
+        "p50": 194.63241699850187,
+        "p95": 287.75991703150794,
+        "p99": 287.75991703150794
+      },
+      "e2e_ms": {
+        "p50": 2469.8199999984354,
+        "p95": 2670.850084046833,
+        "p99": 2670.850084046833
+      },
+      "decode_tok_s": {
+        "median": 35.06050543769896,
+        "min": 32.21184711329987,
+        "max": 36.37884726879871
+      },
+      "deterministic_across_runs": true,
+      "samples": [
+        {
+          "ttft_ms": 194.63241699850187,
+          "e2e_ms": 2393.7125420197845,
+          "stream_chunks": 81,
+          "decode_tok_s": 36.37884726879871,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 167.38829197129235,
+          "e2e_ms": 2369.481374975294,
+          "stream_chunks": 81,
+          "decode_tok_s": 36.32907283413624,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 170.34283402608708,
+          "e2e_ms": 2462.4683749862015,
+          "stream_chunks": 81,
+          "decode_tok_s": 34.902102249813936,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 220.43129202211276,
+          "e2e_ms": 2452.5517919682898,
+          "stream_chunks": 81,
+          "decode_tok_s": 35.84035897789973,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 182.43045901181176,
+          "e2e_ms": 2400.201542011928,
+          "stream_chunks": 81,
+          "decode_tok_s": 36.07225317943052,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 226.2909589917399,
+          "e2e_ms": 2432.942792016547,
+          "stream_chunks": 81,
+          "decode_tok_s": 36.2540201416091,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 173.697791993618,
+          "e2e_ms": 2485.441291995812,
+          "stream_chunks": 81,
+          "decode_tok_s": 34.60591540537437,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 287.75991703150794,
+          "e2e_ms": 2548.7012090161443,
+          "stream_chunks": 81,
+          "decode_tok_s": 35.38349283265849,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 174.99333299929276,
+          "e2e_ms": 2393.1512080016546,
+          "stream_chunks": 81,
+          "decode_tok_s": 36.06596306852812,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 210.65483300480992,
+          "e2e_ms": 2432.492916996125,
+          "stream_chunks": 81,
+          "decode_tok_s": 36.00622411525497,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 173.3488329919055,
+          "e2e_ms": 2465.3513329685666,
+          "stream_chunks": 81,
+          "decode_tok_s": 34.903975890434076,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 221.13816702039912,
+          "e2e_ms": 2488.3377500227652,
+          "stream_chunks": 81,
+          "decode_tok_s": 35.28582159231833,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 187.29179201181978,
+          "e2e_ms": 2670.850084046833,
+          "stream_chunks": 81,
+          "decode_tok_s": 32.21184711329987,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 224.01083400473,
+          "e2e_ms": 2646.3483340339735,
+          "stream_chunks": 81,
+          "decode_tok_s": 33.02595117279661,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 268.26558395987377,
+          "e2e_ms": 2586.598416964989,
+          "stream_chunks": 81,
+          "decode_tok_s": 34.507555973445285,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 275.9268750087358,
+          "e2e_ms": 2623.8414999679662,
+          "stream_chunks": 81,
+          "decode_tok_s": 34.07278916770201,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 192.23849999252707,
+          "e2e_ms": 2571.600917028263,
+          "stream_chunks": 81,
+          "decode_tok_s": 33.62245256427384,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 196.3664580252953,
+          "e2e_ms": 2481.9085000199266,
+          "stream_chunks": 81,
+          "decode_tok_s": 35.00263768072393,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 254.39437496243045,
+          "e2e_ms": 2532.92024997063,
+          "stream_chunks": 81,
+          "decode_tok_s": 35.11041980144822,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 184.79716702131554,
+          "e2e_ms": 2469.8199999984354,
+          "stream_chunks": 81,
+          "decode_tok_s": 35.0105910739497,
+          "text_sha256": "b5c6a1b5c7397167089aeb2fc3aabbaa4aa32e1af43228d912cbfccf103cf769",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not feasible with current hardware architecture. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        }
+      ]
+    },
+    "metal": {
+      "n_gpu_layers": -1,
+      "load_ms": 340.762417006772,
+      "runs": 20,
+      "ttft_ms": {
+        "p50": 98.3776249922812,
+        "p95": 112.21150000346825,
+        "p99": 112.21150000346825
+      },
+      "e2e_ms": {
+        "p50": 1915.933334035799,
+        "p95": 2030.7041659834795,
+        "p99": 2030.7041659834795
+      },
+      "decode_tok_s": {
+        "median": 41.53037344392246,
+        "min": 39.46514088961213,
+        "max": 43.45581201546213
+      },
+      "deterministic_across_runs": true,
+      "samples": [
+        {
+          "ttft_ms": 98.3776249922812,
+          "e2e_ms": 1861.6797500289977,
+          "stream_chunks": 77,
+          "decode_tok_s": 43.10095185668621,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 97.59679099079221,
+          "e2e_ms": 1846.4997909613885,
+          "stream_chunks": 77,
+          "decode_tok_s": 43.45581201546213,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 95.21654195850715,
+          "e2e_ms": 1849.9420000007376,
+          "stream_chunks": 77,
+          "decode_tok_s": 43.31161872170828,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 94.94487498886883,
+          "e2e_ms": 1862.2759999707341,
+          "stream_chunks": 77,
+          "decode_tok_s": 43.00269424654638,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 91.82441601296887,
+          "e2e_ms": 1847.3024580162019,
+          "stream_chunks": 77,
+          "decode_tok_s": 43.293050771101605,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 94.12891702959314,
+          "e2e_ms": 1854.4247500249185,
+          "stream_chunks": 77,
+          "decode_tok_s": 43.174561102424555,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 95.99187498679385,
+          "e2e_ms": 1853.642541973386,
+          "stream_chunks": 77,
+          "decode_tok_s": 43.23953640361219,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 97.49287500744686,
+          "e2e_ms": 1853.793415997643,
+          "stream_chunks": 77,
+          "decode_tok_s": 43.272776057537094,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 99.59162498125806,
+          "e2e_ms": 1911.0276250285096,
+          "stream_chunks": 77,
+          "decode_tok_s": 41.95566390312301,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 97.10766701027751,
+          "e2e_ms": 1915.933334035799,
+          "stream_chunks": 77,
+          "decode_tok_s": 41.78520315489565,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 100.19412497058511,
+          "e2e_ms": 1941.7414590134285,
+          "stream_chunks": 77,
+          "decode_tok_s": 41.26964243332986,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 97.6920829853043,
+          "e2e_ms": 1938.9761249767616,
+          "stream_chunks": 77,
+          "decode_tok_s": 41.275543732949274,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 99.24291697097942,
+          "e2e_ms": 1942.5911249709316,
+          "stream_chunks": 77,
+          "decode_tok_s": 41.22932372200075,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 102.62466594576836,
+          "e2e_ms": 1972.3341249627993,
+          "stream_chunks": 77,
+          "decode_tok_s": 40.648026693920535,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 103.80445799091831,
+          "e2e_ms": 1955.261541006621,
+          "stream_chunks": 77,
+          "decode_tok_s": 41.04875057444441,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 102.8139169793576,
+          "e2e_ms": 1987.7089590299875,
+          "stream_chunks": 77,
+          "decode_tok_s": 40.320547459935746,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 99.4157919776626,
+          "e2e_ms": 1961.7995419539511,
+          "stream_chunks": 77,
+          "decode_tok_s": 40.807916199315855,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 107.85158298676834,
+          "e2e_ms": 2030.7041659834795,
+          "stream_chunks": 77,
+          "decode_tok_s": 39.52461081626765,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 112.21150000346825,
+          "e2e_ms": 2012.3299160040915,
+          "stream_chunks": 77,
+          "decode_tok_s": 39.99750718692843,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        },
+        {
+          "ttft_ms": 104.54633401241153,
+          "e2e_ms": 2030.2964589791372,
+          "stream_chunks": 77,
+          "decode_tok_s": 39.46514088961213,
+          "text_sha256": "fe960c938c5f92f66a2198fac1cd96dfc74dba8eb984da7e468dd82cb8c14459",
+          "text": "GPU memory is not pooled across devices because each GPU has its own dedicated memory space, isolated from other GPUs. Pooling memory across devices would require a complex and potentially unreliable system to manage conflicts and ensure data integrity, which is not practical. Additionally, each GPU's memory is optimized for its specific tasks and data size, making it more efficient to keep memory local to each device."
+        }
+      ]
+    }
+  }
+}
