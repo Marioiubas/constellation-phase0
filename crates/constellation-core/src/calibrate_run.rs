@@ -217,13 +217,13 @@ fn calibrate_links(
             dev.write(buf, 0, &host[..n])?;
             let w = t0.elapsed().as_secs_f64();
             cost.observe_move(Location::Host, here, n as u64, pred, w);
-            up.add(n as f64, w);
+            up.add_rel(n as f64, w);
             let pred = cost.predict_move(topo, here, Location::Host, n as u64).mean;
             let t0 = Instant::now();
             dev.read(buf, 0, &mut back[..n])?;
             let r = t0.elapsed().as_secs_f64();
             cost.observe_move(here, Location::Host, n as u64, pred, r);
-            down.add(n as f64, r);
+            down.add_rel(n as f64, r);
             if n as u64 >= up_l.0 {
                 up_l = (n as u64, w);
                 down_l = (n as u64, r);

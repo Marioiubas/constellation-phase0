@@ -71,12 +71,38 @@ pub struct BenchArgs {
     /// Ops to run (comma list of names); default all.
     #[arg(long)]
     pub ops: Option<String>,
-    /// Skip the quick calibration before measuring (predictions then come
-    /// from the seeded priors only).
+    /// Skip the calibration before measuring (predictions then come from
+    /// the seeded priors only).
     #[arg(long)]
     pub no_calibrate: bool,
+    /// Calibrate at the quick unit-test sizes (max 64K elements / 64^2)
+    /// instead of sizes bracketing the bench workload. Bench predictions are
+    /// then extrapolations far outside the calibrated range.
+    #[arg(long)]
+    pub quick_calibrate: bool,
     #[arg(long)]
     pub json: bool,
+}
+
+/// Calibration sizes that BRACKET the bench workload without containing
+/// it: every bench prediction is an interpolation inside the calibrated
+/// range, never a fit to the very size being judged.
+pub fn bracketing_calibration(a: &BenchArgs) -> CalibrationOptions {
+    let e = a.elems.max(64);
+    let n = a.matrix.max(8);
+    let mut sizes = vec![1 << 10, (e / 16).max(1 << 10) + 1, e.saturating_mul(2)];
+    sizes.sort_unstable();
+    sizes.dedup();
+    let mut matrix_sizes = vec![16, (n / 2).max(16) + 1, n.saturating_mul(2).min(4096)];
+    matrix_sizes.sort_unstable();
+    matrix_sizes.dedup();
+    CalibrationOptions {
+        sizes,
+        matrix_sizes,
+        repeats: 3,
+        transfer_sizes: vec![4 << 10, 256 << 10, 4 << 20],
+        ops: Vec::new(),
+    }
 }
 
 /// A one-node graph for `op` at the bench sizes.
@@ -135,13 +161,25 @@ struct Row {
     actual_ms: f64,
     mape_pct: f64,
     bias_pct: f64,
+    /// Coefficient of variation of the measured times (run-to-run noise).
+    cv_pct: f64,
+    /// MAPE of an oracle that always predicts the median measured time: a
+    /// run-to-run noise REFERENCE, not a strict lower bound (under relative
+    /// error a few very short outlier runs can inflate it past what a
+    /// fitted model achieves).
+    floor_mape_pct: f64,
     correct: bool,
 }
 
 pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
     let rt = g.runtime()?;
     if !a.no_calibrate {
-        rt.calibrate(&CalibrationOptions::quick())?;
+        let opts = if a.quick_calibrate {
+            CalibrationOptions::quick()
+        } else {
+            bracketing_calibration(a)
+        };
+        rt.calibrate(&opts)?;
     }
     let ops: Vec<OpKind> = match &a.ops {
         None => OpKind::ALL.to_vec(),
@@ -171,12 +209,22 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
         println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
     } else {
         println!(
-            "{:<5} {:<24} {:<13} {:>4} {:>11} {:>11} {:>8} {:>8} {:<7}",
-            "dev", "name", "op", "runs", "pred_ms", "actual_ms", "mape%", "bias%", "result"
+            "{:<5} {:<24} {:<13} {:>4} {:>11} {:>11} {:>8} {:>8} {:>7} {:>8} {:<7}",
+            "dev",
+            "name",
+            "op",
+            "runs",
+            "pred_ms",
+            "actual_ms",
+            "mape%",
+            "bias%",
+            "cv%",
+            "noise%",
+            "result"
         );
         for r in &rows {
             println!(
-                "{:<5} {:<24} {:<13} {:>4} {:>11.4} {:>11.4} {:>8.1} {:>8.1} {:<7}",
+                "{:<5} {:<24} {:<13} {:>4} {:>11.4} {:>11.4} {:>8.1} {:>8.1} {:>7.1} {:>8.1} {:<7}",
                 format!("dev{}", r.device),
                 r.device_name.chars().take(24).collect::<String>(),
                 r.op,
@@ -185,28 +233,58 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
                 r.actual_ms,
                 r.mape_pct,
                 r.bias_pct,
+                r.cv_pct,
+                r.floor_mape_pct,
                 if r.correct { "ok" } else { "WRONG" }
             );
         }
+        let mut by_dev: std::collections::BTreeMap<u32, (u32, f64, f64, f64, f64)> =
+            Default::default();
+        for r in &rows {
+            let s = by_dev.entry(r.device).or_default();
+            s.0 += 1;
+            s.1 += r.mape_pct;
+            s.2 += r.bias_pct;
+            s.3 = s.3.max(r.mape_pct);
+            s.4 += r.floor_mape_pct;
+        }
+        println!("bench prediction error (predicted before each run, sizes not calibrated):");
+        for (d, (n, m, b, mx, fl)) in by_dev {
+            let nn = f64::from(n.max(1));
+            println!(
+                "  dev{d}: ops={n} mean MAPE {:.1}% mean bias {:+.1}% worst op {:.1}% | median-oracle (noise ref) {:.1}%",
+                m / nn,
+                b / nn,
+                mx,
+                fl / nn
+            );
+        }
         let rep = rt.cost_report();
-        println!("cost model error over every observation (calibration + bench):");
-        let mut per_dev: std::collections::BTreeMap<u32, (u32, f64, f64, f64)> = Default::default();
+        println!(
+            "cost model online error over every observation (calibration + bench); \
+             fitted = predicted from a fit, prior = before any observation:"
+        );
+        let mut per_dev: std::collections::BTreeMap<u32, (u32, f64, f64, f64, u32, f64)> =
+            Default::default();
         for e in &rep.compute {
             let k = e.device.map_or(u32::MAX, |d| d.0);
             let s = per_dev.entry(k).or_default();
-            let n = e.count as f64;
+            let n = f64::from(e.count);
             s.0 += e.count;
             s.1 += e.mape * n;
             s.2 += e.bias * n;
             s.3 = s.3.max(e.max_abs_rel);
+            s.4 += e.cold_count;
+            s.5 += e.cold_mape * f64::from(e.cold_count);
         }
-        for (d, (n, m, b, mx)) in per_dev {
-            let nn = (n as f64).max(1.0);
+        for (d, (n, m, b, mx, cn, cm)) in per_dev {
+            let nn = f64::from(n.max(1));
             println!(
-                "  compute dev{d}: n={n} MAPE {:.1}% bias {:+.1}% max {:.1}%",
+                "  compute dev{d}: fitted n={n} MAPE {:.1}% bias {:+.1}% max {:.1}% | prior n={cn} MAPE {:.1}%",
                 m / nn * 100.0,
                 b / nn * 100.0,
-                mx * 100.0
+                mx * 100.0,
+                cm / f64::from(cn.max(1)) * 100.0
             );
         }
         let loc = |l: &Option<constellation_core::Location>| match l {
@@ -216,12 +294,14 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
         };
         for e in &rep.transfer {
             println!(
-                "  transfer {} -> {}: n={} MAPE {:.1}% bias {:+.1}%",
+                "  transfer {} -> {}: fitted n={} MAPE {:.1}% bias {:+.1}% | prior n={} MAPE {:.1}%",
                 loc(&e.from),
                 loc(&e.to),
                 e.count,
                 e.mape * 100.0,
-                e.bias * 100.0
+                e.bias * 100.0,
+                e.cold_count,
+                e.cold_mape * 100.0
             );
         }
     }
@@ -247,6 +327,7 @@ fn bench_one(
         ..RunOptions::default()
     };
     let (mut pred, mut act, mut mape, mut bias) = (0.0, 0.0, 0.0, 0.0);
+    let mut actuals: Vec<f64> = Vec::with_capacity(repeats as usize);
     let mut correct = true;
     for i in 0..=repeats {
         let res = rt.run_with(&graph, &inputs, &opts)?;
@@ -272,6 +353,7 @@ fn bench_one(
             .ok_or_else(|| Error::Internal("no node timing".into()))?;
         pred += n.predicted.mean;
         act += n.actual;
+        actuals.push(n.actual);
         if n.actual > 0.0 {
             let rel = (n.predicted.mean - n.actual) / n.actual;
             mape += rel.abs();
@@ -279,6 +361,7 @@ fn bench_one(
         }
     }
     let r = repeats as f64;
+    let (cv_pct, floor_mape_pct) = noise_floor(&actuals);
     let name = rt
         .device(dev)
         .map_or("?".into(), |s| s.device.info().name.clone());
@@ -291,6 +374,23 @@ fn bench_one(
         actual_ms: act / r * 1e3,
         mape_pct: mape / r * 100.0,
         bias_pct: bias / r * 100.0,
+        cv_pct,
+        floor_mape_pct,
         correct,
     })
+}
+
+/// (CV %, MAPE % of the median predictor) over positive samples.
+fn noise_floor(xs: &[f64]) -> (f64, f64) {
+    let mut v: Vec<f64> = xs.iter().copied().filter(|x| *x > 0.0).collect();
+    if v.is_empty() {
+        return (0.0, 0.0);
+    }
+    v.sort_by(f64::total_cmp);
+    let med = v[v.len() / 2];
+    let n = v.len() as f64;
+    let mean = v.iter().sum::<f64>() / n;
+    let var = v.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / n;
+    let floor = v.iter().map(|x| ((med - x) / x).abs()).sum::<f64>() / n;
+    (var.sqrt() / mean * 100.0, floor * 100.0)
 }

@@ -54,12 +54,20 @@ pub struct ErrorStat {
     pub from: Option<Location>,
     #[serde(default)]
     pub to: Option<Location>,
+    /// Predictions made from a FITTED model ("warm"); `mape`, `bias` and
+    /// `max_abs_rel` cover only these.
     pub count: u32,
-    /// Mean absolute percentage error, |pred-actual|/actual.
+    /// Mean absolute percentage error, |pred-actual|/actual (warm only).
     pub mape: f64,
-    /// Mean signed relative error (pred-actual)/actual (bias).
+    /// Mean signed relative error (pred-actual)/actual (bias, warm only).
     pub bias: f64,
     pub max_abs_rel: f64,
+    /// Predictions made before any observation (device prior / seeded
+    /// link), reported separately so they cannot swamp the fitted error.
+    #[serde(default)]
+    pub cold_count: u32,
+    #[serde(default)]
+    pub cold_mape: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]

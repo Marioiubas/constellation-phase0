@@ -21,19 +21,155 @@ pub struct CalibratedCostModel {
     fits: BTreeMap<(DeviceId, OpKind), LinearFit>,
     sync: BTreeMap<DeviceId, LinearFit>,
     links: BTreeMap<(Location, Location), LinearFit>,
-    compute_errs: BTreeMap<(DeviceId, OpKind), ErrAcc>,
-    link_errs: BTreeMap<(Location, Location), ErrAcc>,
+    compute_errs: BTreeMap<(DeviceId, OpKind), ErrPair>,
+    link_errs: BTreeMap<(Location, Location), ErrPair>,
 }
 
-/// Sufficient statistics of a 1-D least-squares fit.
+/// Sufficient statistics of a 1-D weighted least-squares fit.
+///
+/// Two weightings are used:
+/// * [`LinearFit::add`]: unit weight (absolute-error fit; used for sync).
+/// * [`LinearFit::add_rel`]: weight 1/y^2, i.e. the fit minimises squared
+///   RELATIVE error. Compute and link fits use this: their samples span
+///   ~1000x in duration, and an absolute fit lets the largest samples set
+///   the slope while launch-dominated small samples end up 100%+ off.
+///
+/// A fit is either all-unit or all-relative (`relative` is fixed by the
+/// first sample); [`LinearFit::solve`] then returns the residual std in
+/// seconds (unit) or as a fraction of the mean (relative).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct LinearFit {
+    /// Number of samples.
     n: f64,
+    /// Weighted sums: sum w, w*x, w*y, w*x^2, w*x*y, w*y^2. (`sw` absent
+    /// in a v1 snapshot deserialises to 0: that fit is then unusable and
+    /// the device prior is used until recalibrated.)
+    #[serde(default)]
+    sw: f64,
     sx: f64,
     sy: f64,
     sxx: f64,
     sxy: f64,
     syy: f64,
+    #[serde(default)]
+    relative: bool,
+}
+
+/// Floor for a relative-weight denominator (1 ns): keeps 1/y^2 finite for
+/// zero-duration samples (e.g. a coarse clock).
+const REL_FLOOR: f64 = 1e-9;
+
+impl LinearFit {
+    fn add_w(&mut self, x: f64, y: f64, w: f64) {
+        self.n += 1.0;
+        self.sw += w;
+        self.sx += w * x;
+        self.sy += w * y;
+        self.sxx += w * x * x;
+        self.sxy += w * x * y;
+        self.syy += w * y * y;
+    }
+    /// Unit-weight sample (absolute-error fit).
+    pub fn add(&mut self, x: f64, y: f64) {
+        if self.n == 0.0 {
+            self.relative = false;
+        }
+        if !self.relative {
+            self.add_w(x, y, 1.0);
+        }
+    }
+    /// Relative-error sample: weight 1/y^2. Ignored if this fit already
+    /// holds unit-weight samples.
+    pub fn add_rel(&mut self, x: f64, y: f64) {
+        if self.n == 0.0 {
+            self.relative = true;
+        }
+        if self.relative {
+            let d = y.abs().max(REL_FLOOR);
+            self.add_w(x, y, 1.0 / (d * d));
+        }
+    }
+    pub fn count(&self) -> u32 {
+        self.n as u32
+    }
+    pub fn is_relative(&self) -> bool {
+        self.relative
+    }
+    /// (a, b, residual std) or None when there are no observations. The
+    /// std is in seconds for a unit-weight fit and a fraction of the mean
+    /// for a relative fit. a and b are clamped non-negative.
+    pub fn solve(&self) -> Option<(f64, f64, f64)> {
+        if self.n < 1.0 || self.sw <= 0.0 {
+            return None;
+        }
+        let w = self.sw;
+        let mean_y = self.sy / w;
+        let var_x = self.sxx - self.sx * self.sx / w;
+        let (a, b) = if self.n >= 2.0 && var_x > 1e-12 * self.sxx.max(f64::MIN_POSITIVE) {
+            let b = ((self.sxy - self.sx * self.sy / w) / var_x).max(0.0);
+            ((mean_y - b * self.sx / w).max(0.0), b)
+        } else if self.sx > 0.0 {
+            (0.0, self.sy / self.sx)
+        } else {
+            (mean_y, 0.0)
+        };
+        let rss = self.syy - 2.0 * a * self.sy - 2.0 * b * self.sxy
+            + w * a * a
+            + 2.0 * a * b * self.sx
+            + b * b * self.sxx;
+        let dof = (self.n - 2.0).max(1.0);
+        // Weighted RSS normalised to a per-sample variance: for unit
+        // weights sw == n; for relative weights this is the relative
+        // residual variance.
+        let var = rss.max(0.0) / dof * if self.relative { 1.0 } else { self.n / w };
+        Some((a, b, var.sqrt()))
+    }
+    /// Residual std at a predicted mean, in seconds.
+    fn std_at(&self, s: f64, mean: f64) -> f64 {
+        if self.relative { s * mean } else { s }
+    }
+}
+
+/// Prediction errors split by what the prediction came from: `warm` =
+/// a fitted model (what admission decisions use once calibrated), `cold` =
+/// the device prior / seeded link (no observations yet). Mixing the two
+/// made the reported MAPE dominated by a handful of uncalibrated guesses.
+#[derive(Debug, Clone, Copy, Default)]
+struct ErrPair {
+    warm: ErrAcc,
+    cold: ErrAcc,
+}
+
+impl ErrPair {
+    fn add(&mut self, warm: bool, pred: f64, actual: f64) {
+        if warm {
+            self.warm.add(pred, actual)
+        } else {
+            self.cold.add(pred, actual)
+        }
+    }
+    fn stat(
+        &self,
+        device: Option<DeviceId>,
+        op: Option<OpKind>,
+        from: Option<Location>,
+        to: Option<Location>,
+    ) -> ErrorStat {
+        let (count, mape, bias, max_abs_rel) = self.warm.stat();
+        let (cold_count, cold_mape, _, _) = self.cold.stat();
+        ErrorStat {
+            device,
+            op,
+            from,
+            to,
+            count,
+            mape,
+            bias,
+            max_abs_rel,
+            cold_count,
+            cold_mape,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -61,45 +197,13 @@ impl ErrAcc {
     }
 }
 
-impl LinearFit {
-    pub fn add(&mut self, x: f64, y: f64) {
-        self.n += 1.0;
-        self.sx += x;
-        self.sy += y;
-        self.sxx += x * x;
-        self.sxy += x * y;
-        self.syy += y * y;
-    }
-    pub fn count(&self) -> u32 {
-        self.n as u32
-    }
-    /// (a, b, residual std) or None when there are no observations.
-    pub fn solve(&self) -> Option<(f64, f64, f64)> {
-        if self.n < 1.0 {
-            return None;
-        }
-        let mean_y = self.sy / self.n;
-        let var_x = self.sxx - self.sx * self.sx / self.n;
-        let (a, b) = if self.n >= 2.0 && var_x > 1e-12 * self.sxx.max(1.0) {
-            let b = ((self.sxy - self.sx * self.sy / self.n) / var_x).max(0.0);
-            ((mean_y - b * self.sx / self.n).max(0.0), b)
-        } else if self.sx > 0.0 {
-            (0.0, self.sy / self.sx)
-        } else {
-            (mean_y, 0.0)
-        };
-        let rss = self.syy - 2.0 * a * self.sy - 2.0 * b * self.sxy
-            + self.n * a * a
-            + 2.0 * a * b * self.sx
-            + b * b * self.sxx;
-        let dof = (self.n - 2.0).max(1.0);
-        Some((a, b, (rss.max(0.0) / dof).sqrt()))
-    }
-}
-
 fn work(op: &Op, d: Dims) -> f64 {
     op.flops(d) + op.bytes_moved(d)
 }
+
+/// Current [`CostSnapshot`] format. v2: fits carry weights (relative-error
+/// compute/link fits). v1 fits are dropped on load (recalibrate).
+pub const SNAPSHOT_VERSION: u32 = 2;
 
 /// Serializable cost-model state keyed by stable device identity.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -164,7 +268,7 @@ impl CalibratedCostModel {
     /// Export fits keyed by stable device identity (errors not included).
     pub fn snapshot(&self, topo: &Topology) -> CostSnapshot {
         let mut s = CostSnapshot {
-            version: 1,
+            version: SNAPSHOT_VERSION,
             ..Default::default()
         };
         for (&(d, op), f) in &self.fits {
@@ -189,6 +293,9 @@ impl CalibratedCostModel {
     /// from `topo`; fits whose device is absent are dropped).
     pub fn from_snapshot(snap: &CostSnapshot, topo: &Topology) -> CalibratedCostModel {
         let mut m = CalibratedCostModel::seeded(topo);
+        if snap.version != SNAPSHOT_VERSION {
+            return m;
+        }
         let by_key: BTreeMap<String, DeviceId> = topo
             .devices
             .iter()
@@ -229,7 +336,7 @@ impl CostModel for CalibratedCostModel {
             let mean = a + b * w;
             return Prediction {
                 mean,
-                std: s.max(0.05 * mean),
+                std: f.std_at(s, mean).max(0.05 * mean),
                 samples: f.count(),
             };
         }
@@ -275,15 +382,15 @@ impl CostModel for CalibratedCostModel {
         if !valid_sample(actual) {
             return;
         }
-        let pred = self.predict_compute(device, op, dims).mean;
+        let p = self.predict_compute(device, op, dims);
         self.compute_errs
             .entry((device, op.kind()))
             .or_default()
-            .add(pred, actual);
+            .add(p.samples > 0, p.mean, actual);
         self.fits
             .entry((device, op.kind()))
             .or_default()
-            .add(work(op, dims), actual);
+            .add_rel(work(op, dims), actual);
     }
 
     fn observe_transfer(
@@ -327,7 +434,7 @@ impl CostModel for CalibratedCostModel {
             let mean = a + b * bytes as f64;
             return Prediction {
                 mean,
-                std: s.max(0.05 * mean),
+                std: f.std_at(s, mean).max(0.05 * mean),
                 samples: f.count(),
             };
         }
@@ -345,43 +452,25 @@ impl CostModel for CalibratedCostModel {
         if from == to || bytes == 0 || !valid_sample(actual) {
             return;
         }
+        // Warm iff predict_move would have used the fitted link.
+        let warm = self.links.get(&(from, to)).is_some_and(|f| f.count() >= 2);
         self.link_errs
             .entry((from, to))
             .or_default()
-            .add(predicted, actual);
+            .add(warm, predicted, actual);
         self.links
             .entry((from, to))
             .or_default()
-            .add(bytes as f64, actual);
+            .add_rel(bytes as f64, actual);
     }
 
     fn error_report(&self) -> PredictionErrorReport {
         let mut r = PredictionErrorReport::default();
         for (&(dev, op), e) in &self.compute_errs {
-            let (count, mape, bias, max_abs_rel) = e.stat();
-            r.compute.push(ErrorStat {
-                device: Some(dev),
-                op: Some(op),
-                from: None,
-                to: None,
-                count,
-                mape,
-                bias,
-                max_abs_rel,
-            });
+            r.compute.push(e.stat(Some(dev), Some(op), None, None));
         }
         for (&(from, to), e) in &self.link_errs {
-            let (count, mape, bias, max_abs_rel) = e.stat();
-            r.transfer.push(ErrorStat {
-                device: None,
-                op: None,
-                from: Some(from),
-                to: Some(to),
-                count,
-                mape,
-                bias,
-                max_abs_rel,
-            });
+            r.transfer.push(e.stat(None, None, Some(from), Some(to)));
         }
         r
     }
