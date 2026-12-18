@@ -11,6 +11,9 @@ use crate::topology::{LinkEstimate, Location, Topology};
 use crate::types::{BufferHandle, Generation, Seconds};
 use std::time::{Duration, Instant};
 
+/// Row width used to calibrate `SoftmaxRows`.
+const SOFTMAX_COLS: u32 = 256;
+
 /// Per-launch deadline during calibration (generous: first launches may
 /// compile kernels).
 const WAIT: Duration = Duration::from_secs(120);
@@ -37,10 +40,21 @@ fn dims_for(k: OpKind, opts: &CalibrationOptions) -> Vec<Dims> {
             .iter()
             .map(|&s| Dims { m: s, n: s, k: s })
             .collect(),
+        // Row softmax over the ELEMENT grid with 256-wide rows (the common
+        // shape), not square matrices: squares capped at matrix_sizes left
+        // 1M-element softmax extrapolated from <=262K and over-predicted
+        // by 18-43% on the M4 CPU.
         OpKind::SoftmaxRows => opts
-            .matrix_sizes
+            .sizes
             .iter()
-            .map(|&s| Dims { m: s, n: s, k: 1 })
+            .map(|&n| {
+                let cols = n.clamp(1, SOFTMAX_COLS);
+                Dims {
+                    m: (n / cols).max(1),
+                    n: cols,
+                    k: 1,
+                }
+            })
             .collect(),
         _ => opts.sizes.iter().map(|&n| Dims { m: 1, n, k: 1 }).collect(),
     }

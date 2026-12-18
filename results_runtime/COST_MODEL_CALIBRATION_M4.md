@@ -54,3 +54,60 @@ Metal 21.5–39.1% vs 23.5–33.7%; CPU 11.2–12.2% vs 11.1–17.3% — indisti
 - Transfers: fitted link MAPE 15–70% with negative bias on Metal (under-prediction);
   not addressed in this pass.
 - Whether the improved model changes any admission decision is untested.
+
+---
+
+# Pass 2: per-size model (`crates/constellation-core/src/size_table.rs`)
+
+## Change
+- Per (device, op) table on a quarter-octave log grid of the work feature; each bucket keeps
+  its last 32 durations, value = median, spread = 1.4826·MAD of ln(t).
+- Prediction: inside the measured range, linear interpolation in work between neighbouring
+  bucket medians; above it, linear continuation using the global fit's slope; below it,
+  the smallest bucket (launch floor). The global relative line remains the fallback.
+- Calibration measures `softmax_rows` on 256-wide rows across the element grid (was square
+  matrices capped at the matrix grid, which forced 1M-element softmax to be extrapolated).
+- `bench` calibrates on a power-of-4 grid up to 2x the workload, excluding anything within
+  25% of it; adds `interp%` = error of the plan-time prediction made before that size ever
+  ran (pure calibration interpolation), and per-run (pred, actual) pairs in `--json`.
+- `CostSnapshot` v3 (tables); v2 snapshots load fits only.
+- Tests: 6 size-table tests added to `tests/cost_fit.rs`; workspace 220 passed, 0 failed.
+
+## Evidence (1M elems / 256^2, 20 timed runs per op, mean over 10 ops)
+
+Interpolation method, same binary, interleaved (temporary switch, since removed):
+
+| CPU | linear interp | log-log interp | global line only |
+|---|---|---|---|
+| bench MAPE (size seen before) | 6.3 / 8.0 / 7.8% | 7.3 / 7.0 / 8.3% | 12.5 / 21.8 / 12.3% |
+| unseen-size error (interp) | 13.8 / 25.2 / 15.6% | 22.1 / 24.8 / 20.7% | 23.9 / 32.6 / 24.2% |
+| matmul unseen-size error | -9 / -18 / +16% | +62 / +90 / +67% | -10 / -18 / -11% |
+
+Final code (linear + row-softmax calibration): CPU unseen-size error 13.2 / 13.2 / 13.7%;
+softmax_rows +8 / +1 / -1% (was +18..+43%).
+
+Final A/B vs previous commit d041ad8 (interleaved, 4 rounds):
+
+| | OLD Metal | NEW Metal | OLD CPU | NEW CPU |
+|---|---|---|---|---|
+| mean per-op MAPE | 18.9–38.3% | 35.7–45.1% | 9.9–11.0% | 6.7–7.8% |
+| mean bias | -21.9..+4.5% | +19.8..+34.2% | -7.6..-5.2% | +1.8..+3.5% |
+
+## Reading it
+- **CPU: improved and de-biased** (bench MAPE ~10.5% -> ~7.3%, bias ~-6% -> ~+3%; unseen
+  sizes ~24% -> ~13.5%). Residual: two-input elementwise ops (add/mul/saxpy) at 1M are
+  under-predicted ~30% from calibration alone; their 12 MB working set crosses a cache
+  boundary inside the 256K..2M grid gap. Only a denser grid can resolve that.
+- **Metal: no conclusion.** Elementwise ops at ~0.1 ms switch between clock regimes (~3x)
+  within a single op's 20 runs (e.g. add 0.37 -> 0.13 ms, mul 0.13 -> 0.45 ms); short
+  calibration bursts appear to catch the GPU in a slow state (interp over-predicts
+  reduce_sum +324%, copy +298%). Model comparisons on Metal flip between rounds (the
+  same-binary toggle favoured the table, the final A/B favoured the old line). Stable ops
+  (matmul, softmax_rows, fill) predict within ~0–5% once a size has run.
+  This is a GPU clock-state problem, not a size-model problem: it needs either a state
+  variable (recent load / clock) or calibration under sustained load.
+
+## Next candidates
+- Calibrate Metal under sustained load (back-to-back submissions) and record the regime.
+- Denser grid (power-of-2) where cache transitions matter, at higher calibration cost.
+- Check whether any of this changes an admission decision (untested).

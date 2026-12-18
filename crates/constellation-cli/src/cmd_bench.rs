@@ -88,17 +88,30 @@ pub struct BenchArgs {
 /// it: every bench prediction is an interpolation inside the calibrated
 /// range, never a fit to the very size being judged.
 pub fn bracketing_calibration(a: &BenchArgs) -> CalibrationOptions {
-    let e = a.elems.max(64);
-    let n = a.matrix.max(8);
-    let mut sizes = vec![1 << 10, (e / 16).max(1 << 10) + 1, e.saturating_mul(2)];
-    sizes.sort_unstable();
-    sizes.dedup();
-    let mut matrix_sizes = vec![16, (n / 2).max(16) + 1, n.saturating_mul(2).min(4096)];
-    matrix_sizes.sort_unstable();
-    matrix_sizes.dedup();
+    // Power-of-4 grid up to 2x the workload, minus anything within 25% of
+    // it, so the bench size is always interpolated, never measured.
+    let grid = |lo: u32, target: u32, cap: u32| -> Vec<u32> {
+        let mut v = Vec::new();
+        let mut s = lo;
+        let hi = target.saturating_mul(2).min(cap);
+        while s <= hi {
+            let r = f64::from(s) / f64::from(target.max(1));
+            if !(0.75..=1.25).contains(&r) {
+                v.push(s);
+            }
+            s = s.saturating_mul(4);
+            if s == u32::MAX {
+                break;
+            }
+        }
+        if v.last().is_none_or(|&l| l < target) {
+            v.push(hi.max(target + target / 2 + 1));
+        }
+        v
+    };
     CalibrationOptions {
-        sizes,
-        matrix_sizes,
+        sizes: grid(1 << 10, a.elems.max(64), u32::MAX / 2),
+        matrix_sizes: grid(16, a.matrix.max(8), 2048),
         repeats: 3,
         transfer_sizes: vec![4 << 10, 256 << 10, 4 << 20],
         ops: Vec::new(),
@@ -169,6 +182,12 @@ struct Row {
     /// fitted model achieves).
     floor_mape_pct: f64,
     correct: bool,
+    /// Prediction made from calibration alone (before this size was ever
+    /// run), relative to the median measured time, in %: the pure
+    /// interpolation error.
+    interp_err_pct: f64,
+    /// Per timed run: (predicted ms, actual ms), in run order (JSON only).
+    per_run_ms: Vec<(f64, f64)>,
 }
 
 pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
@@ -224,7 +243,7 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
         );
         for r in &rows {
             println!(
-                "{:<5} {:<24} {:<13} {:>4} {:>11.4} {:>11.4} {:>8.1} {:>8.1} {:>7.1} {:>8.1} {:<7}",
+                "{:<5} {:<24} {:<13} {:>4} {:>11.4} {:>11.4} {:>8.1} {:>8.1} {:>7.1} {:>8.1} {:>+8.1} {:<7}",
                 format!("dev{}", r.device),
                 r.device_name.chars().take(24).collect::<String>(),
                 r.op,
@@ -235,6 +254,7 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
                 r.bias_pct,
                 r.cv_pct,
                 r.floor_mape_pct,
+                r.interp_err_pct,
                 if r.correct { "ok" } else { "WRONG" }
             );
         }
@@ -328,10 +348,15 @@ fn bench_one(
     };
     let (mut pred, mut act, mut mape, mut bias) = (0.0, 0.0, 0.0, 0.0);
     let mut actuals: Vec<f64> = Vec::with_capacity(repeats as usize);
+    let mut per_run: Vec<(f64, f64)> = Vec::with_capacity(repeats as usize);
+    let mut pred0 = 0.0;
     let mut correct = true;
     for i in 0..=repeats {
         let res = rt.run_with(&graph, &inputs, &opts)?;
         if i == 0 {
+            // Its prediction was made at plan time, before any run at this
+            // size: keep it to judge interpolation from calibration alone.
+            pred0 = res.report.nodes.first().map_or(0.0, |n| n.predicted.mean);
             // Warm-up (kernel compile / pipeline creation): verify only.
             let want = reference::run_graph(&graph, &inputs)?;
             let node = &graph.nodes[0];
@@ -354,6 +379,7 @@ fn bench_one(
         pred += n.predicted.mean;
         act += n.actual;
         actuals.push(n.actual);
+        per_run.push((n.predicted.mean * 1e3, n.actual * 1e3));
         if n.actual > 0.0 {
             let rel = (n.predicted.mean - n.actual) / n.actual;
             mape += rel.abs();
@@ -362,6 +388,12 @@ fn bench_one(
     }
     let r = repeats as f64;
     let (cv_pct, floor_mape_pct) = noise_floor(&actuals);
+    let interp_err_pct = {
+        let mut v: Vec<f64> = actuals.iter().copied().filter(|x| *x > 0.0).collect();
+        v.sort_by(f64::total_cmp);
+        v.get(v.len() / 2)
+            .map_or(0.0, |&med| (pred0 - med) / med * 100.0)
+    };
     let name = rt
         .device(dev)
         .map_or("?".into(), |s| s.device.info().name.clone());
@@ -377,6 +409,8 @@ fn bench_one(
         cv_pct,
         floor_mape_pct,
         correct,
+        interp_err_pct,
+        per_run_ms: per_run,
     })
 }
 

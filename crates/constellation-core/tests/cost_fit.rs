@@ -135,3 +135,79 @@ fn snapshot_round_trips_and_old_versions_are_dropped() {
     let dropped = CalibratedCostModel::from_snapshot(&old, &topo);
     assert_eq!(dropped.samples(DeviceId(0), OpKind::Relu), 0);
 }
+
+mod size_table {
+    use constellation_core::size_table::SizeTable;
+
+    fn rel_err(p: f64, a: f64) -> f64 {
+        ((p - a) / a).abs()
+    }
+
+    #[test]
+    fn empty_and_single_bucket() {
+        let mut t = SizeTable::default();
+        assert!(t.predict(1e6, None).is_none());
+        t.add(1e6, 2e-3);
+        assert!(rel_err(t.predict(1e6, None).unwrap().0, 2e-3) < 1e-9);
+        // A different size cannot be answered from one bucket.
+        assert!(t.predict(1e3, None).is_none());
+    }
+
+    #[test]
+    fn interpolates_linearly_inside_range() {
+        let mut t = SizeTable::default();
+        t.add(1e3, 1e-5);
+        t.add(1e6, 1e-2);
+        let (m, _) = t.predict(5.005e5, None).unwrap();
+        assert!(rel_err(m, 0.5e-2 + 0.5e-5) < 1e-6, "mean {m}");
+    }
+
+    #[test]
+    fn clamps_below_and_extends_above() {
+        let mut t = SizeTable::default();
+        t.add(1e4, 20e-6); // launch floor
+        t.add(1e6, 1e-3);
+        assert!(rel_err(t.predict(10.0, None).unwrap().0, 20e-6) < 1e-9);
+        // Above: linear continuation with the supplied slope.
+        let (m, _) = t.predict(2e6, Some(1e-9)).unwrap();
+        assert!(rel_err(m, 1e-3 + 1e-9 * 1e6) < 1e-6, "mean {m}");
+        // Without a slope: proportional.
+        let (m, _) = t.predict(2e6, None).unwrap();
+        assert!(rel_err(m, 2e-3) < 1e-6, "mean {m}");
+    }
+
+    #[test]
+    fn median_resists_outlier_spikes() {
+        let mut t = SizeTable::default();
+        for i in 0..10 {
+            t.add(1e6, if i == 3 { 4e-3 } else { 1e-3 });
+        }
+        let (m, sd) = t.predict(1e6, None).unwrap();
+        assert!(rel_err(m, 1e-3) < 1e-9, "median {m}");
+        assert!(sd < 1e-9, "MAD spread {sd}");
+    }
+
+    #[test]
+    fn spread_reflects_multiplicative_noise() {
+        let mut t = SizeTable::default();
+        for i in 0..20 {
+            t.add(1e6, if i % 2 == 0 { 1.2e-3 } else { 0.8e-3 });
+        }
+        let (_, sd) = t.predict(1e6, None).unwrap();
+        assert!((0.1..0.5).contains(&sd), "relative spread {sd}");
+    }
+
+    #[test]
+    fn ignores_invalid_samples_and_bounds_history() {
+        let mut t = SizeTable::default();
+        t.add(0.0, 1.0);
+        t.add(1.0, -1.0);
+        t.add(f64::NAN, 1.0);
+        assert!(t.is_empty());
+        for i in 0..1000 {
+            t.add(1e6, if i < 900 { 9e-3 } else { 1e-3 });
+        }
+        // Only the most recent KEEP samples count: the old regime is gone.
+        assert!(rel_err(t.predict(1e6, None).unwrap().0, 1e-3) < 1e-9);
+    }
+}

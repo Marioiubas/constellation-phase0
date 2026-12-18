@@ -28,6 +28,7 @@ pub mod residual;
 pub mod runtime;
 pub mod scheduler;
 pub mod shaders;
+pub mod size_table;
 pub mod testing;
 pub mod topology;
 pub mod types;

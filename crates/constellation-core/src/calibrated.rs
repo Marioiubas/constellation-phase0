@@ -7,6 +7,7 @@
 use crate::cost::{CostModel, ErrorStat, Prediction, PredictionErrorReport, link_prediction};
 use crate::device::DeviceInfo;
 use crate::op::{Dims, Op, OpKind};
+use crate::size_table::SizeTable;
 use crate::topology::{Location, Topology};
 use crate::types::{DeviceId, DeviceKind, Seconds};
 use serde::{Deserialize, Serialize};
@@ -19,6 +20,8 @@ use std::collections::BTreeMap;
 pub struct CalibratedCostModel {
     priors: BTreeMap<DeviceId, (f64, f64)>,
     fits: BTreeMap<(DeviceId, OpKind), LinearFit>,
+    /// Per-size measured tables (preferred inside their measured range).
+    tables: BTreeMap<(DeviceId, OpKind), SizeTable>,
     sync: BTreeMap<DeviceId, LinearFit>,
     links: BTreeMap<(Location, Location), LinearFit>,
     compute_errs: BTreeMap<(DeviceId, OpKind), ErrPair>,
@@ -202,8 +205,9 @@ fn work(op: &Op, d: Dims) -> f64 {
 }
 
 /// Current [`CostSnapshot`] format. v2: fits carry weights (relative-error
-/// compute/link fits). v1 fits are dropped on load (recalibrate).
-pub const SNAPSHOT_VERSION: u32 = 2;
+/// compute/link fits). v3: adds per-size tables. A v2 snapshot loads its
+/// fits only; v1 is dropped (recalibrate).
+pub const SNAPSHOT_VERSION: u32 = 3;
 
 /// Serializable cost-model state keyed by stable device identity.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -213,6 +217,9 @@ pub struct CostSnapshot {
     pub sync: Vec<(String, LinearFit)>,
     /// Endpoint keys: `"host"` or a device stable key.
     pub links: Vec<(String, String, LinearFit)>,
+    /// Per-size compute tables (v3+).
+    #[serde(default)]
+    pub tables: Vec<(String, OpKind, SizeTable)>,
 }
 
 fn key_of(topo: &Topology, d: DeviceId) -> Option<String> {
@@ -276,6 +283,11 @@ impl CalibratedCostModel {
                 s.compute.push((k, op, *f));
             }
         }
+        for (&(d, op), t) in &self.tables {
+            if let Some(k) = key_of(topo, d) {
+                s.tables.push((k, op, t.clone()));
+            }
+        }
         for (&d, f) in &self.sync {
             if let Some(k) = key_of(topo, d) {
                 s.sync.push((k, *f));
@@ -293,7 +305,7 @@ impl CalibratedCostModel {
     /// from `topo`; fits whose device is absent are dropped).
     pub fn from_snapshot(snap: &CostSnapshot, topo: &Topology) -> CalibratedCostModel {
         let mut m = CalibratedCostModel::seeded(topo);
-        if snap.version != SNAPSHOT_VERSION {
+        if !(2..=SNAPSHOT_VERSION).contains(&snap.version) {
             return m;
         }
         let by_key: BTreeMap<String, DeviceId> = topo
@@ -311,6 +323,11 @@ impl CalibratedCostModel {
         for (k, op, f) in &snap.compute {
             if let Some(&d) = by_key.get(k) {
                 m.fits.insert((d, *op), *f);
+            }
+        }
+        for (k, op, t) in &snap.tables {
+            if let Some(&d) = by_key.get(k) {
+                m.tables.insert((d, *op), t.clone());
             }
         }
         for (k, f) in &snap.sync {
@@ -333,6 +350,17 @@ impl CostModel for CalibratedCostModel {
         if let Some(f) = self.fits.get(&(device, op.kind()))
             && let Some((a, b, s)) = f.solve()
         {
+            // Per-size table first (captures launch floor and cache
+            // transitions); the global line extends it above its range.
+            if let Some(t) = self.tables.get(&(device, op.kind()))
+                && let Some((mean, rel_sd)) = t.predict(w, Some(b))
+            {
+                return Prediction {
+                    mean,
+                    std: (rel_sd * mean).max(0.05 * mean),
+                    samples: f.count(),
+                };
+            }
             let mean = a + b * w;
             return Prediction {
                 mean,
@@ -391,6 +419,10 @@ impl CostModel for CalibratedCostModel {
             .entry((device, op.kind()))
             .or_default()
             .add_rel(work(op, dims), actual);
+        self.tables
+            .entry((device, op.kind()))
+            .or_default()
+            .add(work(op, dims), actual);
     }
 
     fn observe_transfer(
