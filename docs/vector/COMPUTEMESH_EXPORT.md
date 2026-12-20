@@ -28,7 +28,7 @@ constellation mesh-capabilities --out capability.json --source-commit "$(git rev
 - Element sizes 64K–4M, square matrix edges 64–512, and the runtime's transfer sizes.
 - `--quick` is for smoke checks only.
 
-**Cost:** 262 s of wall time on the M4, both devices.
+**Cost:** 262–264 s of wall time on the M4, both devices.
 
 **How it measures:** the runtime's own calibration path. A recording wrapper around the cost
 model (`constellation_computemesh::capability::RecordingCostModel`) keeps every labelled sample,
@@ -70,10 +70,9 @@ cmesh submit -n cst-capabilities --require constellation --cpus <all logical CPU
 | `validity[]` | Fixed statements about what the numbers mean (below) |
 
 ## Rules for consumers
-1. **Match the clock state.** On the M4, a 512³ matmul took a median 8.13 ms on a cold CPU and
-   1.82 ms on a warm one, and 3.59 ms on a cold GPU against 1.15 ms warm. A consumer that ignores
-   `state` repeats the 22–39% placement regret measured for pooled estimators
-   (`results_runtime/estimators_m4/`).
+1. **Match the clock state.** In the controlled estimator study
+   (`results_runtime/estimators_m4/`), cold and warm kernel times differed 1.1–6.4× and pooled
+   estimators had 22–39% placement regret. A consumer that ignores `state` repeats that error.
 2. **Use the statistics as given.** The file reports median, mean and spread because the best
    central estimate is unresolved. The underprediction tail is real: p90 actual/predicted was
    1.5–1.8 even for state-conditional estimators.
@@ -85,7 +84,15 @@ cmesh submit -n cst-capabilities --require constellation --cpus <all logical CPU
    not as zero.
 5. **Treat devices separately.** Report and schedule each device's memory on its own; nothing
    here implies pooled or unified memory across devices.
-6. **Re-measure after changes.** Re-run after any driver, OS, firmware or hardware change, and
+6. **Treat one export as one draw.** Two consecutive exports on the same M4, 9 minutes apart,
+   disagreed materially:
+   - the cold CPU 512³ matmul median was 8.13 ms in one and 2.01 ms in the other (cold-CPU timing
+     has two modes, and 9 samples don't settle which one dominates);
+   - Metal staging bandwidth was 15 GB/s in one and 52–58 GB/s in the other.
+
+   Take at least two exports, and treat any value that differs between them by more than its
+   p10–p90 range as unstable.
+7. **Re-measure after changes.** Re-run after any driver, OS, firmware or hardware change, and
    whenever `producer.version` changes. The file records when and with what it was made, not how
    long it stays valid.
 
@@ -94,11 +101,8 @@ cmesh submit -n cst-capabilities --require constellation --cpus <all logical CPU
 `v2`. Consumers should reject an unknown `schema` value instead of guessing.
 
 ## Measured example
-`results_runtime/computemesh_export_m4/export_m4.json`:
-- Apple M4, Metal + CPU.
-- 160 compute groups, every one labelled cold or warm (9 cold and 5 warm samples per group).
-- 4 links, all measured; no failures.
-- Load average 3.1 at the start and 3.75 at the end.
+`results_runtime/computemesh_export_m4/`: Apple M4, Metal + CPU, source `54047c3`. See its
+README for the second export's figures and the run-to-run comparison.
 
 ## Not done
 - CUDA: no export from an NVIDIA machine yet. The Windows PC runbook (X3–X5) adds it as a
