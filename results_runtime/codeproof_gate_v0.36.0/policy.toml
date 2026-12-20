@@ -1,0 +1,21 @@
+[policy]
+name = "constellation-capability-example"
+version = "1.0.0"
+subjects = ["infrastructure"]
+on_inconclusive = "escalate"
+
+[[rules]]
+id = "repeated-exports"
+checks = "constellation.compute.*"
+kinds = ["observed"]
+metric = "exports"
+min = 2
+min_checks = 1
+
+[[rules]]
+id = "warm-matmul-run-to-run"
+checks = "constellation.compute.*.matmul.*.warm"
+kinds = ["observed"]
+metric = "median_spread"
+max = 1.25
+min_checks = 8

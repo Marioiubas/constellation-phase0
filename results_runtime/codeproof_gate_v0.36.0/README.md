@@ -1,0 +1,44 @@
+# CodeProof gate compatibility test (2026-12-20)
+
+This tests whether `codeproof gate` accepts Constellation's acceptance reports
+(`python/experiments/cst_interfaces.py codeproof`) and applies a policy to them as
+`docs/vector/interfaces/CODEPROOF.md` describes.
+
+## Pinned binary
+- CodeProof **v0.36.0**, built with `cargo build --release --locked` from tag `v0.36.0`
+  (commit `21a96a6249e8d1fc76aea20e479fb408679afca7`, via `git archive`).
+- Binary sha256: `f0ea5eb6aa3d4709aecf1419a6fee4771b3220cdfb06e71389a53c30a0bb1aae`.
+  The hash is specific to this build machine and toolchain, so it identifies this test run,
+  not the release.
+
+## Inputs
+- Policy: `policy.toml`, identical to `docs/vector/interfaces/examples/codeproof_policy.example.toml`.
+- Reports (`report_*.json`), all built from `results_runtime/computemesh_export_m4/export_m4.json`
+  (sha256 `7e820d04…`):
+
+| Case | Report built from | Expected | Gate outcome | Exit |
+|---|---|---|---|---|
+| `one` | The M4 export alone | Block: fewer than 2 exports | **block**. `repeated-exports` violated on all 160 checks; `warm-matmul-run-to-run` satisfied vacuously (spread 1.0) | 1 |
+| `two` | The M4 export plus a **synthetic** second export, with warm matmul medians ×1.39 | Block: spread 1.39 > 1.25 | **block**. `repeated-exports` satisfied; `warm-matmul-run-to-run` violated on all 8 warm matmul checks (`median_spread=1.39 is above 1.25`) | 1 |
+| `same` | The M4 export twice (an identical copy) | Accept | **accept**. All rules satisfied | 0 |
+
+The synthetic second export imitates the run-to-run spread seen on the M4. It is not a
+measurement.
+
+## Findings
+- **Schema:** CodeProof v0.36.0 reads the reports without error (acceptance schema 1.0.0).
+  - It matches check ids with the globs used in the doc.
+  - It compares the `measurements` named by `metric` against `min` and `max`.
+  - It reports each violation per check.
+- **One export is not enough on its own:** with a single export, the stability rule is
+  satisfied vacuously. Only the `exports ≥ 2` rule catches that case, exactly as the doc warns.
+- **Integrity:** every report was graded `unverified`, because none was sealed. The gate also
+  warned that the policy digest was not pinned and that no changed paths were given. A real
+  pipeline would pass `--policy-digest`, seal the reports and supply `--diff`.
+- **Digests:** the digests CodeProof records for each report (`decision_*.json`,
+  `evidence[].digest`) are CodeProof's own, not the sha256 of the report file as stored here.
+
+## Not tested
+- Sealed or signed reports, `--evidence-key`, policy layering and multiplicity settings.
+- CodeProof releases other than v0.36.0.
+- Any policy except the example. Its thresholds are illustrative, not recommendations.

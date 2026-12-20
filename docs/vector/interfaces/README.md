@@ -55,9 +55,9 @@ disagree, the canonical contract wins, and this directory is corrected.
 - Nothing on the consumer side is built: no NeuralSurgeon profile producer, no simulation-engine
   reader and no CodeProof policy in use. Each doc lists what its consumer would need, as a proposal to
   that project's owner.
-- The CodeProof output was checked against the published 1.x schema's required fields and
-  enums only. Gate compatibility stays **unverified** until the report is tested against a
-  current, pinned CodeProof binary. The locally installed CodeProof is 0.7.1, which has no `gate`.
+- CodeProof gate compatibility has been tested against **v0.36.0 only**, built from its tag,
+  and with unsealed reports only (`results_runtime/codeproof_gate_v0.36.0/`). Other versions,
+  sealed or signed reports, and real policies are untested.
 - The estimator study (`results_runtime/estimators_m4/`) is not converted. It would need
   confidence intervals, and the pre-registered protocol didn't define any. Adding them needs a
   protocol addendum written before the computation.

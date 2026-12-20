@@ -1,9 +1,11 @@
 # CodeProof: capability evidence as an acceptance report
 
 Status: draft v1. The converter exists. It was checked against CodeProof's published
-acceptance-report schema 1.x (CodeProof 0.35.0 on GitHub) for required fields and enums only.
-**Gate compatibility is unverified** until the report and the example policy are tested against a
-current, pinned CodeProof binary. The locally installed CodeProof is 0.7.1, which has no `gate`.
+acceptance-report schema 1.x, then **tested with `codeproof gate` from CodeProof v0.36.0**
+(built from tag `v0.36.0`). The gate read the reports and applied the example policy as
+described below: block with one export, block on a synthetic 1.39× spread, accept two identical
+exports. Evidence and limits are in `results_runtime/codeproof_gate_v0.36.0/`. Other CodeProof
+versions, and sealed or signed reports, are untested.
 
 ## Why this shape
 - CodeProof keeps candidate and evaluation authority separate, and never treats missing or
