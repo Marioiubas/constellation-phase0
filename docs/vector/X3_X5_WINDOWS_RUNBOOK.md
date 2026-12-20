@@ -84,6 +84,14 @@ Once it has:
 **What this establishes:** whether "the gain comes from choosing the right single device, not
 from splitting work" (M4, pass 6) also holds with discrete memory and real PCIe transfers.
 
+## 4. Capability export (after X3 passes)
+
+```powershell
+cargo run --release -p constellation-cli -- mesh-capabilities --out results_runtime\pc1080\export_pc1080.json --source-commit <commit>
+```
+This produces the first CUDA export. See `docs/vector/COMPUTEMESH_EXPORT.md`. Record a fingerprint
+just before it, so the export can be read against the clocks and the link it was measured under.
+
 ## Reporting
 
 Commit raw files under `results_runtime/pc1080/` with:

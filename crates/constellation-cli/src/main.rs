@@ -63,6 +63,11 @@ enum Cmd {
     /// write out/result.json + out/report.txt (honours CMESH_GPUS).
     #[command(name = "mesh-run", alias = "cmesh-task")]
     MeshRun(cmd_mesh::MeshRunArgs),
+    /// Measure this machine (cold and warm calibration) and write the
+    /// ComputeMesh capability export (schema
+    /// `constellation.capability_export/v1`, docs/vector/COMPUTEMESH_EXPORT.md).
+    #[command(name = "mesh-capabilities")]
+    MeshCapabilities(cmd_mesh::CapabilityArgs),
     /// Print the `cmesh submit` command line for a graph + inputs.
     #[command(name = "mesh-submit")]
     MeshSubmit {
@@ -124,6 +129,7 @@ fn main() -> ExitCode {
         Cmd::Bench(a) => cmd_bench::bench(&cli.global, &a),
         Cmd::MeshTags { json } => cmd_mesh::tags(&cli.global, json),
         Cmd::MeshRun(a) => cmd_mesh::run(&cli.global, &a),
+        Cmd::MeshCapabilities(a) => cmd_mesh::capabilities(&cli.global, &a),
         Cmd::MeshSubmit { graph, inputs } => {
             cmd_mesh::submit(&graph, &inputs);
             Ok(ExitCode::SUCCESS)

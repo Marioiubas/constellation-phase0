@@ -82,3 +82,103 @@ pub fn submit(graph: &str, inputs: &str) {
     let quoted: Vec<String> = argv.iter().map(|s| sh_quote(s)).collect();
     println!("{}", quoted.join(" "));
 }
+
+#[derive(Args, Debug, Clone)]
+pub struct CapabilityArgs {
+    /// Output file (`-` = stdout).
+    #[arg(long, default_value = "-")]
+    pub out: String,
+    /// Timed samples per (op, size) in the cold pass.
+    #[arg(long, default_value_t = 9)]
+    pub cold_repeats: u32,
+    /// Timed samples per (op, size) in the warm pass.
+    #[arg(long, default_value_t = 5)]
+    pub warm_repeats: u32,
+    /// Idle before each cold sample, ms.
+    #[arg(long, default_value_t = 300)]
+    pub cold_gap_ms: u32,
+    /// Sustained load before each warm batch, ms.
+    #[arg(long, default_value_t = 500)]
+    pub heat_ms: u32,
+    /// Small sizes and 2 repeats (tests and smoke checks only).
+    #[arg(long)]
+    pub quick: bool,
+    /// Source revision to record in the export (e.g. `git rev-parse HEAD`).
+    #[arg(long)]
+    pub source_commit: Option<String>,
+}
+
+/// `mesh-capabilities`: calibrate cold, then warm, recording every labelled
+/// sample, and write the capability export.
+pub fn capabilities(g: &Global, a: &CapabilityArgs) -> Result<ExitCode> {
+    use constellation_computemesh::capability::{RecordingCostModel, build};
+    use constellation_core::{CalibratedCostModel, CalibrationOptions};
+    let rt = g.runtime()?;
+    let mut inner = CalibratedCostModel::new();
+    for s in rt.devices() {
+        inner.seed_device(s.id, s.device.info());
+    }
+    let rec = RecordingCostModel::new(Box::new(inner));
+    let (log, sync) = (rec.log(), rec.sync_log());
+    rt.set_cost_model(Box::new(rec));
+    let base = if a.quick {
+        CalibrationOptions::quick()
+    } else {
+        CalibrationOptions {
+            sizes: vec![1 << 16, 1 << 18, 1 << 20, 1 << 22],
+            matrix_sizes: vec![64, 128, 256, 512],
+            ..CalibrationOptions::default()
+        }
+    };
+    let (cold_n, warm_n) = if a.quick {
+        (2, 2)
+    } else {
+        (a.cold_repeats, a.warm_repeats)
+    };
+    let cold = CalibrationOptions {
+        cold_gap_ms: a.cold_gap_ms,
+        repeats: cold_n,
+        ..base.clone()
+    };
+    let warm = CalibrationOptions {
+        heat_ms: a.heat_ms,
+        repeats: warm_n,
+        ..base.clone()
+    };
+    eprintln!("calibrating (cold pass, then warm pass)...");
+    let r1 = rt.calibrate(&cold)?;
+    let r2 = rt.calibrate(&warm)?;
+    let protocol = vec![
+        format!(
+            "pass 1 (cold): {} timed samples per (op, size), {} ms idle before each sample",
+            cold_n, a.cold_gap_ms
+        ),
+        format!(
+            "pass 2 (warm): {} timed samples per (op, size), {} ms sustained load before each batch",
+            warm_n, a.heat_ms
+        ),
+        format!(
+            "sizes: elements {:?}, square matrix edges {:?}; transfer bytes {:?}",
+            base.sizes, base.matrix_sizes, base.transfer_sizes
+        ),
+        "each sample is labelled with the runtime heat tracker's clock state at launch; statistics are grouped by that label".into(),
+    ];
+    let obs = log.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let sy = sync.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let export = build(&rt, &[r1, r2], &obs, &sy, protocol, a.source_commit.clone());
+    let json = serde_json::to_string_pretty(&export)
+        .map_err(|e| Error::Internal(format!("serialize export: {e}")))?;
+    if a.out == "-" {
+        println!("{json}");
+    } else {
+        std::fs::write(&a.out, json + "\n")
+            .map_err(|e| Error::InvalidArgument(format!("write {}: {e}", a.out)))?;
+        eprintln!(
+            "wrote {} ({} compute groups, {} links)",
+            a.out,
+            export.calibration.compute.len(),
+            export.calibration.links.len()
+        );
+    }
+    Ok(ExitCode::SUCCESS)
+}

@@ -32,6 +32,7 @@
 //! entry point), [`report`] (text report shared with the CLI).
 
 pub mod advertise;
+pub mod capability;
 pub mod report;
 pub mod task;
 
