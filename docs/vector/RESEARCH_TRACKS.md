@@ -154,6 +154,17 @@ Phase 0 program.
 
 ## 7. Not done here
 
+> **Update (2026-12-20, later):** in response to a supervisory roadmap recommendation, the
+> following drafts now exist. They are all proposals for independent review:
+> - `CONSTELLATION_ENGINEERING_ROADMAP.md`
+> - `VECTOR_COMPUTE_PROTOCOL.md`
+> - `HARDWARE_VALIDATION_MATRIX.md`
+> - `SCALING_RESEARCH_PLAN.md`
+> - `REVIEWER_PACKAGE_V0_1.md`
+>
+> The export proposal is `COMPUTEMESH_EXPORT.md`. The paragraph below describes the state when
+> this document was first written.
+
 The review lists 14 deliverables and an 11-phase plan. This document covers only its stated
 first step: the two tracks and the smallest available experiments. No roadmap, architecture,
 protocol, ComputeMesh contract or reviewer package has been written. No Round-8 ruling is
