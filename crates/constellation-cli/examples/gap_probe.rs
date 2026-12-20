@@ -17,14 +17,18 @@
 //!
 //! Targets: Metal and CPU; matmul 512^3 and add 2^20 (both are in the
 //! export's size grid).
-//! Output: one JSON line per launch on stdout:
+//! Output: one JSON line per launch on stdout (plus one `kind: "heat"` line
+//! per heat phase with launches, wall_ms and busy_ms):
 //!   {device, op, rep, kind: "cold_ref"|"sample", idx, label, gap_ms,
 //!    dur_ms, host_ms, h}
 //! gap_ms = this launch's inferred start - previous busy end (the idle the
 //! tracker sees); h = tracker heat at launch start.
 //!
 //! cargo run --release -p constellation-cli --example gap_probe > raw.jsonl
-//! Env: REPS (30), SAMPLES (5), HEAT_MS (500), COLD_MS (300), DEVICES=metal,cpu.
+//! Env: REPS (30), SAMPLES (5), HEAT_MS (500), COLD_MS (300), DEVICES=metal,cpu,
+//! HEAT_MODE=wall|busy (default wall: heat for HEAT_MS of wall time, as the
+//! calibrator does; busy: heat until the summed launch durations reach
+//! HEAT_MS, capped at 5 x HEAT_MS of wall time).
 
 use constellation_core::clock_state::now;
 use constellation_core::device::helpers::f32_bytes;
@@ -107,6 +111,11 @@ fn main() {
     let reps = env("REPS", 30);
     let samples = env("SAMPLES", 5);
     let heat_ms = env("HEAT_MS", 500);
+    let busy_mode = match std::env::var("HEAT_MODE").as_deref() {
+        Err(_) | Ok("wall") => false,
+        Ok("busy") => true,
+        Ok(x) => panic!("HEAT_MODE must be wall or busy, not {x}"),
+    };
     let cold_ms = env("COLD_MS", 300);
     let want = std::env::var("DEVICES").unwrap_or_else(|_| "metal,cpu".into());
     for name in want.split(',').map(str::trim) {
@@ -185,11 +194,24 @@ fn main() {
                 let t0 = Instant::now();
                 let mut busy = 0.0;
                 let mut n = 0;
-                while n == 0 || t0.elapsed() < Duration::from_millis(heat_ms) {
+                let target = heat_ms as f64 / 1e3;
+                let cap = Duration::from_millis(5 * heat_ms);
+                while n == 0
+                    || if busy_mode {
+                        busy < target && t0.elapsed() < cap
+                    } else {
+                        t0.elapsed() < Duration::from_millis(heat_ms)
+                    }
+                {
                     busy += run(dev, &heavy).0;
                     n += 1;
                 }
                 tr.heat = tr.heat.busy(busy, now(), &tr.p);
+                println!(
+                    "{{\"device\":\"{name}\",\"op\":\"{op}\",\"rep\":{rep},\"kind\":\"heat\",\"launches\":{n},\"wall_ms\":{:.3},\"busy_ms\":{:.3}}}",
+                    t0.elapsed().as_secs_f64() * 1e3,
+                    busy * 1e3
+                );
                 for i in 0..samples {
                     let (d, host) = run(dev, l);
                     let (label, gap, h) = tr.note(d);
