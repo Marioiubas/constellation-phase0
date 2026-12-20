@@ -1,0 +1,4 @@
+start 13:01:52 load { 1.93 2.62 2.67 }
+calibrating (cold pass, then warm pass)...
+wrote results_runtime/computemesh_export_m4/export_m4_r2.json (157 compute groups, 4 links)
+exit 0 end 13:06:15 load { 12.93 5.46 3.72 }

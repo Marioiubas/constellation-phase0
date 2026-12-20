@@ -21,15 +21,18 @@ This tests whether `codeproof gate` accepts Constellation's acceptance reports
 | `one` | The M4 export alone | Block: fewer than 2 exports | **block**. `repeated-exports` violated on all 160 checks; `warm-matmul-run-to-run` satisfied vacuously (spread 1.0) | 1 |
 | `two` | The M4 export plus a **synthetic** second export, with warm matmul medians ×1.39 | Block: spread 1.39 > 1.25 | **block**. `repeated-exports` satisfied; `warm-matmul-run-to-run` violated on all 8 warm matmul checks (`median_spread=1.39 is above 1.25`) | 1 |
 | `same` | The M4 export twice (an identical copy) | Accept | **accept**. All rules satisfied | 0 |
+| `real2` | The M4 export plus the **real** second export `export_m4_r2.json` (taken under load) | Block | **block**. `repeated-exports` violated on 21 groups present in only one export; `warm-matmul-run-to-run` violated on 5 of 8 checks (CPU 64³/256³/512³: 1.53/1.35/1.62; Metal 256³/512³: 4.09/4.31). CPU 128³ was within 1.25. Metal 64³ and 128³ warm exist in one export only, so their spread is 1.0 | 1 |
 
-The synthetic second export imitates the run-to-run spread seen on the M4. It is not a
-measurement.
+The synthetic second export (case `two`) imitates the run-to-run spread seen on the M4. It is
+not a measurement. Case `real2` uses two real exports.
 
 ## Findings
 - **Schema:** CodeProof v0.36.0 reads the reports without error (acceptance schema 1.0.0).
   - It matches check ids with the globs used in the doc.
   - It compares the `measurements` named by `metric` against `min` and `max`.
   - It reports each violation per check.
+- **A group present in only one export passes a spread rule vacuously** (case `real2`, Metal
+  64³ and 128³ warm). Only a rule on `exports` catches it. Any stability policy needs both rules.
 - **One export is not enough on its own:** with a single export, the stability rule is
   satisfied vacuously. Only the `exports ≥ 2` rule catches that case, exactly as the doc warns.
 - **Integrity:** every report was graded `unverified`, because none was sealed. The gate also

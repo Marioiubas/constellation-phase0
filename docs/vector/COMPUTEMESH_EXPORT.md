@@ -92,6 +92,15 @@ cmesh submit -n cst-capabilities --require constellation --cpus <all logical CPU
 
    Take at least two exports, and treat any value that differs between them by more than its
    p10–p90 range as unstable.
+
+   A second pair of exports, taken under desktop load (load average up to 12.9), differed more:
+   - the median spread was 1.56–1.61× on CPU groups;
+   - some warm-pass Metal samples were labelled `cooling` or `cold`, so the two exports did not
+     contain the same groups;
+   - one group labelled warm ran at the cold time.
+
+   Expect the set of groups to differ between exports. Take exports on an idle machine, and
+   treat labels from a loaded one as unreliable (`results_runtime/computemesh_export_m4/README.md`).
 7. **Re-measure after changes.** Re-run after any driver, OS, firmware or hardware change, and
    whenever `producer.version` changes. The file records when and with what it was made, not how
    long it stays valid.

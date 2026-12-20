@@ -32,3 +32,50 @@ The figures below were transcribed from that session's console output; they are 
   start differed (3.1 vs 8.1).
 - A single export is one draw. `docs/vector/COMPUTEMESH_EXPORT.md` rule 6 tells consumers to take
   at least two exports and compare them.
+
+## Second export (`export_m4_r2.json`, a negative result)
+- **Run:** 13:01:52–13:06:15. Same binary (sha256 `f59141fb…`, identical to `binary.sha256`) and
+  the same source commit `54047c3`, with the defaults.
+- **Load:** 1.93 at the start and **12.93 at the end**. The extra load came from desktop
+  activity outside this session (WindowServer, a browser, audio); nothing else was started
+  from here. Log: `run_r2.log`.
+- **Result:** no failures. 157 compute groups instead of 160.
+
+**Labels differ between the two exports.**
+- In the warm pass of the second export, the runtime's clock-state tracker labelled some Metal
+  samples `cooling` or `cold` instead of `warm`.
+- 12 Metal warm groups are therefore missing, 9 Metal `cooling` groups appear, and some groups
+  have more or fewer samples than the defaults (1–14).
+- A consumer must expect the set of groups to differ between exports.
+
+**Spread on the 148 groups present in both exports** (ratio of the two medians):
+
+| Device, state | Groups | Median spread | Max | Above 1.25 |
+|---|---|---|---|---|
+| CPU cold | 40 | 1.56 | 13.33 | 26 |
+| CPU warm | 40 | 1.61 | 5.98 | 29 |
+| Metal cold | 40 | 1.09 | 2.94 | 12 |
+| Metal warm | 28 | 1.30 | 4.31 | 17 |
+
+**Selected values** (first export / second export):
+- 512³ matmul median:
+  - CPU cold 2.01 / 2.21 ms;
+  - CPU warm 1.86 / 3.01 ms;
+  - Metal cold 3.59 / 3.59 ms;
+  - **Metal warm 0.83 / 3.58 ms.**
+- Staging bandwidth fell 8–21% in every direction:
+  - CPU 54.1 / 45.7 and 56.7 / 47.5 GB/s;
+  - Metal 57.8 / 45.6 and 51.5 / 44.6 GB/s.
+
+**Reading:**
+- In the second export, the warm Metal 512³ matmul ran at the cold time while labelled warm.
+  Either the device was not warm when the tracker said it was, or outside GPU work interfered.
+  This run can't tell which.
+- The estimator study found the tracker matched its protocol in 1615 of 1616 runs. That was a
+  different protocol on a quieter machine, so it does not establish label accuracy for exports
+  taken under desktop load.
+- The load difference means this comparison mixes run-to-run variation with outside load.
+- **Practical conclusion:** exports should be taken on an otherwise idle machine. That is the
+  purpose of reserving the whole worker through ComputeMesh, though ComputeMesh can't stop
+  non-mesh desktop processes. Until label accuracy is tested under load, treat `state` labels
+  from a loaded machine as unreliable.

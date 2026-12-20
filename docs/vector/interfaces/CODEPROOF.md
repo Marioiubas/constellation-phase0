@@ -42,8 +42,11 @@ python python/experiments/cst_interfaces.py codeproof exportA.json exportB.json 
 - `constellation.link.<device>.<h2d|d2h>`. Measurements: `exports`, `exports_expected`,
   `bandwidth_lo`, `bandwidth_hi`, `bandwidth_spread`.
 
-With one export every spread is 1.0 by construction. A stability rule therefore has to require
-`exports ≥ 2` as well, as in the example policy below. Otherwise it passes vacuously.
+With one export every spread is 1.0 by construction. The same holds for any group that appears
+in only one of several exports, which happens because clock-state labels can differ between
+runs. A stability rule therefore has to be paired with a rule requiring `exports ≥ 2`, as in the
+example policy below. Otherwise it passes vacuously. Both cases were seen with
+`codeproof gate` v0.36.0 (`results_runtime/codeproof_gate_v0.36.0/`).
 
 ## Example policy (`examples/codeproof_policy.example.toml`)
 ```toml
