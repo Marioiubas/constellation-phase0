@@ -1,0 +1,21 @@
+chains_8x1M   gpu=cold cpu=cold   best gpu   | aware cpu   regret   14.1% | blind cpu   regret   14.1% | cpu 11.97ms  gpu 10.49ms
+chains_8x1M   gpu=cold cpu=warm   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 2.86ms  gpu 4.46ms
+chains_8x1M   gpu=warm cpu=cold   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 3.15ms  gpu 3.31ms
+chains_8x1M   gpu=warm cpu=warm   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 2.76ms  gpu 3.48ms
+chains_32x1M  gpu=cold cpu=cold   best gpu   | aware cpu   regret   31.1% | blind cpu   regret   31.1% | cpu 23.74ms  gpu 18.10ms
+chains_32x1M  gpu=cold cpu=warm   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 8.43ms  gpu 11.08ms
+chains_32x1M  gpu=warm cpu=cold   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 8.00ms  gpu 8.19ms
+chains_32x1M  gpu=warm cpu=warm   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 7.87ms  gpu 8.83ms
+chains_8x4M   gpu=cold cpu=cold   best gpu   | aware gpu   regret    0.0% | blind cpu   regret    3.1% | cpu 21.13ms  gpu 20.50ms
+chains_8x4M   gpu=cold cpu=warm   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 11.91ms  gpu 14.18ms
+chains_8x4M   gpu=warm cpu=cold   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 12.07ms  gpu 12.80ms
+chains_8x4M   gpu=warm cpu=warm   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 10.75ms  gpu 12.78ms
+matmul_256    gpu=cold cpu=cold   best cpu   | aware gpu   regret    2.9% | blind gpu   regret    2.9% | cpu 3.10ms  gpu 3.19ms
+matmul_256    gpu=cold cpu=warm   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 0.80ms  gpu 2.70ms
+matmul_256    gpu=warm cpu=cold   best gpu   | aware gpu   regret    0.0% | blind cpu   regret   59.2% | cpu 1.85ms  gpu 1.16ms
+matmul_256    gpu=warm cpu=warm   best cpu   | aware cpu   regret    0.0% | blind cpu   regret    0.0% | cpu 0.80ms  gpu 0.99ms
+matmul_512    gpu=cold cpu=cold   best gpu   | aware gpu   regret    0.0% | blind gpu   regret    0.0% | cpu 17.04ms  gpu 11.51ms
+matmul_512    gpu=cold cpu=warm   best cpu   | aware cpu   regret    0.0% | blind gpu   regret  120.0% | cpu 4.44ms  gpu 9.76ms
+matmul_512    gpu=warm cpu=cold   best gpu   | aware gpu   regret    0.0% | blind cpu   regret   45.3% | cpu 4.53ms  gpu 3.12ms
+matmul_512    gpu=warm cpu=warm   best split | aware cpu   regret   19.8% | blind cpu   regret   19.8% | cpu 4.51ms  gpu 5.40ms  split 3.76ms
+summary: 20 cases, decisions differ in 4; mean regret aware 3.4% blind 14.8%; all outputs correct: true

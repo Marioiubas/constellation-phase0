@@ -161,6 +161,12 @@ impl Scheduler {
         }
     }
 
+    /// Forget every graph's admission history (hysteresis), so the next
+    /// decision is made fresh. Used by experiments comparing decisions.
+    pub fn reset_hysteresis(&mut self) {
+        self.admitted.clear();
+    }
+
     /// Whether the graph's heterogeneous plan is currently admitted for
     /// this usable device set (order-insensitive).
     pub fn is_admitted(&self, graph_fingerprint: u64, devices: &[DeviceId]) -> bool {

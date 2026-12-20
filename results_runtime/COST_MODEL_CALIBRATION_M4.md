@@ -334,3 +334,60 @@ worse. `--heat-model v1` remains for comparison. No claim that it improves place
 - Quieter measurement conditions (load avg < 1) before further tracker tuning: the remaining
   differences are below the run-to-run noise here.
 - Multi-op graph test of an actual admission decision (still open).
+
+# Pass 6: does the clock-state input change real multi-op decisions? (2026-12-20)
+
+`cargo run --release -p constellation-cli --example admission_probe` (ROUNDS=7). Raw:
+`admission_m4/run{1,2}.{jsonl,txt}`. Load average 3.4–4.7 during the runs.
+
+## Method
+- 5 graphs, chosen to sit near the GPU/CPU crossover:
+  - two independent elementwise chains (8×1M, 32×1M, 8×4M elements) joined by an add;
+  - `relu(a@b) + relu(b@a)` at 256 and 512.
+- For each (GPU state, CPU state) in {cold, warm}²:
+  - 300 ms idle for every device, then a 500 ms concurrent heat of the devices meant to be warm
+    (`Runtime::heat_devices`).
+  - Then plan with the same calibrated model, state-aware (`plan`) and state-blind
+    (`plan_state_blind`). Hysteresis is reset before each plan (`Runtime::reset_hysteresis`, new),
+    so both are fresh decisions under the full Auto rule: best single device vs net-margin
+    admission of a split.
+- **Execution:** every candidate (all-GPU, all-CPU, and the split if either model proposed one)
+  runs pinned, each after the same preparation, in rotating order. 7 rounds.
+- **Oracle:** the candidate with the lowest median wall time.
+- **Regret:** a model's majority choice against the oracle.
+- Calibration covers the graphs' sizes in both regimes (cold: 300 ms gap; warm: 500 ms heat).
+- All outputs were checked against the CPU reference.
+
+## Results
+
+| | run 1 | run 2 |
+|---|---|---|
+| cases (graph × state pair) | 20 | 20 |
+| majority decision differs, aware vs blind | 4 | 3 |
+| … of which the aware choice was the faster one | 4 / 4 | 3 / 3 |
+| oracle-best picks, aware / blind | 16 / 12 | 17 / 14 |
+| mean regret, aware / blind | 3.4% / 14.8% | 0.7% / 14.2% |
+| split admitted (of 140 plans), aware / blind | 2 / 0 | 0 / 0 |
+| outputs correct | all | all |
+
+- **Where they differ, state-aware wins every time (7 of 7).**
+  - Every flip is a mixed-state case (one device warm, one cold): blind regret there was
+    37–192%.
+  - Example: `matmul_512`, GPU cold / CPU warm. CPU 4.4 ms vs GPU 9.8 ms; blind picks the GPU
+    (+120%).
+- **Remaining aware misses are cold/cold near-ties.**
+  - In those cases, both models made the same pick.
+  - Gaps ranged from 3% to 31%; the 31% case is `chains_32x1M`, CPU 23.7 ms vs GPU 18.1 ms.
+  - This is a cold-calibration accuracy limit, not the state input.
+- **Admission of a split almost never fires** (2 of 280 plans). The split was measured fastest
+  only once: `matmul_512` warm/warm in run 1, 3.76 ms vs CPU 4.51 ms (−17%). Neither model
+  admitted it.
+  - The rule is conservative here: a missed 17% gain, not a harmful offload.
+  - That is the intended LCB behaviour, but on this machine heterogeneous splits rarely beat the
+    best single device.
+
+## Verdict (one machine, one run pair, busy host)
+- The clock-state input changes real multi-op placement decisions: 7 of 40 cases. Every
+  changed decision was correct, cutting mean regret from ~14.5% to ~2%.
+- The gain comes from choosing the right **single** device, not from admitting splits.
+- No claim beyond M4 / Metal+CPU; no claim about G1/G2.

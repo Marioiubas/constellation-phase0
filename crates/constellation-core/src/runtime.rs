@@ -309,6 +309,32 @@ impl Runtime {
         crate::calibrate::heat_device(slot, cost.as_mut(), dur)
     }
 
+    /// Heat several devices concurrently for `dur` (devices not listed
+    /// stay idle) and account the busy time. The cost lock is NOT held while
+    /// the devices run.
+    pub fn heat_devices(&self, devices: &[DeviceId], dur: Duration) -> Result<()> {
+        let slots: Vec<&DeviceSlot> = devices
+            .iter()
+            .map(|d| {
+                self.device(*d)
+                    .ok_or_else(|| Error::InvalidArgument(format!("unknown device {d}")))
+            })
+            .collect::<Result<_>>()?;
+        let done = crate::calibrate::heat_concurrently(&slots, dur)?;
+        let mut cost = lock(&self.cost);
+        for (d, n, busy, end) in done {
+            if n > 0 {
+                cost.note_busy(d, busy, end);
+            }
+        }
+        Ok(())
+    }
+
+    /// Forget admission hysteresis (see [`Scheduler::reset_hysteresis`]).
+    pub fn reset_hysteresis(&self) {
+        lock(&self.scheduler).reset_hysteresis();
+    }
+
     /// The device's clock state now, per the cost model (None when the
     /// model does not track it).
     pub fn clock_state(&self, device: DeviceId) -> Option<ClockState> {

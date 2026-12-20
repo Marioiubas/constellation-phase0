@@ -297,3 +297,22 @@ fn non_finite_or_negative_samples_do_not_poison_the_fit() {
     let p = m.predict_compute(DeviceId(0), &Op::Add, d);
     assert!(p.mean.is_finite() && p.std.is_finite(), "{p:?}");
 }
+
+#[test]
+fn reset_hysteresis_forgets_previous_admissions() {
+    let g = two_branch_matmul(256);
+    let t = topo(2);
+    let cost = FixedCostModel::default();
+    let mut s = Scheduler::new(SchedulerConfig::default());
+    let p = s.plan(&g, &t, &cost, &devs(2)).unwrap();
+    assert!(p.decision.admitted);
+    assert!(s.is_admitted(g.fingerprint(), &devs(2)));
+    s.reset_hysteresis();
+    assert!(!s.is_admitted(g.fingerprint(), &devs(2)));
+    // The next decision is a fresh one: it must clear the entry margin.
+    let p = s.plan(&g, &t, &cost, &devs(2)).unwrap();
+    assert_eq!(
+        p.decision.threshold,
+        AdmissionPolicy::default().delta + AdmissionPolicy::default().enter_margin
+    );
+}

@@ -79,6 +79,32 @@ pub fn heat(dev: &dyn crate::device::Device, dur: std::time::Duration) -> Result
     imp::heat(dev, dur).map(|(n, _)| n)
 }
 
+/// Run [`heat`] on several devices AT THE SAME TIME (one thread each);
+/// returns (device, launches, busy seconds, end time on the
+/// [`crate::clock_state::now`] clock) for the caller to account.
+pub fn heat_concurrently(
+    slots: &[&DeviceSlot],
+    dur: std::time::Duration,
+) -> Result<Vec<(DeviceId, u32, Seconds, Seconds)>> {
+    std::thread::scope(|s| {
+        let hs: Vec<_> = slots
+            .iter()
+            .map(|slot| {
+                s.spawn(move || {
+                    imp::heat(slot.device.as_ref(), dur)
+                        .map(|(n, busy)| (slot.id, n, busy, crate::clock_state::now()))
+                })
+            })
+            .collect();
+        hs.into_iter()
+            .map(|h| {
+                h.join()
+                    .map_err(|_| crate::error::Error::Internal("heat thread panicked".into()))?
+            })
+            .collect()
+    })
+}
+
 /// [`heat`] a registered device and account the busy time in `cost`, so
 /// the cost model's clock state (see [`crate::clock_state`]) sees it.
 pub fn heat_device(
