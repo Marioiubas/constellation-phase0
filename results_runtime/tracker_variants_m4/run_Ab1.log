@@ -1,0 +1,40 @@
+slot 2 condition A heat_mode busy round 1
+== start 15:32:15 load: { 13.27 8.35 7.79 }
+ %CPU COMM
+815.9 rustc
+161.1 [redacted-process]
+  7.4 WindowServer
+  3.5 Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  1.9 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  1.8 Claude Helper.app/Contents/MacOS/Claude Helper
+  0.6 Google Drive.app/Contents/MacOS/Google Drive
+metal rep 1/20
+metal rep 2/20
+metal rep 3/20
+metal rep 4/20
+metal rep 5/20
+metal rep 6/20
+metal rep 7/20
+metal rep 8/20
+metal rep 9/20
+metal rep 10/20
+metal rep 11/20
+metal rep 12/20
+metal rep 13/20
+metal rep 14/20
+metal rep 15/20
+metal rep 16/20
+metal rep 17/20
+metal rep 18/20
+metal rep 19/20
+metal rep 20/20
+exit 0
+== end 15:32:52 load: { 11.16 8.36 7.81 }
+ %CPU COMM
+ 60.4 triald
+ 21.8 triald_system
+ 12.0 WindowServer
+  8.0 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  5.8 backupd
+  5.1 Claude Helper.app/Contents/MacOS/Claude Helper
+  4.1 Claude

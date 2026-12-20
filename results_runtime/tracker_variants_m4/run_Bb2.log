@@ -1,0 +1,40 @@
+slot 5 condition B heat_mode busy round 2
+== start 15:37:31 load: { 12.77 15.26 11.52 }
+ %CPU COMM
+ 83.7 yes
+ 83.4 yes
+ 83.2 yes
+ 82.9 yes
+ 82.6 yes
+ 82.5 rustc
+ 82.4 yes
+metal rep 1/20
+metal rep 2/20
+metal rep 3/20
+metal rep 4/20
+metal rep 5/20
+metal rep 6/20
+metal rep 7/20
+metal rep 8/20
+metal rep 9/20
+metal rep 10/20
+metal rep 11/20
+metal rep 12/20
+metal rep 13/20
+metal rep 14/20
+metal rep 15/20
+metal rep 16/20
+metal rep 17/20
+metal rep 18/20
+metal rep 19/20
+metal rep 20/20
+exit 0
+== end 15:38:07 load: { 22.48 17.30 12.40 }
+ %CPU COMM
+389.3 rustc
+ 97.5 rustc
+ 50.7 yes
+ 49.5 yes
+ 48.9 yes
+ 48.6 yes
+ 48.4 yes

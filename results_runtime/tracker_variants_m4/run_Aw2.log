@@ -1,0 +1,40 @@
+slot 8 condition A heat_mode wall round 2
+== start 15:42:28 load: { 15.32 15.62 12.95 }
+ %CPU COMM
+196.7 rustc
+118.8 rustc
+ 96.4 rustc
+ 60.2 rustc
+ 58.8 rustc
+ 58.4 rustc
+ 58.3 rustc
+metal rep 1/20
+metal rep 2/20
+metal rep 3/20
+metal rep 4/20
+metal rep 5/20
+metal rep 6/20
+metal rep 7/20
+metal rep 8/20
+metal rep 9/20
+metal rep 10/20
+metal rep 11/20
+metal rep 12/20
+metal rep 13/20
+metal rep 14/20
+metal rep 15/20
+metal rep 16/20
+metal rep 17/20
+metal rep 18/20
+metal rep 19/20
+metal rep 20/20
+exit 0
+== end 15:43:01 load: { 11.49 14.69 12.71 }
+ %CPU COMM
+ 98.8 rustc
+ 98.7 rustc
+ 98.6 rustc
+  7.5 WindowServer
+  6.9 Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  3.0 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  2.9 Claude Helper.app/Contents/MacOS/Claude Helper

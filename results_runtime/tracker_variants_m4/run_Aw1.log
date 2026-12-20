@@ -1,0 +1,40 @@
+slot 1 condition A heat_mode wall round 1
+== start 15:30:42 load: { 12.15 6.82 7.26 }
+ %CPU COMM
+ 13.7 Claude
+ 11.4 WindowServer
+  8.7 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  8.4 XprotectService
+  6.8 corespotlightd
+  3.9 Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  2.6 ChatGPT
+metal rep 1/20
+metal rep 2/20
+metal rep 3/20
+metal rep 4/20
+metal rep 5/20
+metal rep 6/20
+metal rep 7/20
+metal rep 8/20
+metal rep 9/20
+metal rep 10/20
+metal rep 11/20
+metal rep 12/20
+metal rep 13/20
+metal rep 14/20
+metal rep 15/20
+metal rep 16/20
+metal rep 17/20
+metal rep 18/20
+metal rep 19/20
+metal rep 20/20
+exit 0
+== end 15:31:15 load: { 10.52 7.02 7.32 }
+ %CPU COMM
+ 10.5 WindowServer
+  5.0 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  4.5 Claude Helper.app/Contents/MacOS/Claude Helper
+  2.9 Claude
+  2.2 Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  2.2 Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  1.6 bash

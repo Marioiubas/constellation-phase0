@@ -1,0 +1,40 @@
+slot 3 condition B heat_mode wall round 1
+== start 15:34:02 load: { 25.28 12.59 9.41 }
+ %CPU COMM
+201.6 [redacted-process]
+ 68.1 yes
+ 68.0 yes
+ 67.8 yes
+ 67.8 yes
+ 67.6 yes
+ 66.6 yes
+metal rep 1/20
+metal rep 2/20
+metal rep 3/20
+metal rep 4/20
+metal rep 5/20
+metal rep 6/20
+metal rep 7/20
+metal rep 8/20
+metal rep 9/20
+metal rep 10/20
+metal rep 11/20
+metal rep 12/20
+metal rep 13/20
+metal rep 14/20
+metal rep 15/20
+metal rep 16/20
+metal rep 17/20
+metal rep 18/20
+metal rep 19/20
+metal rep 20/20
+exit 0
+== end 15:34:35 load: { 27.33 14.31 10.15 }
+ %CPU COMM
+268.8 rustc
+130.8 rustc
+ 44.8 yes
+ 44.4 yes
+ 44.1 yes
+ 42.4 yes
+ 42.4 yes
