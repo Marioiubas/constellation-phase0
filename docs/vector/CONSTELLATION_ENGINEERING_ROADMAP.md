@@ -154,9 +154,13 @@ lifted.
 | ADR-09 Resource accounting and fault containment | Per-run memory and queue accounting; isolation of a faulting device | A5; STATUS §4 teardown notes |
 | ADR-10 Stable external interfaces | C ABI, Python, export and contract versioning | ARCHITECTURE §13–14; `interfaces/` |
 
-**Known open risk C1-R1:** clock-state labels under load. Before ADR-03 is final, the label
-accuracy test (an idle-machine pair of exports and a pre-registered loaded/unloaded comparison)
-has to have run.
+**Known open risk C1-R1:** clock-state labels under load.
+- **Progress:** a low-load pair of exports had correct labels and agreed within 1.23×
+  (`computemesh_export_m4/README.md`). Labels can therefore be correct at low load.
+- **Still needed before ADR-03 is final:** a pre-registered loaded/unloaded comparison, to
+  establish the cause and the load at which labels fail.
+- **Also needed:** a cross-session export comparison. Cold CPU timings differ up to 4.6×
+  between sessions.
 
 - **Dependencies:** C0 items 1, 3, 4.
 - **Acceptance:** each ADR is reviewed independently, and every claim in it cites repository

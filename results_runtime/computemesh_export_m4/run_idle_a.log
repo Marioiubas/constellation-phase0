@@ -1,0 +1,18 @@
+binary sha256 f59141fb5dbdd196e6445abe4e2356e79d96b8bd3e9fde99a0c605e73a315a78
+== start 13:52:57 load: { 2.16 4.16 4.20 }
+ %CPU COMM
+ 34.6 XprotectService
+ 24.9 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+ 13.4 WindowServer
+  5.2 Claude
+  4.3 Claude Helper.app/Contents/MacOS/Claude Helper
+calibrating (cold pass, then warm pass)...
+wrote results_runtime/computemesh_export_m4/export_m4_idle_a.json (160 compute groups, 4 links)
+exit 0
+== end 13:57:19 load: { 3.52 3.16 3.70 }
+ %CPU COMM
+  3.4 WindowServer
+  1.7 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  0.5 Claude Helper.app/Contents/MacOS/Claude Helper
+  0.3 Docker Desktop.app/Contents/Frameworks/Docker Desktop Helper (Renderer).app/Contents/MacOS/Docker Desktop Helper (Renderer)
+  0.2 Spotify

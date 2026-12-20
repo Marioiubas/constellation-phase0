@@ -21,6 +21,7 @@ This tests whether `codeproof gate` accepts Constellation's acceptance reports
 | `one` | The M4 export alone | Block: fewer than 2 exports | **block**. `repeated-exports` violated on all 160 checks; `warm-matmul-run-to-run` satisfied vacuously (spread 1.0) | 1 |
 | `two` | The M4 export plus a **synthetic** second export, with warm matmul medians ×1.39 | Block: spread 1.39 > 1.25 | **block**. `repeated-exports` satisfied; `warm-matmul-run-to-run` violated on all 8 warm matmul checks (`median_spread=1.39 is above 1.25`) | 1 |
 | `same` | The M4 export twice (an identical copy) | Accept | **accept**. All rules satisfied | 0 |
+| `idle` | The low-load back-to-back pair `export_m4_idle_a/b.json` | Accept | **accept**. `repeated-exports` satisfied on 160 checks; `warm-matmul-run-to-run` on 8 | 0 |
 | `real2` | The M4 export plus the **real** second export `export_m4_r2.json` (taken under load) | Block | **block**. `repeated-exports` violated on 21 groups present in only one export; `warm-matmul-run-to-run` violated on 5 of 8 checks (CPU 64³/256³/512³: 1.53/1.35/1.62; Metal 256³/512³: 4.09/4.31). CPU 128³ was within 1.25. Metal 64³ and 128³ warm exist in one export only, so their spread is 1.0 | 1 |
 
 The synthetic second export (case `two`) imitates the run-to-run spread seen on the M4. It is

@@ -99,6 +99,11 @@ cmesh submit -n cst-capabilities --require constellation --cpus <all logical CPU
      contain the same groups;
    - one group labelled warm ran at the cold time.
 
+   A later back-to-back pair at low load (load 2.2–4.7) contained identical groups with correct
+   labels, and every group agreed within 1.23×. Cold CPU timings still differed up to 4.6× from
+   the first export, taken in an earlier session. Take the exports for a stability check in
+   different sessions.
+
    Expect the set of groups to differ between exports. Take exports on an idle machine, and
    treat labels from a loaded one as unreliable (`results_runtime/computemesh_export_m4/README.md`).
 7. **Re-measure after changes.** Re-run after any driver, OS, firmware or hardware change, and

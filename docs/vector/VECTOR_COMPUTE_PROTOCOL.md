@@ -116,9 +116,13 @@ rules.
 - **Current state (M4):**
   - Not met.
   - The label rate was 1615/1616 in the estimator study, but under a different protocol.
-  - The export pair (`computemesh_export_m4/`) failed condition 2 under load; that run was not
-    idle.
-  - An idle pair is pending.
+  - Export pairs (`computemesh_export_m4/`):
+    - Under load, the pair failed condition 2.
+    - A low-load back-to-back pair passed (spread ≤ 1.23×), and every sample landed in the
+      state its pass intended.
+    - That run did not meet the §3 idle rule, so it counts as a pilot.
+    - Cold CPU timings differ up to 4.6× between sessions. Condition 2 should therefore be
+      tested on runs from different sessions.
 
 ### VC1: placement decisions
 - **Passes when**, on a pre-registered graph set of ≥ 30 graphs *(proposed)* that includes

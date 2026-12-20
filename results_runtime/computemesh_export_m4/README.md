@@ -79,3 +79,60 @@ The figures below were transcribed from that session's console output; they are 
   purpose of reserving the whole worker through ComputeMesh, though ComputeMesh can't stop
   non-mesh desktop processes. Until label accuracy is tested under load, treat `state` labels
   from a loaded machine as unreliable.
+
+## Low-load pair (`export_m4_idle_a.json`, `export_m4_idle_b.json`)
+- **Run:** back to back, 13:52:57–14:01:43. Same binary (sha256 `f59141fb…`) and source
+  `54047c3`; no Rust changes since. Logs: `run_idle_a.log`, `run_idle_b.log`.
+- **Conditions:** load 2.16 → 3.52 → 4.68 (start of a, end of a, end of b).
+  - The machine was not certified idle under the protocol's proposed rule (§3.3).
+  - At the start, XprotectService (34.6%) and the Claude app renderer (24.9%) were above 20%
+    CPU.
+  - At the end of b, ANECompilerService and suggestd were at about 18%.
+  - These are `ps` decayed averages, recorded as-is.
+
+**Labels:**
+- Both exports have all 160 groups: every device and state has 40, and there is no `cooling`
+  group.
+- Every group has the default sample count (9 warm, 5 cold), so every sample landed in the
+  state its pass intended.
+- The group sets are identical.
+
+**Spread between the two (ratio of medians, 160 groups):**
+
+| Device, state | Median spread | Max | Above 1.25 |
+|---|---|---|---|
+| CPU cold | 1.03 | 1.13 | 0 |
+| CPU warm | 1.04 | 1.23 | 0 |
+| Metal cold | 1.02 | 1.09 | 0 |
+| Metal warm | 1.01 | 1.21 | 0 |
+
+- **512³ matmul:**
+  - CPU cold 8.14 / 7.91 ms;
+  - CPU warm 1.83 / 1.88 ms;
+  - Metal cold 3.59 / 3.59 ms;
+  - Metal warm 0.83 / 0.83 ms.
+- **Bandwidth:**
+  - CPU 53.1 / 49.9 and 56.3 / 52.3 GB/s;
+  - Metal 59.4 / 56.4 and 54.2 / 52.6 GB/s.
+- **CodeProof gate v0.36.0** on this pair: **accept**. `repeated-exports` is satisfied on 160
+  checks and `warm-matmul-run-to-run` on 8 (`results_runtime/codeproof_gate_v0.36.0/`, case
+  `idle`).
+
+**Against the first export (09:21, load 8.1 → 3.6), the spread is larger across sessions than
+within this pair:**
+- **CPU cold:** median 1.13, max 4.61, 10 of 40 groups above 1.25. The 512³ matmul took 2.01 ms
+  in the first export and about 8 ms in this pair. This is the same 2 ms / 8 ms cold-CPU
+  bimodality seen in X2 (`CPU_WORK_SPLIT_M4.md`).
+- **Metal cold:** max 3.74, 3 of 40 above 1.25.
+- **Warm states:** 2 and 4 of 40 above 1.25.
+
+**Reading:**
+- At low load, the label problem of the second export did not occur, and the two exports
+  agreed within 1.23× everywhere.
+- That is consistent with outside load having caused the mislabelling. It is one low-load pair
+  against one loaded run, so it shows that the problem need not occur. It does not prove the
+  cause.
+- **Pairs taken within one session agree more closely than exports taken in different
+  sessions**, especially for cold states. A stability check should therefore compare exports
+  from different sessions, not only back-to-back runs. Cold CPU timings carry a session-level
+  bimodality that a two-export rule can miss.
