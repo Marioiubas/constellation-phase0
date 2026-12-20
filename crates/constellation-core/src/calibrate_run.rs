@@ -1,6 +1,7 @@
 //! Calibration microbenchmarks (see `calibrate` docs).
 
 use super::{CalibrationOptions, DeviceCalibration, OpCalibration};
+use crate::clock_state::{self, ClockState};
 use crate::cost::{CostModel, LinearFit};
 use crate::device::{CompletionStatus, Device, Launch, Submission, helpers};
 use crate::error::{Error, Result};
@@ -8,7 +9,7 @@ use crate::op::{Dims, Op, OpKind};
 use crate::reference;
 use crate::registry::DeviceSlot;
 use crate::topology::{LinkEstimate, Location, Topology};
-use crate::types::{BufferHandle, Generation, Seconds};
+use crate::types::{BufferHandle, DeviceId, Generation, Seconds};
 use std::time::{Duration, Instant};
 
 /// Row width used to calibrate `SoftmaxRows`.
@@ -125,9 +126,10 @@ fn run_once(bufs: &mut Bufs<'_>, launch: &Launch) -> Result<Seconds> {
 /// Edge of the square matmul used to load a device in [`heat`].
 const HEAT_N: u32 = 512;
 
-pub(crate) fn heat(dev: &dyn Device, dur: Duration) -> Result<u32> {
+/// Returns (launches, summed launch time in seconds).
+pub(crate) fn heat(dev: &dyn Device, dur: Duration) -> Result<(u32, Seconds)> {
     if dur.is_zero() || !dev.supports(OpKind::Matmul) {
-        return Ok(0);
+        return Ok((0, 0.0));
     }
     let op = Op::Matmul;
     let d = Dims {
@@ -149,11 +151,42 @@ pub(crate) fn heat(dev: &dyn Device, dur: Duration) -> Result<u32> {
     };
     let t0 = Instant::now();
     let mut n = 0u32;
+    let mut busy = 0.0;
     while n == 0 || t0.elapsed() < dur {
-        run_once(&mut bufs, &launch)?;
+        busy += run_once(&mut bufs, &launch)?;
         n += 1;
     }
-    Ok(n)
+    Ok((n, busy))
+}
+
+/// [`run_once`], accounting the launch as busy time in `cost` and
+/// returning the clock state the device was in when it started.
+fn run_noted(
+    bufs: &mut Bufs<'_>,
+    launch: &Launch,
+    cost: &mut dyn CostModel,
+    id: DeviceId,
+) -> Result<(Seconds, Option<ClockState>)> {
+    let t = run_once(bufs, launch)?;
+    let end = clock_state::now();
+    let hp = cost.heat_params();
+    let st = cost.device_heat(id, end - t).map(|h| h.state(&hp));
+    cost.note_busy(id, t, end);
+    Ok((t, st))
+}
+
+fn observe(
+    cost: &mut dyn CostModel,
+    id: DeviceId,
+    op: &Op,
+    d: Dims,
+    st: Option<ClockState>,
+    t: Seconds,
+) {
+    match st {
+        Some(st) => cost.observe_compute_in(id, op, d, st, t),
+        None => cost.observe_compute(id, op, d, t),
+    }
 }
 
 fn calibrate_op(
@@ -165,7 +198,7 @@ fn calibrate_op(
     let dev = slot.device.as_ref();
     let op = op_of(k);
     let repeats = opts.repeats.max(1) as usize;
-    let mut held_out: Vec<(Dims, Seconds)> = Vec::new();
+    let mut held_out: Vec<(Dims, Seconds, Option<ClockState>)> = Vec::new();
     let mut samples = 0u32;
     let mut largest_mean = 0.0;
     for d in dims_for(k, opts) {
@@ -181,34 +214,43 @@ fn calibrate_op(
             inputs,
             output,
         };
-        run_once(&mut bufs, &launch)?; // warm-up (kernel compile, page-in)
+        // Warm-up (kernel compile, page-in); its busy time still counts.
+        run_noted(&mut bufs, &launch, cost, slot.id)?;
         if opts.heat_ms > 0 {
-            heat(dev, Duration::from_millis(u64::from(opts.heat_ms)))?;
+            let (_, busy) = heat(dev, Duration::from_millis(u64::from(opts.heat_ms)))?;
+            cost.note_busy(slot.id, busy, clock_state::now());
         }
+        let gap = Duration::from_millis(u64::from(opts.cold_gap_ms));
         let mut times = Vec::with_capacity(repeats);
         for _ in 0..repeats {
-            times.push(run_once(&mut bufs, &launch)?);
+            if !gap.is_zero() {
+                std::thread::sleep(gap);
+            }
+            times.push(run_noted(&mut bufs, &launch, cost, slot.id)?);
         }
-        largest_mean = times.iter().sum::<f64>() / times.len() as f64;
+        largest_mean = times.iter().map(|x| x.0).sum::<f64>() / times.len() as f64;
         // Last repetition is held out when there is more than one.
         let hold = if times.len() > 1 { times.pop() } else { None };
-        for t in times {
-            cost.observe_compute(slot.id, &op, d, t);
+        for (t, st) in times {
+            observe(cost, slot.id, &op, d, st, t);
             samples += 1;
         }
-        held_out.extend(hold.map(|t| (d, t)));
+        held_out.extend(hold.map(|(t, st)| (d, t, st)));
     }
     let mut ape = 0.0;
     let mut n = 0usize;
-    for &(d, actual) in &held_out {
+    for &(d, actual, st) in &held_out {
         if actual > 0.0 {
-            let pred = cost.predict_compute(slot.id, &op, d).mean;
+            let pred = match st {
+                Some(st) => cost.predict_compute_in(slot.id, &op, d, st).mean,
+                None => cost.predict_compute(slot.id, &op, d).mean,
+            };
             ape += ((pred - actual) / actual).abs();
             n += 1;
         }
     }
-    for (d, actual) in held_out {
-        cost.observe_compute(slot.id, &op, d, actual);
+    for (d, actual, st) in held_out {
+        observe(cost, slot.id, &op, d, st, actual);
         samples += 1;
     }
     Ok(OpCalibration {
@@ -303,12 +345,12 @@ fn calibrate_sync(slot: &DeviceSlot, cost: &mut dyn CostModel, reps: u32) -> Res
         inputs: Vec::new(),
         output: out,
     };
-    run_once(&mut bufs, &launch)?;
+    run_noted(&mut bufs, &launch, cost, slot.id)?;
     let reps = reps.max(3);
     let mut total = 0.0;
     for _ in 0..reps {
         let t0 = Instant::now();
-        run_once(&mut bufs, &launch)?;
+        run_noted(&mut bufs, &launch, cost, slot.id)?;
         let t = t0.elapsed().as_secs_f64();
         cost.observe_sync(slot.id, t);
         total += t;

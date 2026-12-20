@@ -4,6 +4,7 @@
 //! device identity ([`crate::DeviceInfo::stable_key`]) rather than by the
 //! process-local `DeviceId`.
 
+use crate::clock_state::{ClockState, Heat, HeatParams};
 use crate::cost::{CostModel, ErrorStat, Prediction, PredictionErrorReport, link_prediction};
 use crate::device::DeviceInfo;
 use crate::op::{Dims, Op, OpKind};
@@ -22,6 +23,12 @@ pub struct CalibratedCostModel {
     fits: BTreeMap<(DeviceId, OpKind), LinearFit>,
     /// Per-size measured tables (preferred inside their measured range).
     tables: BTreeMap<(DeviceId, OpKind), SizeTable>,
+    /// Per-size tables per clock state (samples labelled by the state the
+    /// device was in when the launch started; see [`crate::clock_state`]).
+    state_tables: BTreeMap<(DeviceId, OpKind, ClockState), SizeTable>,
+    /// Per-device heat, on the [`crate::clock_state::now`] clock. Not
+    /// persisted: a reloaded model starts with every device cold.
+    heat: BTreeMap<DeviceId, Heat>,
     sync: BTreeMap<DeviceId, LinearFit>,
     links: BTreeMap<(Location, Location), LinearFit>,
     compute_errs: BTreeMap<(DeviceId, OpKind), ErrPair>,
@@ -205,9 +212,9 @@ fn work(op: &Op, d: Dims) -> f64 {
 }
 
 /// Current [`CostSnapshot`] format. v2: fits carry weights (relative-error
-/// compute/link fits). v3: adds per-size tables. A v2 snapshot loads its
-/// fits only; v1 is dropped (recalibrate).
-pub const SNAPSHOT_VERSION: u32 = 3;
+/// compute/link fits). v3: adds per-size tables. v4: adds per-clock-state
+/// tables. Older snapshots load what they have; v1 is dropped (recalibrate).
+pub const SNAPSHOT_VERSION: u32 = 4;
 
 /// Serializable cost-model state keyed by stable device identity.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -220,6 +227,9 @@ pub struct CostSnapshot {
     /// Per-size compute tables (v3+).
     #[serde(default)]
     pub tables: Vec<(String, OpKind, SizeTable)>,
+    /// Per-clock-state compute tables (v4+).
+    #[serde(default)]
+    pub state_tables: Vec<(String, OpKind, ClockState, SizeTable)>,
 }
 
 fn key_of(topo: &Topology, d: DeviceId) -> Option<String> {
@@ -272,6 +282,49 @@ impl CalibratedCostModel {
         self.fits.get(&(device, op)).map(|f| f.count()).unwrap_or(0)
     }
 
+    /// Size buckets measured in the (device, op, state) table.
+    pub fn state_buckets(&self, device: DeviceId, op: OpKind, state: ClockState) -> usize {
+        self.state_tables
+            .get(&(device, op, state))
+            .map_or(0, SizeTable::len)
+    }
+
+    fn learn(
+        &mut self,
+        device: DeviceId,
+        op: &Op,
+        dims: Dims,
+        state: Option<ClockState>,
+        actual: Seconds,
+    ) {
+        if !valid_sample(actual) {
+            return;
+        }
+        let p = match state {
+            Some(st) => self.predict_compute_in(device, op, dims, st),
+            None => self.predict_compute(device, op, dims),
+        };
+        self.compute_errs
+            .entry((device, op.kind()))
+            .or_default()
+            .add(p.samples > 0, p.mean, actual);
+        let w = work(op, dims);
+        self.fits
+            .entry((device, op.kind()))
+            .or_default()
+            .add_rel(w, actual);
+        self.tables
+            .entry((device, op.kind()))
+            .or_default()
+            .add(w, actual);
+        if let Some(st) = state {
+            self.state_tables
+                .entry((device, op.kind(), st))
+                .or_default()
+                .add(w, actual);
+        }
+    }
+
     /// Export fits keyed by stable device identity (errors not included).
     pub fn snapshot(&self, topo: &Topology) -> CostSnapshot {
         let mut s = CostSnapshot {
@@ -286,6 +339,11 @@ impl CalibratedCostModel {
         for (&(d, op), t) in &self.tables {
             if let Some(k) = key_of(topo, d) {
                 s.tables.push((k, op, t.clone()));
+            }
+        }
+        for (&(d, op, st), t) in &self.state_tables {
+            if let Some(k) = key_of(topo, d) {
+                s.state_tables.push((k, op, st, t.clone()));
             }
         }
         for (&d, f) in &self.sync {
@@ -328,6 +386,11 @@ impl CalibratedCostModel {
         for (k, op, t) in &snap.tables {
             if let Some(&d) = by_key.get(k) {
                 m.tables.insert((d, *op), t.clone());
+            }
+        }
+        for (k, op, st, t) in &snap.state_tables {
+            if let Some(&d) = by_key.get(k) {
+                m.state_tables.insert((d, *op, *st), t.clone());
             }
         }
         for (k, f) in &snap.sync {
@@ -407,22 +470,54 @@ impl CostModel for CalibratedCostModel {
     }
 
     fn observe_compute(&mut self, device: DeviceId, op: &Op, dims: Dims, actual: Seconds) {
-        if !valid_sample(actual) {
+        self.learn(device, op, dims, None, actual);
+    }
+
+    fn predict_compute_in(
+        &self,
+        device: DeviceId,
+        op: &Op,
+        dims: Dims,
+        state: ClockState,
+    ) -> Prediction {
+        // The state's own table inside (and, with the global slope, above)
+        // its measured range; else the state-blind model.
+        if let Some(f) = self.fits.get(&(device, op.kind()))
+            && let Some((_, b, _)) = f.solve()
+            && let Some(t) = self.state_tables.get(&(device, op.kind(), state))
+            && let Some((mean, rel_sd)) = t.predict(work(op, dims), Some(b))
+        {
+            return Prediction {
+                mean,
+                std: (rel_sd * mean).max(0.05 * mean),
+                samples: f.count(),
+            };
+        }
+        self.predict_compute(device, op, dims)
+    }
+
+    fn observe_compute_in(
+        &mut self,
+        device: DeviceId,
+        op: &Op,
+        dims: Dims,
+        state: ClockState,
+        actual: Seconds,
+    ) {
+        self.learn(device, op, dims, Some(state), actual);
+    }
+
+    fn device_heat(&self, device: DeviceId, at: Seconds) -> Option<Heat> {
+        let h = self.heat.get(&device).copied().unwrap_or_default();
+        Some(h.idle_until(at, &HeatParams::default()))
+    }
+
+    fn note_busy(&mut self, device: DeviceId, busy: Seconds, end: Seconds) {
+        if !(busy.is_finite() && end.is_finite()) {
             return;
         }
-        let p = self.predict_compute(device, op, dims);
-        self.compute_errs
-            .entry((device, op.kind()))
-            .or_default()
-            .add(p.samples > 0, p.mean, actual);
-        self.fits
-            .entry((device, op.kind()))
-            .or_default()
-            .add_rel(work(op, dims), actual);
-        self.tables
-            .entry((device, op.kind()))
-            .or_default()
-            .add(work(op, dims), actual);
+        let e = self.heat.entry(device).or_default();
+        *e = e.busy(busy, end, &HeatParams::default());
     }
 
     fn observe_transfer(

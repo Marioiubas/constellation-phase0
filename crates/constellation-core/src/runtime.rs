@@ -8,6 +8,7 @@
 //! directly; a method needing an earlier lock first releases later ones.
 
 use crate::calibrate::{CalibrationFailure, CalibrationOptions, CalibrationReport};
+use crate::clock_state::ClockState;
 use crate::cost::{CalibratedCostModel, CostModel, PredictionErrorReport};
 use crate::device::{Completion, Device};
 use crate::error::{Error, Result};
@@ -285,6 +286,51 @@ impl Runtime {
         let mut sched = lock(&self.scheduler);
         let topo = self.topology();
         Self::plan_inner(&mut sched, cost.as_ref(), &topo, graph, opts, &usable)
+    }
+
+    /// [`Runtime::plan`] with the cost model's clock state hidden: the
+    /// placement a state-blind model would choose (for comparisons).
+    pub fn plan_state_blind(&self, graph: &Graph, opts: &RunOptions) -> Result<Plan> {
+        let usable = self.usable(&self.quarantined(), opts.devices.as_deref());
+        let cost = lock(&self.cost);
+        let blind = crate::cost::StateBlind(cost.as_ref());
+        let mut sched = lock(&self.scheduler);
+        let topo = self.topology();
+        Self::plan_inner(&mut sched, &blind, &topo, graph, opts, &usable)
+    }
+
+    /// Keep `device` busy for `dur` (see [`crate::calibrate::heat`]) and
+    /// account it in the cost model's clock state. Returns the launches.
+    pub fn heat(&self, device: DeviceId, dur: Duration) -> Result<u32> {
+        let slot = self
+            .device(device)
+            .ok_or_else(|| Error::InvalidArgument(format!("unknown device {device}")))?;
+        let mut cost = lock(&self.cost);
+        crate::calibrate::heat_device(slot, cost.as_mut(), dur)
+    }
+
+    /// The device's clock state now, per the cost model (None when the
+    /// model does not track it).
+    pub fn clock_state(&self, device: DeviceId) -> Option<ClockState> {
+        let cost = lock(&self.cost);
+        let hp = cost.heat_params();
+        cost.device_heat(device, crate::clock_state::now())
+            .map(|h| h.state(&hp))
+    }
+
+    /// Compute prediction for one op: in `state`, or state-blind (None).
+    pub fn predict_compute(
+        &self,
+        device: DeviceId,
+        op: &crate::op::Op,
+        dims: crate::op::Dims,
+        state: Option<ClockState>,
+    ) -> crate::cost::Prediction {
+        let cost = lock(&self.cost);
+        match state {
+            Some(st) => cost.predict_compute_in(device, op, dims, st),
+            None => cost.predict_compute(device, op, dims),
+        }
     }
 
     /// Plan and execute with default options.

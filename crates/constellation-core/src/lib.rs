@@ -14,6 +14,7 @@
 pub mod admission;
 pub mod calibrate;
 pub mod calibrated;
+pub mod clock_state;
 pub mod cost;
 pub mod device;
 pub mod error;
@@ -35,6 +36,7 @@ pub mod types;
 
 pub use admission::{AdmissionDecision, AdmissionPolicy, DecisionReason, OffloadCandidate};
 pub use calibrate::{CalibrationFailure, CalibrationOptions, CalibrationReport};
+pub use clock_state::{ClockState, Heat, HeatParams};
 pub use cost::{CalibratedCostModel, CostModel, CostSnapshot, Prediction, PredictionErrorReport};
 pub use device::{
     Backend, Completion, CompletionStatus, Device, DeviceCaps, DeviceInfo, Launch, Submission,

@@ -163,10 +163,17 @@ impl<'g> Attempt<'g> {
         let actual = c.duration();
         let orig = self.orig_n[node.0 as usize];
         let n = self.graph.node(node);
-        if c.device_time.is_some() || alone {
-            ctx.cost
-                .observe_compute(d, &n.op, self.graph.dims(node), actual);
-        }
+        // Learn only from isolated timings; every launch counts as busy
+        // time for the device's clock state.
+        let learn = c.device_time.is_some() || alone;
+        ctx.cost.record_compute(
+            d,
+            &n.op,
+            self.graph.dims(node),
+            actual,
+            crate::clock_state::now(),
+            learn,
+        );
         ctx.record_node(orig, d, c.generation, predicted, actual, self.number);
         Ok(())
     }

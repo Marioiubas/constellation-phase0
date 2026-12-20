@@ -33,6 +33,13 @@ pub struct CalibrationOptions {
     /// kernels after ~0.5 s idle than under sustained load.
     #[serde(default)]
     pub heat_ms: u32,
+    /// Resting-clock calibration: sleep this many ms before EACH timed
+    /// sample so short kernels are measured at idle clocks. Every sample is
+    /// labelled with the clock state the device was in (see
+    /// [`crate::clock_state`]) and feeds that state's table, whatever these
+    /// options say. 0 = off.
+    #[serde(default)]
+    pub cold_gap_ms: u32,
 }
 
 impl Default for CalibrationOptions {
@@ -44,6 +51,7 @@ impl Default for CalibrationOptions {
             transfer_sizes: vec![4 << 10, 256 << 10, 4 << 20, 16 << 20],
             ops: Vec::new(),
             heat_ms: 0,
+            cold_gap_ms: 0,
         }
     }
 }
@@ -58,6 +66,7 @@ impl CalibrationOptions {
             transfer_sizes: vec![4 << 10, 1 << 20],
             ops: Vec::new(),
             heat_ms: 0,
+            cold_gap_ms: 0,
         }
     }
 }
@@ -66,7 +75,21 @@ impl CalibrationOptions {
 /// that what is timed next runs at sustained clocks rather than idle ones.
 /// Returns the number of launches. A device without matmul is left alone.
 pub fn heat(dev: &dyn crate::device::Device, dur: std::time::Duration) -> Result<u32> {
-    imp::heat(dev, dur)
+    imp::heat(dev, dur).map(|(n, _)| n)
+}
+
+/// [`heat`] a registered device and account the busy time in `cost`, so
+/// the cost model's clock state (see [`crate::clock_state`]) sees it.
+pub fn heat_device(
+    slot: &DeviceSlot,
+    cost: &mut dyn CostModel,
+    dur: std::time::Duration,
+) -> Result<u32> {
+    let (n, busy) = imp::heat(slot.device.as_ref(), dur)?;
+    if n > 0 {
+        cost.note_busy(slot.id, busy, crate::clock_state::now());
+    }
+    Ok(n)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

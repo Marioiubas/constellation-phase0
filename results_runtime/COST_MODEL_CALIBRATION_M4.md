@@ -192,3 +192,65 @@ within noise on both devices.
   hot/cold table pair), so placement is right in both regimes; test whether it changes an
   admission decision.
 - Bench a sustained mixed workload (both devices busy) rather than one op at a time.
+
+# Pass 4: clock-state input (2026-12-20)
+
+## Change
+- `clock_state.rs`: per-device **heat**, a leaky integrator over busy time (+1 s per busy s,
+  cap 50 ms, leak 0.2 s per idle s); `Warm` while heat >= 40 ms, else `Cold`. Parameters chosen
+  to reproduce the pass-3 Metal probe (warm after ~40 ms continuous load, short-kernel streams
+  below ~17% duty stay cold, warm for ~50 ms of idle). Same parameters for every device.
+- `CostModel` gains defaulted methods `predict_compute_in` / `observe_compute_in` (per state),
+  `device_heat`, `note_busy`, `record_compute` (labels a launch by the state at its start).
+  `CalibratedCostModel` keeps a per-(device, op, **state**) size table next to the pooled one;
+  a state with no table falls back to the pooled (state-blind) model. Snapshot v4 persists
+  the state tables; v2/v3 still load. Heat itself is not persisted.
+- Executor, calibration (every sample, warm-up and heating) and `Runtime::heat` account busy
+  time. The scheduler simulator starts from each device's current heat and **advances it along
+  the simulated timeline**, so a long plan warms its device (`NodePlacement.clock` records the
+  assumed state). `cost::StateBlind` / `Runtime::plan_state_blind` give the old behaviour for
+  comparison.
+- `CalibrationOptions.cold_gap_ms`; `bench --regime cold|warm|both`, `--cold-gap-ms`
+  (default 250). With `both`, calibration runs once per regime and bench runs **alternate**
+  cold/warm per op, so the state-blind model sees a mixed history.
+- Tests: 5 unit (probe scenarios, origin bug, overlap, cap) + 6 integration (per-state tables,
+  fallback, labelling, snapshot v4/v3, scheduler picks the CPU when the GPU is cold and the
+  GPU when warm, a 6-op plan going cold->warm after 3 launches).
+
+## Measurement (M4, 1M elems, 256^3 matmul, 20 runs/op/regime, 2 rounds)
+Cold = 250 ms idle before the run, warm = 100 ms of 512^3 matmul load before the run.
+Raw: `clock_state_m4/both_r1.{txt,json}` (txt and json are two separate rounds).
+
+| mean per-op bench MAPE | Metal cold | Metal warm | CPU cold | CPU warm |
+|---|---|---|---|---|
+| state-aware | 21.8 / 29.3% | 45.4 / 48.6% | 37.2 / 43.7% | 7.9 / 11.4% |
+| state-blind | 23.9 / 27.5% | 52.7 / 71.6% | 48.0 / 43.9% | 129.6 / 104.1% |
+
+Faster-device ranking per op (compute only, 10 ops x 4 device-state combinations = 40):
+**state-aware wrong 1 / 2, state-blind wrong 17 / 11** (round 1 / round 2).
+
+Findings:
+- **The CPU has a large idle penalty too**, larger than the GPU's at this size: CPU `add` 1M
+  0.32–0.64 ms cold vs 0.19–0.21 ms warm, `matmul` 256 0.95–1.50 vs 0.30–0.40 ms. The pass-3
+  "CPU 15–20% slower under load" was CPU warm-vs-slightly-less-warm, not warm-vs-idle. So the
+  placement flips come mostly from the **CPU's** state, and they happen when the two devices
+  are in different states. When both share a state Metal wins 9/10 ops in both.
+- The ranking gain is real but the per-op error is not good: Metal "warm" under alternation is
+  only partly warm (add 0.33–0.40 ms vs 0.12 ms under pass-3 continuous heating, CV 40–46%),
+  although the tracker labels every such run warm (200/200). The GPU governor remembers load
+  over a longer window than the 50 ms integrator: 100 ms of load after 250 ms idle is not the
+  same state as continuous load. Cold runs are noisy on both devices (CV 20–50%).
+- State-blind error depends on history (it reflects whichever state its pooled table saw most
+  recently); the state-aware model does not.
+
+Not claimed: any end-to-end speedup, any admission (offload) decision changed on a real graph,
+or that the integrator parameters hold for other kernels, sizes or machines. The ranking result
+is on single-op compute time; real placement also pays host transfers.
+
+## Next candidates
+- Longer-memory state: a second, slower integrator (seconds scale) or a continuous warmth
+  feature interpolating between the cold and warm tables; re-probe alternating idle/load.
+- Per-device heat parameters (the CPU's penalty is likely thread-pool parking plus core
+  frequency, with different time constants).
+- Re-test on a multi-op graph where transfers are amortized, to see whether an admission
+  decision changes.

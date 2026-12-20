@@ -5,8 +5,8 @@
 use crate::ctx::Global;
 use clap::Args;
 use constellation_core::{
-    CalibrationOptions, DeviceId, Error, Graph, GraphBuilder, OpKind, Result, RunOptions,
-    ScheduleMode, Shape, reference,
+    CalibrationOptions, ClockState, DeviceId, Error, Graph, GraphBuilder, OpKind, Result,
+    RunOptions, ScheduleMode, Shape, reference,
 };
 use std::process::ExitCode;
 
@@ -90,6 +90,14 @@ pub struct BenchArgs {
     /// grid resolves cache-size transitions; it costs calibration time.
     #[arg(long, default_value_t = 4)]
     pub grid_step: u32,
+    /// Clock regime(s) to measure: `warm` (heat before every run, see
+    /// --heat-ms), `cold` (idle --cold-gap-ms before every run), or `both`.
+    /// Calibration covers the same regime(s).
+    #[arg(long, default_value = "warm", value_parser = ["warm", "cold", "both"])]
+    pub regime: String,
+    /// Idle before each cold-regime run and each cold calibration sample.
+    #[arg(long, default_value_t = 250)]
+    pub cold_gap_ms: u32,
     #[arg(long)]
     pub json: bool,
 }
@@ -127,6 +135,36 @@ pub fn bracketing_calibration(a: &BenchArgs) -> CalibrationOptions {
         transfer_sizes: vec![4 << 10, 256 << 10, 4 << 20],
         ops: Vec::new(),
         heat_ms: a.heat_ms,
+        cold_gap_ms: 0,
+    }
+}
+
+/// The regimes selected by `--regime`, cold first.
+fn regimes(a: &BenchArgs) -> Vec<ClockState> {
+    match a.regime.as_str() {
+        "cold" => vec![ClockState::Cold],
+        "both" => vec![ClockState::Cold, ClockState::Warm],
+        _ => vec![ClockState::Warm],
+    }
+}
+
+/// Calibration options for one regime.
+fn regime_calibration(
+    base: CalibrationOptions,
+    a: &BenchArgs,
+    st: ClockState,
+) -> CalibrationOptions {
+    match st {
+        ClockState::Warm => CalibrationOptions {
+            heat_ms: a.heat_ms,
+            cold_gap_ms: 0,
+            ..base
+        },
+        ClockState::Cold => CalibrationOptions {
+            heat_ms: 0,
+            cold_gap_ms: a.cold_gap_ms,
+            ..base
+        },
     }
 }
 
@@ -200,20 +238,30 @@ struct Row {
     interp_err_pct: f64,
     /// Per timed run: (predicted ms, actual ms), in run order (JSON only).
     per_run_ms: Vec<(f64, f64)>,
+    /// Regime the runs were prepared for (`cold` / `warm`).
+    regime: &'static str,
+    /// Runs whose plan assumed the regime's clock state (the tracker can
+    /// disagree, e.g. a long op warming the device during a cold run).
+    state_hits: u32,
+    /// State-blind prediction (the same model without the clock-state
+    /// input), made before each run: mean, MAPE, bias.
+    blind_ms: f64,
+    blind_mape_pct: f64,
+    blind_bias_pct: f64,
 }
 
 pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
     let rt = g.runtime()?;
+    let regs = regimes(a);
     if !a.no_calibrate {
-        let opts = if a.quick_calibrate {
-            CalibrationOptions {
-                heat_ms: a.heat_ms,
-                ..CalibrationOptions::quick()
-            }
-        } else {
-            bracketing_calibration(a)
-        };
-        rt.calibrate(&opts)?;
+        for &st in &regs {
+            let base = if a.quick_calibrate {
+                CalibrationOptions::quick()
+            } else {
+                bracketing_calibration(a)
+            };
+            rt.calibrate(&regime_calibration(base, a, st))?;
+        }
     }
     let ops: Vec<OpKind> = match &a.ops {
         None => OpKind::ALL.to_vec(),
@@ -234,7 +282,7 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
             if !slot.device.supports(op) {
                 continue;
             }
-            rows.push(bench_one(&rt, slot.id, op, a, repeats)?);
+            rows.extend(bench_one(&rt, slot.id, op, a, repeats, &regs)?);
         }
     }
     let all_ok = rows.iter().all(|r| r.correct);
@@ -243,9 +291,9 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
         println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
     } else {
         println!(
-            "{:<5} {:<24} {:<13} {:>4} {:>11} {:>11} {:>8} {:>8} {:>7} {:>8} {:<7}",
+            "{:<5} {:<5} {:<13} {:>4} {:>11} {:>11} {:>8} {:>8} {:>7} {:>8} {:>8} {:>11} {:>8} {:<7}",
             "dev",
-            "name",
+            "state",
             "op",
             "runs",
             "pred_ms",
@@ -254,13 +302,16 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
             "bias%",
             "cv%",
             "noise%",
+            "interp%",
+            "blind_ms",
+            "blind%",
             "result"
         );
         for r in &rows {
             println!(
-                "{:<5} {:<24} {:<13} {:>4} {:>11.4} {:>11.4} {:>8.1} {:>8.1} {:>7.1} {:>8.1} {:>+8.1} {:<7}",
+                "{:<5} {:<5} {:<13} {:>4} {:>11.4} {:>11.4} {:>8.1} {:>8.1} {:>7.1} {:>8.1} {:>+8.1} {:>11.4} {:>8.1} {:<7}",
                 format!("dev{}", r.device),
-                r.device_name.chars().take(24).collect::<String>(),
+                r.regime,
                 r.op,
                 r.runs,
                 r.predicted_ms,
@@ -270,9 +321,12 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
                 r.cv_pct,
                 r.floor_mape_pct,
                 r.interp_err_pct,
+                r.blind_ms,
+                r.blind_mape_pct,
                 if r.correct { "ok" } else { "WRONG" }
             );
         }
+        print_state_summary(&rows);
         let mut by_dev: std::collections::BTreeMap<u32, (u32, f64, f64, f64, f64)> =
             Default::default();
         for r in &rows {
@@ -347,13 +401,135 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
     })
 }
 
+/// Per (device, regime) clock-state-aware vs state-blind error, and per
+/// (regime, op) whether each model ranks the devices like the measurement.
+fn print_state_summary(rows: &[Row]) {
+    // (ops, aware MAPE sum, blind MAPE sum, state hits, runs)
+    type Sums = (u32, f64, f64, u32, u32);
+    let mut agg: std::collections::BTreeMap<(u32, &str), Sums> = Default::default();
+    for r in rows {
+        let s = agg.entry((r.device, r.regime)).or_default();
+        s.0 += 1;
+        s.1 += r.mape_pct;
+        s.2 += r.blind_mape_pct;
+        s.3 += r.state_hits;
+        s.4 += r.runs;
+    }
+    println!("clock-state input (mean per-op bench MAPE, predicted before each run):");
+    for ((d, reg), (n, aw, bl, hits, runs)) in agg {
+        let nn = f64::from(n.max(1));
+        println!(
+            "  dev{d} {reg}: state-aware {:.1}%  state-blind {:.1}%  (plan assumed {reg} in {hits}/{runs} runs)",
+            aw / nn,
+            bl / nn
+        );
+    }
+    // Every assignment of a regime to each device (dev0=cold dev1=warm,
+    // ...): which device is faster for the op, measured vs predicted.
+    let mut devs: Vec<u32> = rows.iter().map(|r| r.device).collect();
+    devs.sort_unstable();
+    devs.dedup();
+    let mut regs: Vec<&str> = rows.iter().map(|r| r.regime).collect();
+    regs.sort_unstable();
+    regs.dedup();
+    let mut ops: Vec<&str> = rows.iter().map(|r| r.op).collect();
+    ops.sort_unstable();
+    ops.dedup();
+    if devs.len() < 2 {
+        return;
+    }
+    let mut assigns: Vec<Vec<&str>> = vec![Vec::new()];
+    for _ in &devs {
+        assigns = assigns
+            .into_iter()
+            .flat_map(|a| {
+                regs.iter().map(move |r| {
+                    let mut b = a.clone();
+                    b.push(*r);
+                    b
+                })
+            })
+            .collect();
+    }
+    println!(
+        "faster device per op (compute only) for each device state: \
+         measured | state-aware | state-blind  [wrong picks]"
+    );
+    for asg in &assigns {
+        let label: Vec<String> = devs
+            .iter()
+            .zip(asg)
+            .map(|(d, r)| format!("dev{d}={r}"))
+            .collect();
+        let (mut wa, mut wb, mut n) = (0, 0, 0);
+        let mut lines = Vec::new();
+        for &op in &ops {
+            let rs: Vec<&Row> = devs
+                .iter()
+                .zip(asg)
+                .filter_map(|(d, r)| {
+                    rows.iter()
+                        .find(|x| x.device == *d && x.regime == *r && x.op == op)
+                })
+                .collect();
+            if rs.len() < 2 {
+                continue;
+            }
+            let pick = |f: &dyn Fn(&Row) -> f64| {
+                rs.iter()
+                    .min_by(|a, b| f(a).total_cmp(&f(b)))
+                    .map_or(u32::MAX, |r| r.device)
+            };
+            let m = pick(&|r| r.actual_ms);
+            let aw = pick(&|r| r.predicted_ms);
+            let bl = pick(&|r| r.blind_ms);
+            n += 1;
+            wa += u32::from(aw != m);
+            wb += u32::from(bl != m);
+            lines.push(format!(
+                "    {op:<13} dev{m} | dev{aw}{} | dev{bl}{}",
+                if aw == m { "" } else { " WRONG" },
+                if bl == m { "" } else { " WRONG" }
+            ));
+        }
+        println!(
+            "  {}: {n} ops, wrong picks state-aware {wa}, state-blind {wb}",
+            label.join(" ")
+        );
+        for l in lines {
+            println!("{l}");
+        }
+    }
+}
+
+/// Per-regime accumulators for [`bench_one`].
+#[derive(Default)]
+struct Acc {
+    pred: f64,
+    act: f64,
+    mape: f64,
+    bias: f64,
+    blind: f64,
+    blind_mape: f64,
+    blind_bias: f64,
+    hits: u32,
+    pred0: Option<f64>,
+    actuals: Vec<f64>,
+    per_run: Vec<(f64, f64)>,
+}
+
+/// Time `op` on `dev`: one verified warm-up, then `repeats` runs per
+/// regime, the regimes ALTERNATING run by run (so the state-blind model
+/// sees a mixed history, as a real mixed workload would give it). One row
+/// per regime.
 fn bench_one(
     rt: &constellation_core::Runtime,
     dev: DeviceId,
     op: OpKind,
     a: &BenchArgs,
     repeats: u32,
-) -> Result<Row> {
+    regs: &[ClockState],
+) -> Result<Vec<Row>> {
     let graph = single_op_graph(op, a.elems, a.matrix)?;
     let inputs = crate::demo::inputs(&graph, 11);
     let opts = RunOptions {
@@ -361,79 +537,99 @@ fn bench_one(
         devices: Some(vec![dev]),
         ..RunOptions::default()
     };
-    let (mut pred, mut act, mut mape, mut bias) = (0.0, 0.0, 0.0, 0.0);
-    let mut actuals: Vec<f64> = Vec::with_capacity(repeats as usize);
-    let mut per_run: Vec<(f64, f64)> = Vec::with_capacity(repeats as usize);
-    let mut pred0 = 0.0;
-    let mut correct = true;
     let heat_dur = std::time::Duration::from_millis(u64::from(a.heat_ms));
-    for i in 0..=repeats {
-        if i > 0
-            && a.heat_ms > 0
-            && let Some(s) = rt.device(dev)
-        {
-            constellation_core::calibrate::heat(s.device.as_ref(), heat_dur)?;
+    let gap = std::time::Duration::from_millis(u64::from(a.cold_gap_ms));
+    let prep = |st: ClockState| -> Result<()> {
+        match st {
+            ClockState::Warm if a.heat_ms > 0 => {
+                rt.heat(dev, heat_dur)?;
+            }
+            ClockState::Cold if !gap.is_zero() => std::thread::sleep(gap),
+            _ => {}
         }
-        let res = rt.run_with(&graph, &inputs, &opts)?;
-        if i == 0 {
-            // Its prediction was made at plan time, before any run at this
-            // size: keep it to judge interpolation from calibration alone.
-            pred0 = res.report.nodes.first().map_or(0.0, |n| n.predicted.mean);
-            // Warm-up (kernel compile / pipeline creation): verify only.
-            let want = reference::run_graph(&graph, &inputs)?;
-            let node = &graph.nodes[0];
-            let ins: Vec<&[f32]> = node.inputs.iter().map(|t| inputs[t].as_slice()).collect();
-            let (rtol, atol) = reference::tolerance_for(
-                &node.op,
-                graph.dims(node.id),
-                &ins,
-                reference::Accumulation::Strided256,
-            );
-            let t = graph.outputs[0];
-            correct = reference::allclose(&res.outputs[&t], &want[&t], rtol, atol);
-            continue;
-        }
-        let n = res
-            .report
-            .nodes
-            .first()
-            .ok_or_else(|| Error::Internal("no node timing".into()))?;
-        pred += n.predicted.mean;
-        act += n.actual;
-        actuals.push(n.actual);
-        per_run.push((n.predicted.mean * 1e3, n.actual * 1e3));
-        if n.actual > 0.0 {
-            let rel = (n.predicted.mean - n.actual) / n.actual;
-            mape += rel.abs();
-            bias += rel;
+        Ok(())
+    };
+    let node0 = &graph.nodes[0];
+    let dims0 = graph.dims(node0.id);
+    // Warm-up (kernel compile / pipeline creation): verify only.
+    prep(regs[0])?;
+    let res = rt.run_with(&graph, &inputs, &opts)?;
+    let want = reference::run_graph(&graph, &inputs)?;
+    let ins: Vec<&[f32]> = node0.inputs.iter().map(|t| inputs[t].as_slice()).collect();
+    let (rtol, atol) =
+        reference::tolerance_for(&node0.op, dims0, &ins, reference::Accumulation::Strided256);
+    let t = graph.outputs[0];
+    let correct = reference::allclose(&res.outputs[&t], &want[&t], rtol, atol);
+    let mut acc: Vec<Acc> = regs.iter().map(|_| Acc::default()).collect();
+    for _ in 0..repeats {
+        for (k, &st) in regs.iter().enumerate() {
+            prep(st)?;
+            let bp = rt.predict_compute(dev, &node0.op, dims0, None).mean;
+            let res = rt.run_with(&graph, &inputs, &opts)?;
+            let n = res
+                .report
+                .nodes
+                .first()
+                .ok_or_else(|| Error::Internal("no node timing".into()))?;
+            let c = &mut acc[k];
+            // The first timed prediction in each regime was made at plan
+            // time before any run in that state: calibration alone.
+            c.pred0.get_or_insert(n.predicted.mean);
+            c.pred += n.predicted.mean;
+            c.act += n.actual;
+            c.actuals.push(n.actual);
+            c.per_run.push((n.predicted.mean * 1e3, n.actual * 1e3));
+            if res.report.plan.placements.first().and_then(|p| p.clock) == Some(st) {
+                c.hits += 1;
+            }
+            c.blind += bp;
+            if n.actual > 0.0 {
+                let rel = (n.predicted.mean - n.actual) / n.actual;
+                c.mape += rel.abs();
+                c.bias += rel;
+                let rel = (bp - n.actual) / n.actual;
+                c.blind_mape += rel.abs();
+                c.blind_bias += rel;
+            }
         }
     }
-    let r = repeats as f64;
-    let (cv_pct, floor_mape_pct) = noise_floor(&actuals);
-    let interp_err_pct = {
-        let mut v: Vec<f64> = actuals.iter().copied().filter(|x| *x > 0.0).collect();
-        v.sort_by(f64::total_cmp);
-        v.get(v.len() / 2)
-            .map_or(0.0, |&med| (pred0 - med) / med * 100.0)
-    };
+    let r = f64::from(repeats);
     let name = rt
         .device(dev)
         .map_or("?".into(), |s| s.device.info().name.clone());
-    Ok(Row {
-        device: dev.0,
-        device_name: name,
-        op: op.name(),
-        runs: repeats,
-        predicted_ms: pred / r * 1e3,
-        actual_ms: act / r * 1e3,
-        mape_pct: mape / r * 100.0,
-        bias_pct: bias / r * 100.0,
-        cv_pct,
-        floor_mape_pct,
-        correct,
-        interp_err_pct,
-        per_run_ms: per_run,
-    })
+    Ok(regs
+        .iter()
+        .zip(acc)
+        .map(|(&st, c)| {
+            let (cv_pct, floor_mape_pct) = noise_floor(&c.actuals);
+            let interp_err_pct = {
+                let mut v: Vec<f64> = c.actuals.iter().copied().filter(|x| *x > 0.0).collect();
+                v.sort_by(f64::total_cmp);
+                v.get(v.len() / 2)
+                    .map_or(0.0, |&med| (c.pred0.unwrap_or(0.0) - med) / med * 100.0)
+            };
+            Row {
+                device: dev.0,
+                device_name: name.clone(),
+                op: op.name(),
+                runs: repeats,
+                predicted_ms: c.pred / r * 1e3,
+                actual_ms: c.act / r * 1e3,
+                mape_pct: c.mape / r * 100.0,
+                bias_pct: c.bias / r * 100.0,
+                cv_pct,
+                floor_mape_pct,
+                correct,
+                interp_err_pct,
+                per_run_ms: c.per_run,
+                regime: st.name(),
+                state_hits: c.hits,
+                blind_ms: c.blind / r * 1e3,
+                blind_mape_pct: c.blind_mape / r * 100.0,
+                blind_bias_pct: c.blind_bias / r * 100.0,
+            }
+        })
+        .collect())
 }
 
 /// (CV %, MAPE % of the median predictor) over positive samples.

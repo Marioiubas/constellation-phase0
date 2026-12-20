@@ -85,6 +85,9 @@ pub struct NodePlacement {
     pub predicted: Prediction,
     pub est_start: Seconds,
     pub est_finish: Seconds,
+    /// Clock state the compute prediction assumed (None: state-blind).
+    #[serde(default)]
+    pub clock: Option<crate::clock_state::ClockState>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

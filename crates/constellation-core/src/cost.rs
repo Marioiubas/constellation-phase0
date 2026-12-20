@@ -2,6 +2,7 @@
 //! is judged on prediction error (never on device utilization — Phase 0
 //! ruling). Calibrated per device per op from observed completions.
 
+use crate::clock_state::{ClockState, Heat};
 use crate::op::{Dims, Op, OpKind};
 use crate::topology::{Location, Topology};
 use crate::types::{DeviceId, Seconds};
@@ -101,6 +102,75 @@ pub trait CostModel: Send + Sync {
     fn observe_sync(&mut self, device: DeviceId, actual: Seconds);
     fn error_report(&self) -> PredictionErrorReport;
 
+    /// Prediction conditioned on the device's clock state. Default: the
+    /// state-blind [`CostModel::predict_compute`].
+    fn predict_compute_in(
+        &self,
+        device: DeviceId,
+        op: &Op,
+        dims: Dims,
+        state: ClockState,
+    ) -> Prediction {
+        let _ = state;
+        self.predict_compute(device, op, dims)
+    }
+
+    /// Observation labelled with the clock state it ran in. Default: the
+    /// state-blind [`CostModel::observe_compute`].
+    fn observe_compute_in(
+        &mut self,
+        device: DeviceId,
+        op: &Op,
+        dims: Dims,
+        state: ClockState,
+        actual: Seconds,
+    ) {
+        let _ = state;
+        self.observe_compute(device, op, dims, actual);
+    }
+
+    /// The device's heat (see [`crate::clock_state`]) as of time `at` on
+    /// the [`crate::clock_state::now`] clock, or `None` when this model does
+    /// not track clock state (the scheduler then predicts state-blind).
+    fn device_heat(&self, device: DeviceId, at: Seconds) -> Option<Heat> {
+        let _ = (device, at);
+        None
+    }
+
+    /// Record that `device` was busy for `busy` seconds ending at `end`
+    /// (any work: kernels, calibration, heating). Default: ignored.
+    fn note_busy(&mut self, device: DeviceId, busy: Seconds, end: Seconds) {
+        let _ = (device, busy, end);
+    }
+
+    /// One completed launch: label it with the state the device was in when
+    /// it started, learn from it when `learn`, and account its busy time.
+    fn record_compute(
+        &mut self,
+        device: DeviceId,
+        op: &Op,
+        dims: Dims,
+        actual: Seconds,
+        end: Seconds,
+        learn: bool,
+    ) {
+        if learn {
+            match self.device_heat(device, end - actual) {
+                Some(h) => {
+                    let st = h.state(&self.heat_params());
+                    self.observe_compute_in(device, op, dims, st, actual);
+                }
+                None => self.observe_compute(device, op, dims, actual),
+            }
+        }
+        self.note_busy(device, actual, end);
+    }
+
+    /// Integrator parameters used by [`CostModel::device_heat`].
+    fn heat_params(&self) -> crate::clock_state::HeatParams {
+        crate::clock_state::HeatParams::default()
+    }
+
     /// Price ANY move, including host uploads/downloads. The scheduler and
     /// executor use ONLY this (never `Topology::upload_time` directly), so
     /// every leg carries uncertainty into the admission LCB. Default:
@@ -144,5 +214,44 @@ pub fn link_prediction(topo: &Topology, from: Location, to: Location, bytes: u64
         mean,
         std: if link.measured { 0.15 * mean } else { mean },
         samples: u32::from(link.measured),
+    }
+}
+
+/// Read-only view of a cost model with clock state hidden: plans made
+/// through it predict state-blind (the pre-clock-state behaviour). Used to
+/// compare placements with and without the state input. Observations are
+/// dropped.
+pub struct StateBlind<'a>(pub &'a dyn CostModel);
+
+impl CostModel for StateBlind<'_> {
+    fn predict_compute(&self, device: DeviceId, op: &Op, dims: Dims) -> Prediction {
+        self.0.predict_compute(device, op, dims)
+    }
+    fn predict_transfer(
+        &self,
+        topo: &Topology,
+        from: DeviceId,
+        to: DeviceId,
+        bytes: u64,
+    ) -> Prediction {
+        self.0.predict_transfer(topo, from, to, bytes)
+    }
+    fn predict_sync(&self, device: DeviceId) -> Prediction {
+        self.0.predict_sync(device)
+    }
+    fn predict_move(
+        &self,
+        topo: &Topology,
+        from: Location,
+        to: Location,
+        bytes: u64,
+    ) -> Prediction {
+        self.0.predict_move(topo, from, to, bytes)
+    }
+    fn observe_compute(&mut self, _: DeviceId, _: &Op, _: Dims, _: Seconds) {}
+    fn observe_transfer(&mut self, _: DeviceId, _: DeviceId, _: u64, _: Seconds, _: Seconds) {}
+    fn observe_sync(&mut self, _: DeviceId, _: Seconds) {}
+    fn error_report(&self) -> PredictionErrorReport {
+        self.0.error_report()
     }
 }
