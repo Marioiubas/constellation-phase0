@@ -1,0 +1,23 @@
+slot 1 condition A round 1
+binary sha256 f59141fb5dbdd196e6445abe4e2356e79d96b8bd3e9fde99a0c605e73a315a78
+== start 14:14:47 load: { 2.12 2.15 2.61 }
+ %CPU COMM
+ 32.6 WindowServer
+ 27.1 com.apple.WebKit.WebContent
+ 13.2 mdworker_shared
+ 11.4 coreaudiod
+  6.4 Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  5.3 corespeechd
+  3.6 com.apple.WebKit.GPU
+calibrating (cold pass, then warm pass)...
+wrote results_runtime/label_load_m4/export_A1.json (160 compute groups, 4 links)
+exit 0
+== end 14:19:09 load: { 9.28 4.96 3.64 }
+ %CPU COMM
+ 93.6 rustc
+ 90.5 rustc
+ 83.7 rustc
+  7.0 com.apple.appkit.xpc.openAndSavePanelService
+  4.9 WindowServer
+  1.7 ChatGPT
+  0.8 locationd

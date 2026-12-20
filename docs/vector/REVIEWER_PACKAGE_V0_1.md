@@ -96,8 +96,14 @@ measured by the author's agent, and none has been independently reproduced.
 ## 6. Known gaps (stated up front)
 - Five of seven backends have never executed on their hardware.
 - No discrete GPU, no PCIe transfer and no multi-GPU result exists.
-- Clock-state labels are unreliable under load (C1-R1).
-- No compute result has a confidence interval yet.
+- **Clock-state labels (C1-R1):**
+  - They are reliable at low load and under GPU-only load.
+  - Metal warm labels are unreliable when the host CPU is saturated (`label_load_m4/`).
+  - These results were added after the review revision `b1eff5f`. They are data and
+    documentation only: no code changed.
+- **Confidence intervals:**
+  - Only the estimator study has them, from a pre-registered addendum (`estimators_m4/ci.json`).
+  - No other compute result has an interval.
 - Graphics G1/G2 are not passed. Nothing in this package bears on them.
 
 **Latest `check_all.sh` on the review revision** (author's run, 2026-12-20, M4, load average

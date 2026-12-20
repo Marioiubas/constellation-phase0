@@ -1,0 +1,213 @@
+{
+  "protocol": "results_runtime/label_load_m4/PROTOCOL.md",
+  "results": [
+    {
+      "condition": "A",
+      "device": "cpu",
+      "rounds": [
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 0.5,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 1
+        },
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 0.05,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 2
+        }
+      ],
+      "decision": "reliable",
+      "M2_interpretable": true
+    },
+    {
+      "condition": "A",
+      "device": "metal",
+      "rounds": [
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 0.075,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 1
+        },
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 0.55,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 2
+        }
+      ],
+      "decision": "reliable",
+      "M2_interpretable": true
+    },
+    {
+      "condition": "B",
+      "device": "cpu",
+      "rounds": [
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 0.95,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 1
+        },
+        {
+          "M1": 0.015,
+          "M1c": 0.0,
+          "M2": 0.95,
+          "warm_groups": 40,
+          "cooling_samples": 3,
+          "unlabelled_samples": 0,
+          "round": 2
+        }
+      ],
+      "decision": "inconclusive",
+      "M2_interpretable": false
+    },
+    {
+      "condition": "B",
+      "device": "metal",
+      "rounds": [
+        {
+          "M1": 0.495,
+          "M1c": 0.0,
+          "M2": 0.48,
+          "warm_groups": 25,
+          "cooling_samples": 25,
+          "unlabelled_samples": 0,
+          "round": 1
+        },
+        {
+          "M1": 0.375,
+          "M1c": 0.0,
+          "M2": 0.4815,
+          "warm_groups": 27,
+          "cooling_samples": 8,
+          "unlabelled_samples": 0,
+          "round": 2
+        }
+      ],
+      "decision": "unreliable",
+      "M2_interpretable": true
+    },
+    {
+      "condition": "C",
+      "device": "cpu",
+      "rounds": [
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 1.0,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 1
+        },
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 0.9,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 2
+        }
+      ],
+      "decision": "reliable",
+      "M2_interpretable": true
+    },
+    {
+      "condition": "C",
+      "device": "metal",
+      "rounds": [
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 0.5,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 1
+        },
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 0.6,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 2
+        }
+      ],
+      "decision": "reliable",
+      "M2_interpretable": false
+    },
+    {
+      "condition": "D",
+      "device": "cpu",
+      "rounds": [
+        {
+          "M1": 0.0,
+          "M1c": 0.0,
+          "M2": 1.0,
+          "warm_groups": 40,
+          "cooling_samples": 0,
+          "unlabelled_samples": 0,
+          "round": 1
+        },
+        {
+          "M1": 0.01,
+          "M1c": 0.0,
+          "M2": 1.0,
+          "warm_groups": 40,
+          "cooling_samples": 2,
+          "unlabelled_samples": 0,
+          "round": 2
+        }
+      ],
+      "decision": "reliable",
+      "M2_interpretable": false
+    },
+    {
+      "condition": "D",
+      "device": "metal",
+      "rounds": [
+        {
+          "M1": 0.35,
+          "M1c": 0.0,
+          "M2": 0.5667,
+          "warm_groups": 30,
+          "cooling_samples": 32,
+          "unlabelled_samples": 0,
+          "round": 1
+        },
+        {
+          "M1": 0.26,
+          "M1c": 0.0,
+          "M2": 0.5882,
+          "warm_groups": 34,
+          "cooling_samples": 32,
+          "unlabelled_samples": 0,
+          "round": 2
+        }
+      ],
+      "decision": "unreliable",
+      "M2_interpretable": false
+    }
+  ]
+}

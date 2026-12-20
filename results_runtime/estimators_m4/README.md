@@ -95,3 +95,35 @@ pairings are listed separately in `report.json`.
 ## Not done
 The runtime default estimator is unchanged: it is frozen at v0.1, and the choice belongs to the
 owner and the reviewer.
+
+## Addendum: confidence intervals (pre-registered, `ed7029c`)
+- **Method:** `python/experiments/estimator_ci.py` (committed before it was run; it was known at
+  the time that the point estimates above existed).
+  - It uses a two-level cluster bootstrap: the 24 decision cases first, then the held-out runs
+    within each case. B = 2000, seed 20261220.
+  - Resampling is paired across estimators, pairings and budgets.
+  - Predictions are not resampled, so the intervals are conditional on the calibration samples.
+- **Cross-check:** the point estimates reproduce the table above (e.g. 39.0%, 25.5%, 2.9%, 2.4%,
+  0.8%). Output: `ci.json`.
+
+Mean regret over 4 pairings, with 95% intervals:
+
+| k | median/pooled | median/cond | mean/pooled | mean/cond |
+|---|---|---|---|---|
+| 3 | 39.0% [21.9, 64.7] | 2.9% [1.1, 6.0] | 25.5% [14.1, 39.9] | 2.4% [0.7, 5.3] |
+| 9 | 38.1% [16.3, 66.7] | 1.9% [0.5, 4.4] | 21.8% [9.2, 38.5] | 0.8% [0.0, 3.0] |
+
+**Reduction from conditioning** (pooled − cond, in regret percentage points):
+- It ranges from 20.5 to 37.1 points across centres and budgets.
+- The lowest 95% lower bound is 6.3 points (trim20, k = 17).
+
+**Pre-registered readings, both holding at every budget k ∈ {3, 5, 9, 17}:**
+- **Conditioning reduces regret:** every LCB95(pooled − cond) is > 0.
+- **No centre is distinguishable within the conditional estimators:** every interval for a
+  difference between centres contains 0. All differences are within ±3.8 points.
+
+**Limits:**
+- One machine, two rounds, 24 cases.
+- The intervals ignore calibration-sample variation beyond the cross-round pairings.
+- The study ran at load 3.2–8.1, below the level where the label experiment
+  (`label_load_m4/`) broke Metal labels.

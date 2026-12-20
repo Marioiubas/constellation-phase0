@@ -1,0 +1,23 @@
+slot 3 condition C round 1
+binary sha256 f59141fb5dbdd196e6445abe4e2356e79d96b8bd3e9fde99a0c605e73a315a78
+== start 14:26:04 load: { 15.36 19.23 11.35 }
+ %CPU COMM
+ 25.1 .constellation
+  2.4 WindowServer
+  1.4 securityd
+  0.6 com.apple.DriverKit-AppleBCMWLAN
+  0.4 trustd
+  0.3 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  0.3 Claude Helper.app/Contents/MacOS/Claude Helper
+calibrating (cold pass, then warm pass)...
+wrote results_runtime/label_load_m4/export_C1.json (160 compute groups, 4 links)
+exit 0
+== end 14:30:26 load: { 12.66 12.14 10.03 }
+ %CPU COMM
+ 90.1 Python
+ 88.0 Python
+ 87.7 Python
+ 55.3 ./ffmpeg
+ 37.6 .constellation
+ 29.7 WindowServer
+  8.4 mdworker_shared

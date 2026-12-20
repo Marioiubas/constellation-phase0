@@ -1,0 +1,23 @@
+slot 4 condition D round 1
+binary sha256 f59141fb5dbdd196e6445abe4e2356e79d96b8bd3e9fde99a0c605e73a315a78
+== start 14:31:41 load: { 12.12 11.59 9.97 }
+ %CPU COMM
+ 86.6 yes
+ 86.2 yes
+ 85.9 yes
+ 85.9 yes
+ 85.9 yes
+ 85.5 yes
+ 84.9 yes
+calibrating (cold pass, then warm pass)...
+wrote results_runtime/label_load_m4/export_D1.json (160 compute groups, 4 links)
+exit 0
+== end 14:36:07 load: { 24.52 21.62 15.22 }
+ %CPU COMM
+ 42.8 yes
+ 42.4 yes
+ 42.4 yes
+ 41.7 yes
+ 40.5 yes
+ 40.2 yes
+ 40.0 yes

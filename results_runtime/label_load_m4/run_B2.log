@@ -1,0 +1,23 @@
+slot 7 condition B round 2
+binary sha256 f59141fb5dbdd196e6445abe4e2356e79d96b8bd3e9fde99a0c605e73a315a78
+== start 14:48:40 load: { 23.07 15.83 14.26 }
+ %CPU COMM
+ 88.4 yes
+ 87.4 yes
+ 87.4 yes
+ 86.8 yes
+ 85.7 yes
+ 84.8 yes
+ 84.4 yes
+calibrating (cold pass, then warm pass)...
+wrote results_runtime/label_load_m4/export_B2.json (154 compute groups, 4 links)
+exit 0
+== end 14:53:06 load: { 33.39 23.09 17.74 }
+ %CPU COMM
+ 50.7 npm exec claude-flow@alpha mcp start
+ 35.1 yes
+ 33.9 yes
+ 33.8 yes
+ 33.2 yes
+ 33.0 yes
+ 33.0 yes

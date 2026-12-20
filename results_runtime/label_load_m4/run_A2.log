@@ -1,0 +1,23 @@
+slot 8 condition A round 2
+binary sha256 f59141fb5dbdd196e6445abe4e2356e79d96b8bd3e9fde99a0c605e73a315a78
+== start 14:54:06 load: { 16.05 19.86 16.89 }
+ %CPU COMM
+815.7 rustc
+ 94.2 rustc
+ 11.0 WindowServer
+  3.6 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  3.5 Claude Helper.app/Contents/MacOS/Claude Helper
+  1.6 codex
+  1.6 Codex Framework.framework/Versions/159.0.8154.113/Helpers/Codex (Aperitif).app/Contents/MacOS/Codex (Aperitif)
+calibrating (cold pass, then warm pass)...
+wrote results_runtime/label_load_m4/export_A2.json (160 compute groups, 4 links)
+exit 0
+== end 14:58:28 load: { 4.68 10.54 13.42 }
+ %CPU COMM
+  5.7 WindowServer
+  1.4 Finder
+  1.0 Claude Helper.app/Contents/MacOS/Claude Helper
+  0.9 com.apple.appkit.xpc.openAndSavePanelService
+  0.9 Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  0.8 com.apple.appkit.xpc.openAndSavePanelService
+  0.8 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)

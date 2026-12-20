@@ -123,6 +123,9 @@ rules.
     - That run did not meet the §3 idle rule, so it counts as a pilot.
     - Cold CPU timings differ up to 4.6× between sessions. Condition 2 should therefore be
       tested on runs from different sessions.
+  - **Negative control, run** (`results_runtime/label_load_m4/`): synthetic CPU saturation
+    was detected as a Metal label shift (M1 0.26–0.50). GPU-only load was not detected,
+    because the labels stayed correct. The perturbation detector works for host load only.
 
 ### VC1: placement decisions
 - **Passes when**, on a pre-registered graph set of ≥ 30 graphs *(proposed)* that includes
@@ -135,8 +138,12 @@ rules.
   - pass condition: zero false admits.
 - **Current state (M4):**
   - Pilot only. Pass 6: 40 cases, one run pair, mean regret ~2% vs ~14.5%, no interval.
-  - Estimator study: conditional estimators 0.8–3% regret, under a pre-registered protocol but
-    without intervals.
+  - Estimator study: conditional estimators 0.8–3% regret, under a pre-registered protocol.
+  - Its pre-registered interval addendum gives:
+    - conditional estimators: 95% intervals for mean regret of [0.0, 6.0]%;
+    - LCB95 of the reduction from conditioning: > 0 at every budget.
+    - That is on 24 cases from one machine, and it is not yet a VC1 pass: VC1 calls for
+      ≥ 30 graphs.
 
 ### VC2: independent-workload throughput
 - **Passes when**, on one machine with ≥ 2 devices, running independent requests across the

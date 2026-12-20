@@ -53,6 +53,8 @@ repository's own evidence and corrects or qualifies three points.
    - Source: `results_runtime/estimators_m4/`.
    - Pooled estimators had 22–39% placement regret; clock-state-conditional ones had 0.8–3%.
    - The cold/warm difference was significant in 29 of 32 cells.
+   - A pre-registered bootstrap addendum gives 95% intervals. Conditioning reduces regret by
+     20–37 points, with every lower bound > 0. No centre is distinguishable.
    - Also on one M4.
 3. **Clock-state labels are not yet reliable under load.**
    - Source: `results_runtime/computemesh_export_m4/README.md`, second export.
@@ -157,8 +159,17 @@ lifted.
 **Known open risk C1-R1:** clock-state labels under load.
 - **Progress:** a low-load pair of exports had correct labels and agreed within 1.23×
   (`computemesh_export_m4/README.md`). Labels can therefore be correct at low load.
-- **Still needed before ADR-03 is final:** a pre-registered loaded/unloaded comparison, to
-  establish the cause and the load at which labels fail.
+- **Pre-registered load experiment** (`results_runtime/label_load_m4/`):
+  - Metal warm labels were reliable under GPU-only load.
+  - They were unreliable when the host CPU was saturated: 26–50% of warm-pass samples were
+    labelled `cooling`.
+  - Cold labels held in every condition.
+- **Still needed before ADR-03 is final:**
+  - whether `cooling` under host saturation is a correct label for a GPU that really idled, or a
+    tracker artefact (needs submission-gap timing);
+  - the CPU-load level at which labels fail.
+  - Until then, state-conditional placement should be considered valid only on an unsaturated
+    host.
 - **Also needed:** a cross-session export comparison. Cold CPU timings differ up to 4.6×
   between sessions.
 
