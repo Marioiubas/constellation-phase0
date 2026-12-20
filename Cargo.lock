@@ -207,6 +207,7 @@ dependencies = [
  "clap",
  "constellation-computemesh",
  "constellation-core",
+ "constellation-cpu",
  "constellation-ffi",
  "libc",
  "serde",

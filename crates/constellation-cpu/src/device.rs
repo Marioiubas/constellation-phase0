@@ -233,6 +233,7 @@ impl CpuDevice {
 
 fn queue_thread(sh: Arc<Shared>, rx: mpsc::Receiver<Job>) {
     while let Ok((ticket, work, t0)) = rx.recv() {
+        crate::kernels::qos();
         let started = Instant::now();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&sh, &work)));
         let status = match result {

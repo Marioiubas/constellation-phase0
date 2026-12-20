@@ -344,6 +344,11 @@ impl Runtime {
             .map(|h| h.state(&hp))
     }
 
+    /// The device's heat integrator now (None when not tracked).
+    pub fn device_heat(&self, device: DeviceId) -> Option<crate::clock_state::Heat> {
+        lock(&self.cost).device_heat(device, crate::clock_state::now())
+    }
+
     /// Override a device's clock-state integrator parameters.
     pub fn set_heat_params(&self, device: DeviceId, params: crate::clock_state::HeatParams) {
         lock(&self.cost).set_heat_params(device, params);

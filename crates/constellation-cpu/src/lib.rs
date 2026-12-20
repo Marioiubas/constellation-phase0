@@ -16,6 +16,7 @@ pub mod host;
 pub mod kernels;
 
 pub use device::{CpuDevice, CpuDeviceOptions};
+pub use kernels::{WorkSplit, set_high_qos, set_work_split, work_split};
 
 use constellation_core::{Backend, BackendKind, Device, Error, Result};
 use std::sync::Arc;

@@ -91,12 +91,52 @@ pub(crate) fn par_rows<T, F>(
     T: Send,
     F: Fn(usize, &mut [T]) + Sync,
 {
+    par_rows_split(out, row_len, threads, min_items_per_thread, work_split(), f)
+}
+
+fn par_rows_split<T, F>(
+    out: &mut [T],
+    row_len: usize,
+    threads: usize,
+    min_items_per_thread: usize,
+    split: WorkSplit,
+    f: F,
+) where
+    T: Send,
+    F: Fn(usize, &mut [T]) + Sync,
+{
     let row_len = row_len.max(1);
     let rows = out.len() / row_len;
     let by_work = out.len() / min_items_per_thread.max(1);
     let workers = threads.min(rows).min(by_work.max(1)).max(1);
     if workers <= 1 {
         f(0, out);
+        return;
+    }
+    if split == WorkSplit::Dynamic {
+        // More chunks than workers; each worker pulls the next one, so
+        // faster cores take more of the work.
+        let n_chunks = (workers * 4).min(rows);
+        let rows_per = rows.div_ceil(n_chunks);
+        let chunk = rows_per * row_len;
+        let queue = std::sync::Mutex::new(out.chunks_mut(chunk).enumerate().collect::<Vec<_>>());
+        let pull = || loop {
+            let next = queue.lock().unwrap_or_else(|e| e.into_inner()).pop();
+            match next {
+                Some((i, c)) => f(i * chunk, c),
+                None => return,
+            }
+        };
+        std::thread::scope(|s| {
+            for _ in 1..workers {
+                s.spawn(|| {
+                    qos();
+                    pull()
+                });
+            }
+            qos();
+            pull();
+        });
         return;
     }
     let rows_per = rows.div_ceil(workers);
@@ -106,12 +146,69 @@ pub(crate) fn par_rows<T, F>(
         let mut chunks = out.chunks_mut(chunk).enumerate();
         let first = chunks.next();
         for (i, c) in chunks {
-            s.spawn(move || f(i * chunk, c));
+            s.spawn(move || {
+                qos();
+                f(i * chunk, c)
+            });
         }
         if let Some((_, c)) = first {
             f(0, c);
         }
     });
+}
+
+/// How a parallel kernel divides its rows among worker threads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkSplit {
+    /// One contiguous chunk per worker: the launch ends with its slowest
+    /// worker (on hybrid CPUs, an efficiency core or a descheduled thread).
+    Static,
+    /// Four chunks per worker, pulled from a shared queue: faster cores
+    /// take more of the work.
+    Dynamic,
+}
+
+static SPLIT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(1);
+static QOS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Process-wide work split for CPU kernels (default [`WorkSplit::Dynamic`]).
+pub fn set_work_split(s: WorkSplit) {
+    SPLIT.store(
+        match s {
+            WorkSplit::Static => 0,
+            WorkSplit::Dynamic => 1,
+        },
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
+
+pub fn work_split() -> WorkSplit {
+    match SPLIT.load(std::sync::atomic::Ordering::Relaxed) {
+        0 => WorkSplit::Static,
+        _ => WorkSplit::Dynamic,
+    }
+}
+
+/// Process-wide: run kernel worker threads at user-interactive QoS on
+/// macOS (no effect elsewhere). Default off.
+pub fn set_high_qos(on: bool) {
+    QOS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub(crate) fn qos() {
+    #[cfg(target_os = "macos")]
+    {
+        use libc::qos_class_t::{QOS_CLASS_DEFAULT, QOS_CLASS_USER_INTERACTIVE};
+        let class = if QOS.load(std::sync::atomic::Ordering::Relaxed) {
+            QOS_CLASS_USER_INTERACTIVE
+        } else {
+            QOS_CLASS_DEFAULT
+        };
+        // SAFETY: plain FFI call that only changes the current thread's QoS.
+        unsafe {
+            libc::pthread_set_qos_class_self_np(class, 0);
+        }
+    }
 }
 
 fn map1(a: &[f32], out: &mut [f32], t: usize, f: impl Fn(f32) -> f32 + Sync) {
@@ -183,30 +280,47 @@ fn softmax_rows(a: &[f32], out: &mut [f32], d: Dims, t: usize) {
 mod tests {
     use super::*;
 
+    const SPLITS: [WorkSplit; 2] = [WorkSplit::Static, WorkSplit::Dynamic];
+
     #[test]
     fn par_rows_covers_every_item_once() {
-        for len in [0usize, 1, 7, 100, 1 << 17] {
-            for t in [1usize, 2, 3, 8] {
-                let mut v = vec![0u32; len];
-                par_rows(&mut v, 1, t, 4, |s, c| {
-                    for (i, x) in c.iter_mut().enumerate() {
-                        *x += (s + i) as u32 + 1;
-                    }
-                });
-                assert!(v.iter().enumerate().all(|(i, &x)| x == i as u32 + 1));
+        for split in SPLITS {
+            for len in [0usize, 1, 7, 100, 1 << 17] {
+                for t in [1usize, 2, 3, 8, 10] {
+                    let mut v = vec![0u32; len];
+                    par_rows_split(&mut v, 1, t, 4, split, |s, c| {
+                        for (i, x) in c.iter_mut().enumerate() {
+                            *x += (s + i) as u32 + 1;
+                        }
+                    });
+                    assert!(
+                        v.iter().enumerate().all(|(i, &x)| x == i as u32 + 1),
+                        "{split:?} len {len} threads {t}"
+                    );
+                }
             }
         }
     }
 
     #[test]
     fn par_rows_keeps_rows_whole() {
-        let n = 13;
-        let mut v = vec![0usize; n * 50];
-        par_rows(&mut v, n, 7, 1, |s, c| {
-            assert_eq!(s % n, 0);
-            assert_eq!(c.len() % n, 0);
-            c.fill(s);
-        });
+        for split in SPLITS {
+            for rows in [1usize, 3, 50, 97] {
+                let n = 13;
+                let mut v = vec![usize::MAX; n * rows];
+                par_rows_split(&mut v, n, 7, 1, split, |s, c| {
+                    assert_eq!(s % n, 0);
+                    assert_eq!(c.len() % n, 0);
+                    for (i, x) in c.iter_mut().enumerate() {
+                        *x = s + i;
+                    }
+                });
+                assert!(
+                    v.iter().enumerate().all(|(i, &x)| x == i),
+                    "{split:?} rows {rows}"
+                );
+            }
+        }
     }
 
     #[test]
