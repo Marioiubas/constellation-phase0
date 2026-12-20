@@ -1,0 +1,16 @@
+rep 0 M      39.8 tok/s  wall  16.59s p50 1.43s p95 1.86s split {'metal': 12, 'cpu': 0} load 4.7
+rep 0 C       8.7 tok/s  wall  74.21s p50 5.19s p95 10.62s split {'metal': 0, 'cpu': 12} load 4.4
+rep 0 MC     16.6 tok/s  wall  39.11s p50 2.96s p95 11.90s split {'metal': 10, 'cpu': 2} load 14.6
+rep 0 MM     23.6 tok/s  wall  27.97s p50 5.35s p95 5.47s split {'metal': 12, 'cpu': 0} load 30.8
+rep 0: MC vs best single -58.3%  MM vs M -40.7%  mismatches 0
+rep 1 C      19.1 tok/s  wall  34.01s p50 2.72s p95 3.95s split {'metal': 0, 'cpu': 12} load 25.6
+rep 1 MC     27.8 tok/s  wall  23.31s p50 2.40s p95 10.77s split {'metal': 9, 'cpu': 3} load 19.4
+rep 1 MM     34.5 tok/s  wall  19.13s p50 3.62s p95 3.79s split {'metal': 12, 'cpu': 0} load 16.6
+rep 1 M      31.3 tok/s  wall  21.09s p50 1.96s p95 2.11s split {'metal': 12, 'cpu': 0} load 12.7
+rep 1: MC vs best single -11.1%  MM vs M +10.2%  mismatches 0
+rep 2 MC     28.5 tok/s  wall  22.76s p50 2.41s p95 3.29s split {'metal': 9, 'cpu': 3} load 9.1
+rep 2 MM     33.9 tok/s  wall  19.51s p50 3.73s p95 3.86s split {'metal': 12, 'cpu': 0} load 9.6
+rep 2 M      31.8 tok/s  wall  20.82s p50 1.98s p95 2.08s split {'metal': 12, 'cpu': 0} load 7.4
+rep 2 C      23.1 tok/s  wall  28.07s p50 2.67s p95 2.94s split {'metal': 0, 'cpu': 12} load 5.9
+rep 2: MC vs best single -10.2%  MM vs M +6.7%  mismatches 0
+wrote results_runtime/x1_m4/x1_3b.json

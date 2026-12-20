@@ -1,0 +1,1591 @@
+{
+ "schema": "constellation.vector.x1_independent/v1",
+ "pilot": true,
+ "model": {
+  "path_basename": "qwen2.5-3b-instruct-q4_k_m.gguf",
+  "sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d"
+ },
+ "llama_cpp_python": "0.3.38",
+ "python": "3.14.7",
+ "machine": "arm64",
+ "macos": "26.5.2",
+ "protocol": {
+  "requests": 12,
+  "max_tokens": 64,
+  "reps": 3,
+  "configs": {
+   "M": [
+    "metal"
+   ],
+   "C": [
+    "cpu"
+   ],
+   "MC": [
+    "metal",
+    "cpu"
+   ],
+   "MM": [
+    "metal",
+    "metal"
+   ]
+  },
+  "decoding": "greedy temperature 0 top_k 1 seed 0, n_ctx 1024, reset per request"
+ },
+ "prompt_sha256": "6bd82328a72a0435492f66f65303af4db39577d63f15ceb9c1085e38e86b5878",
+ "reps": [
+  {
+   "rep": 0,
+   "order": [
+    "M",
+    "C",
+    "MC",
+    "MM"
+   ],
+   "runs": {
+    "M": {
+     "config": "M",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 1.7279280830407515,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      4.67041015625,
+      5.1123046875,
+      5.18359375
+     ],
+     "wall_s": 16.592335333989467,
+     "tokens": 661,
+     "throughput_tok_s": 39.83767123160408,
+     "latency_p50_s": 1.4331251455005258,
+     "latency_p95_s": 1.8649229170405306,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 1.2155318330042064,
+       "completion_tokens": 42,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength. This scattering causes the sky to appear blue during the day."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 1.4301002499996684,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 0.5568073749891482,
+       "completion_tokens": 23,
+       "text": " Dawn whispers to the sea,\nWhispers, then hushes the harbour,\nMorning breathes in stillness."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 1.429611291969195,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital city, to serve as the seat of government for the newly formed Commonwealth of Australia. The decision to choose Canberra was made by the Australian Parliament, which was concerned about the political and administrative advantages of having"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 1.4361500410013832,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 1.4300710409879684,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 1.438781208009459,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 1.6332098330021836,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 1.478871250001248,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations, lighting, and shading. Here are two key uses of linear algebra in computer graphics:\n\n1. **Transformation of 3D Objects**: Linear algebra is used to perform various transformations on 3D objects, such as translation, rotation"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 1.8649229170405306,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 2.021085500018671,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.6561754579888657,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "C": {
+     "config": "C",
+     "workers": [
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 3.236495958000887,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      4.37353515625,
+      5.0087890625,
+      5.1435546875
+     ],
+     "wall_s": 74.20603300002404,
+     "tokens": 649,
+     "throughput_tok_s": 8.745919620845246,
+     "latency_p50_s": 5.189637478499208,
+     "latency_p95_s": 10.622362833004445,
+     "per_backend_requests": {
+      "metal": 0,
+      "cpu": 12
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 10.622362833004445,
+       "completion_tokens": 30,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 1,
+       "seconds": 7.741927458031569,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle general-purpose tasks and is optimized for sequential processing, while a GPU (Graphics Processing Unit) is specialized for parallel processing and is optimized for handling graphical tasks.\n\n2. Architecture: CPUs have a single core or multiple cores arranged in a linear fashion"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 4.641765833017416,
+       "completion_tokens": 23,
+       "text": " A quiet harbour at dawn,\nWhispers of the tide's soft sigh,\nDawn's light on calm waters."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 3,
+       "seconds": 17.043919707997702,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital of Australia, to serve as the seat of government and the country's capital city. The decision to choose Canberra was made by the Australian Parliament, which was established in 1901 after the"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 6.960155500040855,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king two squares towards either adjacent rook and then capturing an opponent's pawn that is on the third square between the king and rook. The king must be safe (not under attack) and the squares between the king and rook must be unoccupied"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 5,
+       "seconds": 5.697737290989608,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 5.807981125020888,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 7,
+       "seconds": 4.681537666008808,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, light, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 3.505872667010408,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations and to solve problems related to 3D modeling and rendering. Here are two key uses of linear algebra in computer graphics:\n\n1. Transformation of 3D objects: Linear algebra is used to represent and apply transformations to 3D"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 9,
+       "seconds": 3.398752917011734,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 10,
+       "seconds": 2.9590115410392173,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis (tokenizing the source code), syntactic analysis (checking the correctness of the code structure), semantic analysis (verifying the code meaning"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 1.1409274169709533,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "MC": {
+     "config": "MC",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 1.333056207979098,
+       "n_threads": 5
+      },
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 2.0131326660048217,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      14.56201171875,
+      8.57177734375,
+      6.51611328125
+     ],
+     "wall_s": 39.11045970802661,
+     "tokens": 649,
+     "throughput_tok_s": 16.594026376703678,
+     "latency_p50_s": 2.9598036039969884,
+     "latency_p95_s": 11.899103250005282,
+     "per_backend_requests": {
+      "metal": 10,
+      "cpu": 2
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 11.899103250005282,
+       "completion_tokens": 30,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 3.3495551670202985,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 1.2621629580389708,
+       "completion_tokens": 23,
+       "text": " Dawn whispers to the sea,\nWhispers, then hushes the harbour,\nMorning breathes in stillness."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 2.6902385000139475,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital city, to serve as the seat of government for the newly formed Commonwealth of Australia. The decision to choose Canberra was made by the Australian Parliament, which was concerned about the political and administrative advantages of having"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 2.7577012080000713,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 2.7941492079989985,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 27.209843500051647,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 3.538489042024594,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 3.037595040979795,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations, lighting, and shading. Here are two key uses of linear algebra in computer graphics:\n\n1. **Transformation of 3D Objects**: Linear algebra is used to perform various transformations on 3D objects, such as translation, rotation"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 2.8820121670141816,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 3.0878760830382816,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 1.0589734579552896,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "MM": {
+     "config": "MM",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.6439195839921013,
+       "n_threads": 5
+      },
+      {
+       "name": "m1",
+       "backend": "metal",
+       "load_s": 0.6582550419843756,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      30.7724609375,
+      13.208984375,
+      8.29052734375
+     ],
+     "wall_s": 27.972623708017636,
+     "tokens": 661,
+     "throughput_tok_s": 23.63024673336385,
+     "latency_p50_s": 5.352129853999941,
+     "latency_p95_s": 5.4674161250004545,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 3.635651084012352,
+       "completion_tokens": 42,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength. This scattering causes the sky to appear blue during the day."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 4.933858208998572,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 2.2115786670474336,
+       "completion_tokens": 23,
+       "text": " Dawn whispers to the sea,\nWhispers, then hushes the harbour,\nMorning breathes in stillness."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 5.5707782919635065,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital city, to serve as the seat of government for the newly formed Commonwealth of Australia. The decision to choose Canberra was made by the Australian Parliament, which was concerned about the political and administrative advantages of having"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 5.4674161250004545,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 5.423526917002164,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 5.452835833013523,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 5.420089832972735,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 5.382297417032532,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations, lighting, and shading. Here are two key uses of linear algebra in computer graphics:\n\n1. **Transformation of 3D Objects**: Linear algebra is used to perform various transformations on 3D objects, such as translation, rotation"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 5.264027457975317,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 5.321962290967349,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 1.358890125004109,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    }
+   },
+   "mismatches_vs_same_backend_reference": [],
+   "gain_MC_over_best_single": -0.5834589255925361,
+   "gain_MM_over_M": -0.4068366447429921
+  },
+  {
+   "rep": 1,
+   "order": [
+    "C",
+    "MC",
+    "MM",
+    "M"
+   ],
+   "runs": {
+    "C": {
+     "config": "C",
+     "workers": [
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 3.4010059580323286,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      25.630859375,
+      13.66064453125,
+      8.625
+     ],
+     "wall_s": 34.01068299997132,
+     "tokens": 649,
+     "throughput_tok_s": 19.082239542221107,
+     "latency_p50_s": 2.7175446464680135,
+     "latency_p95_s": 3.950470125011634,
+     "per_backend_requests": {
+      "metal": 0,
+      "cpu": 12
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 3.8193568339920603,
+       "completion_tokens": 30,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 1,
+       "seconds": 4.078159250027966,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle general-purpose tasks and is optimized for sequential processing, while a GPU (Graphics Processing Unit) is specialized for parallel processing and is optimized for handling graphical tasks.\n\n2. Architecture: CPUs have a single core or multiple cores arranged in a linear fashion"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 1.739990875008516,
+       "completion_tokens": 23,
+       "text": " A quiet harbour at dawn,\nWhispers of the tide's soft sigh,\nDawn's light on calm waters."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 3,
+       "seconds": 3.950470125011634,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital of Australia, to serve as the seat of government and the country's capital city. The decision to choose Canberra was made by the Australian Parliament, which was established in 1901 after the"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 3.1954502079752274,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king two squares towards either adjacent rook and then capturing an opponent's pawn that is on the third square between the king and rook. The king must be safe (not under attack) and the squares between the king and rook must be unoccupied"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 5,
+       "seconds": 2.7550734160467982,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 2.7251412089681253,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 7,
+       "seconds": 2.68632683402393,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, light, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 2.7099480839679018,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations and to solve problems related to 3D modeling and rendering. Here are two key uses of linear algebra in computer graphics:\n\n1. Transformation of 3D objects: Linear algebra is used to represent and apply transformations to 3D"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 9,
+       "seconds": 2.6800842090160586,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 10,
+       "seconds": 2.7054635420208797,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis (tokenizing the source code), syntactic analysis (checking the correctness of the code structure), semantic analysis (verifying the code meaning"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 0.9632486250484362,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "MC": {
+     "config": "MC",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.47225416701985523,
+       "n_threads": 5
+      },
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 1.0600079579744488,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      19.4423828125,
+      13.505859375,
+      8.77490234375
+     ],
+     "wall_s": 23.306449834024534,
+     "tokens": 649,
+     "throughput_tok_s": 27.846368907397483,
+     "latency_p50_s": 2.4048857495072298,
+     "latency_p95_s": 10.770086499978788,
+     "per_backend_requests": {
+      "metal": 9,
+      "cpu": 3
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 1.625475125038065,
+       "completion_tokens": 30,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 2.5991307090152986,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 10.770086499978788,
+       "completion_tokens": 23,
+       "text": " A quiet harbour at dawn,\nWhispers of the tide's soft sigh,\nDawn's light on calm waters."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 2.4879005000111647,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital city, to serve as the seat of government for the newly formed Commonwealth of Australia. The decision to choose Canberra was made by the Australian Parliament, which was concerned about the political and administrative advantages of having"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 2.22886437503621,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 2.400901040993631,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 2.164585000020452,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 2.56120762496721,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 10.910300333052874,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations and to solve problems related to 3D modeling and rendering. Here are two key uses of linear algebra in computer graphics:\n\n1. Transformation of 3D objects: Linear algebra is used to represent and apply transformations to 3D"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 2.2308617499656975,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 2.4088704580208287,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.9037037909729406,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "MM": {
+     "config": "MM",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.27660625003045425,
+       "n_threads": 5
+      },
+      {
+       "name": "m1",
+       "backend": "metal",
+       "load_s": 0.28700645797653124,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      16.583984375,
+      13.29150390625,
+      8.83251953125
+     ],
+     "wall_s": 19.133193625020795,
+     "tokens": 661,
+     "throughput_tok_s": 34.547290585906126,
+     "latency_p50_s": 3.6230106459988747,
+     "latency_p95_s": 3.7855930420337245,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 2.1262320410460234,
+       "completion_tokens": 42,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength. This scattering causes the sky to appear blue during the day."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 3.5655350830056705,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 1.6160160420113243,
+       "completion_tokens": 23,
+       "text": " Dawn whispers to the sea,\nWhispers, then hushes the harbour,\nMorning breathes in stillness."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 3.672809250012506,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital city, to serve as the seat of government for the newly formed Commonwealth of Australia. The decision to choose Canberra was made by the Australian Parliament, which was concerned about the political and administrative advantages of having"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 3.7384962079813704,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 3.6925524580292404,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 3.647354374988936,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 3.807614207966253,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 3.7855930420337245,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations, lighting, and shading. Here are two key uses of linear algebra in computer graphics:\n\n1. **Transformation of 3D Objects**: Linear algebra is used to perform various transformations on 3D objects, such as translation, rotation"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 3.5214006250025705,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 3.5986669170088135,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.8724364999798127,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "M": {
+     "config": "M",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.2125766669632867,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      12.7333984375,
+      12.6240234375,
+      8.6962890625
+     ],
+     "wall_s": 21.09146799996961,
+     "tokens": 661,
+     "throughput_tok_s": 31.339686739725867,
+     "latency_p50_s": 1.9612317499995697,
+     "latency_p95_s": 2.1062582920421846,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 1.201741042023059,
+       "completion_tokens": 42,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength. This scattering causes the sky to appear blue during the day."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 2.1487875829916447,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 1.036162709002383,
+       "completion_tokens": 23,
+       "text": " Dawn whispers to the sea,\nWhispers, then hushes the harbour,\nMorning breathes in stillness."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 2.0497234169743024,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital city, to serve as the seat of government for the newly formed Commonwealth of Australia. The decision to choose Canberra was made by the Australian Parliament, which was concerned about the political and administrative advantages of having"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 1.9165362080093473,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 1.9606689999927767,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 1.9734368330100551,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 1.9359562920290045,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 1.9961154999909922,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations, lighting, and shading. Here are two key uses of linear algebra in computer graphics:\n\n1. **Transformation of 3D Objects**: Linear algebra is used to perform various transformations on 3D objects, such as translation, rotation"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 1.9617945000063628,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 2.1062582920421846,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.8023162499885075,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    }
+   },
+   "mismatches_vs_same_backend_reference": [],
+   "gain_MC_over_best_single": -0.11146626516532121,
+   "gain_MM_over_M": 0.10234958226670243
+  },
+  {
+   "rep": 2,
+   "order": [
+    "MC",
+    "MM",
+    "M",
+    "C"
+   ],
+   "runs": {
+    "MC": {
+     "config": "MC",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.24856079200981185,
+       "n_threads": 5
+      },
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 1.1545509170391597,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      9.1318359375,
+      11.78515625,
+      8.5068359375
+     ],
+     "wall_s": 22.759695166023448,
+     "tokens": 649,
+     "throughput_tok_s": 28.515320405910018,
+     "latency_p50_s": 2.414325416466454,
+     "latency_p95_s": 3.288318250037264,
+     "per_backend_requests": {
+      "metal": 9,
+      "cpu": 3
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 3.288318250037264,
+       "completion_tokens": 30,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 3.022813457995653,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 1.0313393749529496,
+       "completion_tokens": 23,
+       "text": " Dawn whispers to the sea,\nWhispers, then hushes the harbour,\nMorning breathes in stillness."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 3,
+       "seconds": 17.346182374982163,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital of Australia, to serve as the seat of government and the country's capital city. The decision to choose Canberra was made by the Australian Parliament, which was established in 1901 after the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 2.318047624954488,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 2.369959833973553,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 2.3119512499542907,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 2.4047474999679253,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 2.555143458012026,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations, lighting, and shading. Here are two key uses of linear algebra in computer graphics:\n\n1. **Transformation of 3D Objects**: Linear algebra is used to perform various transformations on 3D objects, such as translation, rotation"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 2.566300874983426,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 2.423903332964983,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 2.124441875028424,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "MM": {
+     "config": "MM",
+     "workers": [
+      {
+       "name": "m1",
+       "backend": "metal",
+       "load_s": 0.2997172920149751,
+       "n_threads": 5
+      },
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.3118422499974258,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      9.62255859375,
+      11.74462890625,
+      8.568359375
+     ],
+     "wall_s": 19.512979500053916,
+     "tokens": 661,
+     "throughput_tok_s": 33.87488825057053,
+     "latency_p50_s": 3.7339815415034536,
+     "latency_p95_s": 3.8583375409943983,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 2.1906203330145217,
+       "completion_tokens": 42,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength. This scattering causes the sky to appear blue during the day."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 3.492656957998406,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 1.5142149170278572,
+       "completion_tokens": 23,
+       "text": " Dawn whispers to the sea,\nWhispers, then hushes the harbour,\nMorning breathes in stillness."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 3.6635347499977797,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital city, to serve as the seat of government for the newly formed Commonwealth of Australia. The decision to choose Canberra was made by the Australian Parliament, which was concerned about the political and administrative advantages of having"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 3.711557917005848,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 3.8583375409943983,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 3.853600375005044,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 3.8087921669939533,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 3.756405166001059,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations, lighting, and shading. Here are two key uses of linear algebra in computer graphics:\n\n1. **Transformation of 3D Objects**: Linear algebra is used to perform various transformations on 3D objects, such as translation, rotation"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 3.911001208005473,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 3.8551893749972805,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.7776152500300668,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "M": {
+     "config": "M",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.2147929160273634,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      7.39013671875,
+      11.0966796875,
+      8.4091796875
+     ],
+     "wall_s": 20.81823020800948,
+     "tokens": 661,
+     "throughput_tok_s": 31.75101790092084,
+     "latency_p50_s": 1.9765665830054786,
+     "latency_p95_s": 2.0799025839660317,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 1.2736760420375504,
+       "completion_tokens": 42,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength. This scattering causes the sky to appear blue during the day."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 2.0801407499820925,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle a wide range of tasks, including complex calculations, data processing, and control of other components in a computer. On the other hand, a GPU (Graphics Processing Unit) is specifically designed to handle graphical processing and rendering tasks, such as rendering"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 0.7697217499953695,
+       "completion_tokens": 23,
+       "text": " Dawn whispers to the sea,\nWhispers, then hushes the harbour,\nMorning breathes in stillness."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 1.9567463749554008,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital city, to serve as the seat of government for the newly formed Commonwealth of Australia. The decision to choose Canberra was made by the Australian Parliament, which was concerned about the political and administrative advantages of having"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 2.005606208986137,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king and either the rook on the same side of the board to the opposite side. The rules are as follows:\n\n1. The king must be in its original square (not moved before).\n2. The king must not be in check.\n3."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 2.0799025839660317,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 1.9218952500377782,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 2.0606905840104446,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, sunlight, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 1.968620166007895,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations, lighting, and shading. Here are two key uses of linear algebra in computer graphics:\n\n1. **Transformation of 3D Objects**: Linear algebra is used to perform various transformations on 3D objects, such as translation, rotation"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 1.9845130000030622,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 2.03667816700181,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis, syntactic analysis, semantic analysis, and code generation. During lexical analysis, the compiler breaks the source code into tokens, which are"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.6784666669555008,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    },
+    "C": {
+     "config": "C",
+     "workers": [
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 0.838504416984506,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      5.93896484375,
+      10.447265625,
+      8.25146484375
+     ],
+     "wall_s": 28.070157708018087,
+     "tokens": 649,
+     "throughput_tok_s": 23.12063960419491,
+     "latency_p50_s": 2.673930687480606,
+     "latency_p95_s": 2.9382713329978287,
+     "per_backend_requests": {
+      "metal": 0,
+      "cpu": 12
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 1.1677523750113323,
+       "completion_tokens": 30,
+       "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions and blue light is scattered more than other colors due to its shorter wavelength."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 1,
+       "seconds": 3.148200249997899,
+       "completion_tokens": 64,
+       "text": " 1. Purpose: A CPU (Central Processing Unit) is designed to handle general-purpose tasks and is optimized for sequential processing, while a GPU (Graphics Processing Unit) is specialized for parallel processing and is optimized for handling graphical tasks.\n\n2. Architecture: CPUs have a single core or multiple cores arranged in a linear fashion"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 1.0977014169911854,
+       "completion_tokens": 23,
+       "text": " A quiet harbour at dawn,\nWhispers of the tide's soft sigh,\nDawn's light on calm waters."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 3,
+       "seconds": 2.6935530829941854,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen in 1908 as the site for the new federal capital of Australia, to serve as the seat of government and the country's capital city. The decision to choose Canberra was made by the Australian Parliament, which was established in 1901 after the"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 2.9382713329978287,
+       "completion_tokens": 64,
+       "text": " In chess, castling is a special move that involves moving the king two squares towards either adjacent rook and then capturing an opponent's pawn that is on the third square between the king and rook. The king must be safe (not under attack) and the squares between the king and rook must be unoccupied"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 5,
+       "seconds": 2.7467749170027673,
+       "completion_tokens": 64,
+       "text": " Ingredients:\n- 2 medium-sized tomatoes\n- 1/4 cup of butter\n- 1/4 cup of flour\n- 1/2 cup of milk\n- 1/2 teaspoon of salt\n- 1/4 teaspoon of black pepper\n- 1/4 teaspoon of dried th"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 2.678101625002455,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that allows you to store and retrieve data quickly. It works by using a special function, called a hash function, to convert the data you want to store into a unique number, which is then used to determine where in the hash table the data should be stored. This allows for very"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 7,
+       "seconds": 2.6477255409699865,
+       "completion_tokens": 64,
+       "text": " Leaves change colour in autumn due to a combination of factors, including changes in temperature, light, and the chemical composition of the leaves. Here's a step-by-step explanation:\n\n1. **Changes in Temperature**: As autumn approaches, the days become shorter and the nights get colder. This change in temperature triggers a series of"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 2.685734667000361,
+       "completion_tokens": 64,
+       "text": " Linear algebra is a fundamental tool in computer graphics, used to represent and manipulate geometric transformations and to solve problems related to 3D modeling and rendering. Here are two key uses of linear algebra in computer graphics:\n\n1. Transformation of 3D objects: Linear algebra is used to represent and apply transformations to 3D"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 9,
+       "seconds": 2.6406607079552487,
+       "completion_tokens": 64,
+       "text": " Latency and bandwidth are two important concepts in networking and data transmission. Here's a detailed explanation of each:\n\n1. Latency:\nLatency refers to the time it takes for a data packet to travel from one point to another in a network. It is the delay or lag experienced by a user when sending or receiving"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 10,
+       "seconds": 2.6697597499587573,
+       "completion_tokens": 64,
+       "text": " A compiler is a software tool that translates source code written in a high-level programming language into machine code that can be executed by a computer. It performs several critical tasks, including lexical analysis (tokenizing the source code), syntactic analysis (checking the correctness of the code structure), semantic analysis (verifying the code meaning"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 0.9542549999896437,
+       "completion_tokens": 20,
+       "text": " 1. Sweet Treats Bakery\n2. Flour and Sugar\n3. The Cakery"
+      }
+     ]
+    }
+   },
+   "mismatches_vs_same_backend_reference": [],
+   "gain_MC_over_best_single": -0.10190846495403161,
+   "gain_MM_over_M": 0.06689140978967134
+  }
+ ]
+}

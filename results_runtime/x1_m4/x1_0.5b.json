@@ -1,0 +1,1591 @@
+{
+ "schema": "constellation.vector.x1_independent/v1",
+ "pilot": true,
+ "model": {
+  "path_basename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+ },
+ "llama_cpp_python": "0.3.38",
+ "python": "3.14.7",
+ "machine": "arm64",
+ "macos": "26.5.2",
+ "protocol": {
+  "requests": 12,
+  "max_tokens": 64,
+  "reps": 3,
+  "configs": {
+   "M": [
+    "metal"
+   ],
+   "C": [
+    "cpu"
+   ],
+   "MC": [
+    "metal",
+    "cpu"
+   ],
+   "MM": [
+    "metal",
+    "metal"
+   ]
+  },
+  "decoding": "greedy temperature 0 top_k 1 seed 0, n_ctx 1024, reset per request"
+ },
+ "prompt_sha256": "6bd82328a72a0435492f66f65303af4db39577d63f15ceb9c1085e38e86b5878",
+ "reps": [
+  {
+   "rep": 0,
+   "order": [
+    "M",
+    "C",
+    "MC",
+    "MM"
+   ],
+   "runs": {
+    "M": {
+     "config": "M",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.13719416601816192,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.38330078125,
+      5.0791015625,
+      5.18212890625
+     ],
+     "wall_s": 6.424978374969214,
+     "tokens": 768,
+     "throughput_tok_s": 119.53347625137803,
+     "latency_p50_s": 0.47924356249859557,
+     "latency_p95_s": 0.6724093330558389,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 0.48275466699851677,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the characteristic blue color of the sky."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.45747599995229393,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 0.47573245799867436,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent harbour at dawn,\nWhispers of the morning breeze. \n\nI want to add more details to make it more vivid. Here's an updated version:\n\nA quiet harbour at dawn,\nWhispers of the morning breeze,\nSilent waves roll. \n\nThe sun's first rays peek through,\n"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.6123516670195386,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 0.537623041018378,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.5577351250103675,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 0.8928255829960108,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in an array of buckets, where each bucket is a linked list. The key is hashed to find the appropriate bucket, and the value is stored in the bucket. When a key is accessed, the hash function is used to find the appropriate bucket, and the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 0.6724093330558389,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, they are no longer able to produce enough chlorophyll"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 0.43559549999190494,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used in 3D modeling to create and manipulate 3D objects. It is used to calculate the position, orientation, and scale of objects, as well as to perform transformations such as rotation and translation. 2. 3D animation: Linear algebra is"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 0.4351556669571437,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 0.43632345902733505,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that help"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.42802308400860056,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "C": {
+     "config": "C",
+     "workers": [
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 0.21411845803959295,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.2724609375,
+      5.02783203125,
+      5.1630859375
+     ],
+     "wall_s": 5.594182208995335,
+     "tokens": 768,
+     "throughput_tok_s": 137.28548182879547,
+     "latency_p50_s": 0.45182770848623477,
+     "latency_p95_s": 0.4547162079834379,
+     "per_backend_requests": {
+      "metal": 0,
+      "cpu": 12
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 0.4508040000218898,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the atmosphere, such as water vapor and nitrogen oxides. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 1,
+       "seconds": 0.4447763749631122,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data and performing calculations. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 0.45322108297841623,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent, the sky is a canvas of blue,\nMorning light dances on the water. \n\nI want to add more details to make it more vivid. The harbour is a small, tranquil place,\nThe waves are a gentle embrace,\nThe sky is a canvas of blue. \n\nThe harbour is"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 3,
+       "seconds": 0.45153954200213775,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 0.45246775000123307,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 5,
+       "seconds": 0.4465200420236215,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4-5 tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 0.4521158749703318,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in a table-like structure, where the key is hashed to a hash code and the value is stored at the corresponding hash code. The hash code is a unique integer that is generated by taking the key and performing a series of mathematical operations, such as multiplication,"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 7,
+       "seconds": 0.4440371250384487,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, the chlorophyll is being used up by the tree"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 0.4527804160024971,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used to create 3D models by transforming and manipulating 3D objects. This is done using matrices and vectors to represent 3D objects and their transformations. 2. 3D animation: Linear algebra is used to create 3D animations by manipulating"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 9,
+       "seconds": 0.6421849170001224,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 10,
+       "seconds": 0.4547162079834379,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that are"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 0.44815237500006333,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "MC": {
+     "config": "MC",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.15300983400084078,
+       "n_threads": 5
+      },
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 0.20359091699356213,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.49072265625,
+      5.0439453125,
+      5.16796875
+     ],
+     "wall_s": 3.4450315829599276,
+     "tokens": 768,
+     "throughput_tok_s": 222.9297414278403,
+     "latency_p50_s": 0.5652755629853345,
+     "latency_p95_s": 0.5763706670259126,
+     "per_backend_requests": {
+      "metal": 6,
+      "cpu": 6
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 0.5646476660040207,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the atmosphere, such as water vapor and nitrogen oxides. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.6396190000232309,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 0.5636987499892712,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent, the sky is a canvas of blue,\nMorning light dances on the water. \n\nI want to add more details to make it more vivid. The harbour is a small, tranquil place,\nThe waves are a gentle embrace,\nThe sky is a canvas of blue. \n\nThe harbour is"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.5652049590134993,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 0.5741824579890817,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.5613592499867082,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 0.5673786249826662,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in a table-like structure, where the key is hashed to a hash code and the value is stored at the corresponding hash code. The hash code is a unique integer that is generated by taking the key and performing a series of mathematical operations, such as multiplication,"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 0.5676071250345558,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, they are no longer able to produce enough chlorophyll"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 0.5653461669571698,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used to create 3D models by transforming and manipulating 3D objects. This is done using matrices and vectors to represent 3D objects and their transformations. 2. 3D animation: Linear algebra is used to create 3D animations by manipulating"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 0.5647109580459073,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 10,
+       "seconds": 0.5763706670259126,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that are"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.5457495410228148,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "MM": {
+     "config": "MM",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.15591554198181257,
+       "n_threads": 5
+      },
+      {
+       "name": "m1",
+       "backend": "metal",
+       "load_s": 0.16257766704075038,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.771484375,
+      5.076171875,
+      5.17822265625
+     ],
+     "wall_s": 4.28532050002832,
+     "tokens": 768,
+     "throughput_tok_s": 179.2164670051924,
+     "latency_p50_s": 0.6987361874780618,
+     "latency_p95_s": 0.7059952499694191,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 0.7058983340393752,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the characteristic blue color of the sky."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.7059952499694191,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 0.6988676670007408,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent harbour at dawn,\nWhispers of the morning breeze. \n\nI want to add more details to make it more vivid. Here's an updated version:\n\nA quiet harbour at dawn,\nWhispers of the morning breeze,\nSilent waves roll. \n\nThe sun's first rays peek through,\n"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.6986757909762673,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 0.699119166994933,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.6987965839798562,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 0.5724874169682153,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in an array of buckets, where each bucket is a linked list. The key is hashed to find the appropriate bucket, and the value is stored in the bucket. When a key is accessed, the hash function is used to find the appropriate bucket, and the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 0.8963893329491839,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, they are no longer able to produce enough chlorophyll"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 0.6917784999823198,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used in 3D modeling to create and manipulate 3D objects. It is used to calculate the position, orientation, and scale of objects, as well as to perform transformations such as rotation and translation. 2. 3D animation: Linear algebra is"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 0.6940154999610968,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 0.6944542079581879,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that help"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.5906134590040892,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    }
+   },
+   "mismatches_vs_same_backend_reference": [],
+   "gain_MC_over_best_single": 0.62384061634317,
+   "gain_MM_over_M": 0.4992993814410742
+  },
+  {
+   "rep": 1,
+   "order": [
+    "C",
+    "MC",
+    "MM",
+    "M"
+   ],
+   "runs": {
+    "C": {
+     "config": "C",
+     "workers": [
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 0.18727812502766028,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.62939453125,
+      5.02490234375,
+      5.1591796875
+     ],
+     "wall_s": 5.857009916973766,
+     "tokens": 768,
+     "throughput_tok_s": 131.12492737536883,
+     "latency_p50_s": 0.4660136039892677,
+     "latency_p95_s": 0.49672183400252834,
+     "per_backend_requests": {
+      "metal": 0,
+      "cpu": 12
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 0.4554753749980591,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the atmosphere, such as water vapor and nitrogen oxides. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 1,
+       "seconds": 0.459805583988782,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data and performing calculations. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 0.45997412502765656,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent, the sky is a canvas of blue,\nMorning light dances on the water. \n\nI want to add more details to make it more vivid. The harbour is a small, tranquil place,\nThe waves are a gentle embrace,\nThe sky is a canvas of blue. \n\nThe harbour is"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 3,
+       "seconds": 0.4680317079764791,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 0.4611079579917714,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 5,
+       "seconds": 0.46603833296103403,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4-5 tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 0.49672183400252834,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in a table-like structure, where the key is hashed to a hash code and the value is stored at the corresponding hash code. The hash code is a unique integer that is generated by taking the key and performing a series of mathematical operations, such as multiplication,"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 7,
+       "seconds": 0.45740683301119134,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, the chlorophyll is being used up by the tree"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 0.7135406250017695,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used to create 3D models by transforming and manipulating 3D objects. This is done using matrices and vectors to represent 3D objects and their transformations. 2. 3D animation: Linear algebra is used to create 3D animations by manipulating"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 9,
+       "seconds": 0.46607166598550975,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 10,
+       "seconds": 0.4859473750111647,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that are"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 0.4659888750175014,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "MC": {
+     "config": "MC",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.17604612500872463,
+       "n_threads": 5
+      },
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 0.23093287501251325,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.81884765625,
+      5.041015625,
+      5.1640625
+     ],
+     "wall_s": 3.5980957919964567,
+     "tokens": 768,
+     "throughput_tok_s": 213.4462350080635,
+     "latency_p50_s": 0.5830473959795199,
+     "latency_p95_s": 0.6400090830284171,
+     "per_backend_requests": {
+      "metal": 6,
+      "cpu": 6
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 0.5606813330086879,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the atmosphere, such as water vapor and nitrogen oxides. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.647332250024192,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 0.5838285840000026,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent, the sky is a canvas of blue,\nMorning light dances on the water. \n\nI want to add more details to make it more vivid. The harbour is a small, tranquil place,\nThe waves are a gentle embrace,\nThe sky is a canvas of blue. \n\nThe harbour is"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.5731006659916602,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 0.5880449170363136,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.5822662079590373,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 0.5943921250291169,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in a table-like structure, where the key is hashed to a hash code and the value is stored at the corresponding hash code. The hash code is a unique integer that is generated by taking the key and performing a series of mathematical operations, such as multiplication,"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 0.5743537920061499,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, they are no longer able to produce enough chlorophyll"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 0.630635708977934,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used to create 3D models by transforming and manipulating 3D objects. This is done using matrices and vectors to represent 3D objects and their transformations. 2. 3D animation: Linear algebra is used to create 3D animations by manipulating"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 0.5706799579784274,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 0.5751119170454331,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that help"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 0.6400090830284171,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "MM": {
+     "config": "MM",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.17288220900809392,
+       "n_threads": 5
+      },
+      {
+       "name": "m1",
+       "backend": "metal",
+       "load_s": 0.17353137501049787,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.7529296875,
+      5.0068359375,
+      5.1513671875
+     ],
+     "wall_s": 4.875647958018817,
+     "tokens": 768,
+     "throughput_tok_s": 157.51752518081125,
+     "latency_p50_s": 0.8175514580216259,
+     "latency_p95_s": 0.8425924589973874,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 0.7681812079972588,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the characteristic blue color of the sky."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.7679149170289747,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 0.8408362910267897,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent harbour at dawn,\nWhispers of the morning breeze. \n\nI want to add more details to make it more vivid. Here's an updated version:\n\nA quiet harbour at dawn,\nWhispers of the morning breeze,\nSilent waves roll. \n\nThe sun's first rays peek through,\n"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.84085049998248,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 0.7879727919935249,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.7875735000125133,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 0.8263915830175392,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in an array of buckets, where each bucket is a linked list. The key is hashed to find the appropriate bucket, and the value is stored in the bucket. When a key is accessed, the hash function is used to find the appropriate bucket, and the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 0.8260473750415258,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, they are no longer able to produce enough chlorophyll"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 0.8429332080413587,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used in 3D modeling to create and manipulate 3D objects. It is used to calculate the position, orientation, and scale of objects, as well as to perform transformations such as rotation and translation. 2. 3D animation: Linear algebra is"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 0.8425924589973874,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 0.8090555410017259,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that help"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.8086887500248849,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "M": {
+     "config": "M",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.13444737496320158,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.5322265625,
+      4.93994140625,
+      5.126953125
+     ],
+     "wall_s": 5.201699917030055,
+     "tokens": 768,
+     "throughput_tok_s": 147.64404180364457,
+     "latency_p50_s": 0.43466075000469573,
+     "latency_p95_s": 0.43532458296976984,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 0.43422525003552437,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the characteristic blue color of the sky."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.42962745897239074,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 0.43477187503594905,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent harbour at dawn,\nWhispers of the morning breeze. \n\nI want to add more details to make it more vivid. Here's an updated version:\n\nA quiet harbour at dawn,\nWhispers of the morning breeze,\nSilent waves roll. \n\nThe sun's first rays peek through,\n"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.43179800000507385,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 0.42837208398850635,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.43532458296976984,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 0.4351894169813022,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in an array of buckets, where each bucket is a linked list. The key is hashed to find the appropriate bucket, and the value is stored in the bucket. When a key is accessed, the hash function is used to find the appropriate bucket, and the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 0.4313649170217104,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, they are no longer able to produce enough chlorophyll"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 0.435526666988153,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used in 3D modeling to create and manipulate 3D objects. It is used to calculate the position, orientation, and scale of objects, as well as to perform transformations such as rotation and translation. 2. 3D animation: Linear algebra is"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 0.435232707997784,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 0.4345496249734424,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that help"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.43497629201738164,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    }
+   },
+   "mismatches_vs_same_backend_reference": [],
+   "gain_MC_over_best_single": 0.44568133194247617,
+   "gain_MM_over_M": 0.06687356466641337
+  },
+  {
+   "rep": 2,
+   "order": [
+    "MC",
+    "MM",
+    "M",
+    "C"
+   ],
+   "runs": {
+    "MC": {
+     "config": "MC",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.15271425002720207,
+       "n_threads": 5
+      },
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 0.20657812501303852,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      3.3291015625,
+      4.87451171875,
+      5.1025390625
+     ],
+     "wall_s": 3.8586124579887837,
+     "tokens": 768,
+     "throughput_tok_s": 199.03527715252932,
+     "latency_p50_s": 0.5845182919874787,
+     "latency_p95_s": 0.6317726660054177,
+     "per_backend_requests": {
+      "metal": 6,
+      "cpu": 6
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 0.5566771250450984,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the atmosphere, such as water vapor and nitrogen oxides. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.6317726660054177,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 0.5852375000249594,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent, the sky is a canvas of blue,\nMorning light dances on the water. \n\nI want to add more details to make it more vivid. The harbour is a small, tranquil place,\nThe waves are a gentle embrace,\nThe sky is a canvas of blue. \n\nThe harbour is"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.584109166986309,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 0.9325624160119332,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.5576099170139059,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 0.5725077080423944,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in an array of buckets, where each bucket is a linked list. The key is hashed to find the appropriate bucket, and the value is stored in the bucket. When a key is accessed, the hash function is used to find the appropriate bucket, and the"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 7,
+       "seconds": 0.6225579170277342,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, the chlorophyll is being used up by the tree"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 0.5849274169886485,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used in 3D modeling to create and manipulate 3D objects. It is used to calculate the position, orientation, and scale of objects, as well as to perform transformations such as rotation and translation. 2. 3D animation: Linear algebra is"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 9,
+       "seconds": 0.6265766249853186,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 0.5740220840089023,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that help"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 0.5343595829908736,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "MM": {
+     "config": "MM",
+     "workers": [
+      {
+       "name": "m1",
+       "backend": "metal",
+       "load_s": 0.1694188339752145,
+       "n_threads": 5
+      },
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.1700940000009723,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      5.14453125,
+      5.22509765625,
+      5.224609375
+     ],
+     "wall_s": 4.238886041974183,
+     "tokens": 768,
+     "throughput_tok_s": 181.17967607412209,
+     "latency_p50_s": 0.7007496255100705,
+     "latency_p95_s": 0.7229665420018137,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 0.7173280419665389,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the characteristic blue color of the sky."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.7172066670027561,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 0.6988505420158617,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent harbour at dawn,\nWhispers of the morning breeze. \n\nI want to add more details to make it more vivid. Here's an updated version:\n\nA quiet harbour at dawn,\nWhispers of the morning breeze,\nSilent waves roll. \n\nThe sun's first rays peek through,\n"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.6986115420004353,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 0.6986625420395285,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.6987579580163583,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 0.7230697089689784,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in an array of buckets, where each bucket is a linked list. The key is hashed to find the appropriate bucket, and the value is stored in the bucket. When a key is accessed, the hash function is used to find the appropriate bucket, and the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 0.7229665420018137,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, they are no longer able to produce enough chlorophyll"
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 0.6980500420322642,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used in 3D modeling to create and manipulate 3D objects. It is used to calculate the position, orientation, and scale of objects, as well as to perform transformations such as rotation and translation. 2. 3D animation: Linear algebra is"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 0.6979905409971252,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "m1",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 0.7027772500296123,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that help"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.7026487090042792,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "M": {
+     "config": "M",
+     "workers": [
+      {
+       "name": "m0",
+       "backend": "metal",
+       "load_s": 0.1589867080328986,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      5.052734375,
+      5.20458984375,
+      5.21728515625
+     ],
+     "wall_s": 5.345358791004401,
+     "tokens": 768,
+     "throughput_tok_s": 143.67604309227139,
+     "latency_p50_s": 0.4308045619982295,
+     "latency_p95_s": 0.4408534999820404,
+     "per_backend_requests": {
+      "metal": 12,
+      "cpu": 0
+     },
+     "requests": [
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 0,
+       "seconds": 0.4408534999820404,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the Earth's atmosphere. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the characteristic blue color of the sky."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 1,
+       "seconds": 0.43152358301449567,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers the computer and"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 2,
+       "seconds": 0.43314754095626995,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent harbour at dawn,\nWhispers of the morning breeze. \n\nI want to add more details to make it more vivid. Here's an updated version:\n\nA quiet harbour at dawn,\nWhispers of the morning breeze,\nSilent waves roll. \n\nThe sun's first rays peek through,\n"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 3,
+       "seconds": 0.43114495801273733,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 4,
+       "seconds": 0.4302896670415066,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 5,
+       "seconds": 0.4304641659837216,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4 cups fresh tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 6,
+       "seconds": 0.43027533299755305,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in an array of buckets, where each bucket is a linked list. The key is hashed to find the appropriate bucket, and the value is stored in the bucket. When a key is accessed, the hash function is used to find the appropriate bucket, and the"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 7,
+       "seconds": 0.4283675839542411,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, they are no longer able to produce enough chlorophyll"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 8,
+       "seconds": 0.43027241702657193,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used in 3D modeling to create and manipulate 3D objects. It is used to calculate the position, orientation, and scale of objects, as well as to perform transformations such as rotation and translation. 2. 3D animation: Linear algebra is"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 9,
+       "seconds": 0.4303007090347819,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 10,
+       "seconds": 0.4340597499976866,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that help"
+      },
+      {
+       "worker": "m0",
+       "backend": "metal",
+       "request": 11,
+       "seconds": 0.5937871250207536,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    },
+    "C": {
+     "config": "C",
+     "workers": [
+      {
+       "name": "c0",
+       "backend": "cpu",
+       "load_s": 0.18507412500912324,
+       "n_threads": 5
+      }
+     ],
+     "load_avg_at_start": [
+      4.80810546875,
+      5.1513671875,
+      5.1982421875
+     ],
+     "wall_s": 5.688458500022534,
+     "tokens": 768,
+     "throughput_tok_s": 135.01021410228407,
+     "latency_p50_s": 0.47138393751811236,
+     "latency_p95_s": 0.4904952500364743,
+     "per_backend_requests": {
+      "metal": 0,
+      "cpu": 12
+     },
+     "requests": [
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 0,
+       "seconds": 0.4658531249733642,
+       "completion_tokens": 64,
+       "text": " The sky appears blue because of the scattering of sunlight by tiny particles in the atmosphere, such as water vapor and nitrogen oxides. This scattering causes the blue light to be scattered in all directions, while the other colors are scattered more in the same direction. This phenomenon is known as Rayleigh scattering and is responsible for the"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 1,
+       "seconds": 0.4904952500364743,
+       "completion_tokens": 64,
+       "text": " A CPU and a GPU are two different types of computing devices that are used for processing data and performing calculations. Here are three differences between a CPU and a GPU:\n\n1. Processing power: The CPU is the main component of a computer and is responsible for executing instructions and performing calculations. It is the primary component that powers"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 2,
+       "seconds": 0.4726059169624932,
+       "completion_tokens": 64,
+       "text": " The waves gently roll,\nSilent, the sky is a canvas of blue,\nMorning light dances on the water. \n\nI want to add more details to make it more vivid. The harbour is a small, tranquil place,\nThe waves are a gentle embrace,\nThe sky is a canvas of blue. \n\nThe harbour is"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 3,
+       "seconds": 0.49570070899790153,
+       "completion_tokens": 64,
+       "text": " The capital of Australia is Canberra. It was chosen because it was the capital of the British Empire and was the most important city in the world at the time. The British Empire was a vast and complex empire that stretched across much of the world, and Canberra was chosen as the capital because it was the most important city in"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 4,
+       "seconds": 0.47220995801035315,
+       "completion_tokens": 64,
+       "text": " Castling is a move in chess where a king moves to a new square on the chessboard. The king can move to a new square on the chessboard by moving to a square on the same rank and file as the target square, or by moving to a square on the same rank or file as the target square"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 5,
+       "seconds": 0.469017791969236,
+       "completion_tokens": 64,
+       "text": " Here's a simple recipe for a tomato soup:\n\nIngredients:\n- 1 large onion, chopped\n- 2 cloves garlic, minced\n- 4-5 tomatoes, chopped\n- 2 cups vegetable broth\n- 1 teaspoon dried thyme\n- 1 teaspoon dried rosemary\n- 1 teaspoon"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 6,
+       "seconds": 0.47253400000045076,
+       "completion_tokens": 64,
+       "text": " A hash table is a data structure that stores key-value pairs in a table-like structure, where the key is hashed to a hash code and the value is stored at the corresponding hash code. The hash code is a unique integer that is generated by taking the key and performing a series of mathematical operations, such as multiplication,"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 7,
+       "seconds": 0.4647429999895394,
+       "completion_tokens": 64,
+       "text": " The leaves of a tree change colour in autumn because they are producing a chemical called chlorophyll. Chlorophyll is a green pigment that helps the tree photosynthesize, or produce its own food. As the temperature drops and the leaves start to turn yellow, the chlorophyll is being used up by the tree"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 8,
+       "seconds": 0.4705579170258716,
+       "completion_tokens": 64,
+       "text": " 1. 3D modeling: Linear algebra is used to create 3D models by transforming and manipulating 3D objects. This is done using matrices and vectors to represent 3D objects and their transformations. 2. 3D animation: Linear algebra is used to create 3D animations by manipulating"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 9,
+       "seconds": 0.46827787498477846,
+       "completion_tokens": 64,
+       "text": " Latency refers to the time it takes for a signal to travel from the source to the destination, while bandwidth refers to the maximum amount of data that can be transmitted over a given time period. Latency is typically measured in milliseconds or seconds, while bandwidth is typically measured in bits per second or gigabytes per second."
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 10,
+       "seconds": 0.4699114160030149,
+       "completion_tokens": 64,
+       "text": " A compiler translates a high-level programming language into machine code that can be executed by a computer. It does this by taking the source code written in the high-level language and converting it into a sequence of machine instructions that can be executed by the computer's processor. The compiler also includes a set of rules and optimizations that are"
+      },
+      {
+       "worker": "c0",
+       "backend": "cpu",
+       "request": 11,
+       "seconds": 0.475590625021141,
+       "completion_tokens": 64,
+       "text": " 1. Sweet Treats\n2. Biscuit Bistro\n3. Sweet Sweets Shoppe\n4. Sweet Treats Bakery\n5. Biscuit Bistro Bakery\n6. Sweet Sweets Shoppe Bakery\n7. Sweet Treats Bakery\n8. Biscuit Bistro Bakery\n"
+      }
+     ]
+    }
+   },
+   "mismatches_vs_same_backend_reference": [],
+   "gain_MC_over_best_single": 0.38530594849904953,
+   "gain_MM_over_M": 0.26102913314340914
+  }
+ ]
+}
