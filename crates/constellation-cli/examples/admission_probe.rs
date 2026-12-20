@@ -167,8 +167,11 @@ fn main() -> Result<()> {
         repeats: 3,
         ..CalibrationOptions::default()
     };
+    // Idle-CPU timings are bimodal on M4: cold calibration needs more
+    // samples per size than warm.
     rt.calibrate(&CalibrationOptions {
         cold_gap_ms: cx.cold.as_millis() as u32,
+        repeats: env("COLD_REPEATS", 9) as u32,
         ..base.clone()
     })?;
     rt.calibrate(&CalibrationOptions {

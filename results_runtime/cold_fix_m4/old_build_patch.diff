@@ -1,0 +1,16 @@
+diff --git a/crates/constellation-cli/examples/admission_probe.rs b/crates/constellation-cli/examples/admission_probe.rs
+index ea69ef8..cdc4552 100644
+--- a/crates/constellation-cli/examples/admission_probe.rs
++++ b/crates/constellation-cli/examples/admission_probe.rs
+@@ -167,8 +167,11 @@ fn main() -> Result<()> {
+         repeats: 3,
+         ..CalibrationOptions::default()
+     };
++    // Idle-CPU timings are bimodal on M4: cold calibration needs more
++    // samples per size than warm.
+     rt.calibrate(&CalibrationOptions {
+         cold_gap_ms: cx.cold.as_millis() as u32,
++        repeats: env("COLD_REPEATS", 9) as u32,
+         ..base.clone()
+     })?;
+     rt.calibrate(&CalibrationOptions {

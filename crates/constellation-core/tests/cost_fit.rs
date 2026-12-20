@@ -177,14 +177,27 @@ mod size_table {
     }
 
     #[test]
-    fn median_resists_outlier_spikes() {
+    fn trimmed_mean_resists_outlier_spikes() {
         let mut t = SizeTable::default();
         for i in 0..10 {
             t.add(1e6, if i == 3 { 4e-3 } else { 1e-3 });
         }
         let (m, sd) = t.predict(1e6, None).unwrap();
-        assert!(rel_err(m, 1e-3) < 1e-9, "median {m}");
-        assert!(sd < 1e-9, "MAD spread {sd}");
+        assert!(rel_err(m, 1e-3) < 1e-9, "trimmed mean {m}");
+        assert!(sd < 1e-9, "spread {sd}");
+    }
+
+    #[test]
+    fn bimodal_samples_give_the_expected_time_and_a_wide_spread() {
+        // Idle-CPU matmul on M4: either ~2 ms or ~8 ms. 6 slow, 4 fast:
+        // the median says 8 ms; the expected time is 5.6 ms.
+        let mut t = SizeTable::default();
+        for i in 0..10 {
+            t.add(1e6, if i % 5 < 2 { 2e-3 } else { 8e-3 });
+        }
+        let (m, sd) = t.predict(1e6, None).unwrap();
+        assert!((4.5e-3..7e-3).contains(&m), "mean {m}");
+        assert!(sd > 0.3, "spread {sd}");
     }
 
     #[test]

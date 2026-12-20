@@ -8,10 +8,14 @@
 //!
 //! Samples are bucketed on a log grid (`BUCKETS_PER_OCTAVE` per doubling of
 //! the work feature). Each bucket keeps its most recent `KEEP` durations;
-//! the bucket value is their median (robust to the outlier spikes seen on
-//! GPU timings), and the log-space MAD gives a relative spread. Prediction:
+//! the bucket value is their 20%-trimmed mean (robust to the outlier spikes
+//! seen on GPU timings, and the expected duration when the distribution is
+//! bimodal, as idle-CPU timings on M4 are: ~2 ms or ~8 ms for one 512^3
+//! matmul; a median there follows whichever mode has the majority). The
+//! relative spread is the larger of the log-space MAD and the trimmed
+//! samples' coefficient of variation. Prediction:
 //! * inside the measured range: linear interpolation in work between the
-//!   neighbouring buckets' medians;
+//!   neighbouring buckets' values;
 //! * above it: linear continuation from the largest bucket with the slope
 //!   supplied by the caller (the global fit), else proportional scaling;
 //! * below it: the smallest bucket's value (launch floor; time does not
@@ -24,6 +28,8 @@ use std::collections::{BTreeMap, VecDeque};
 pub const BUCKETS_PER_OCTAVE: f64 = 4.0;
 /// Most recent samples kept per bucket.
 pub const KEEP: usize = 32;
+/// Fraction of a bucket's samples dropped at EACH end before averaging.
+pub const TRIM: f64 = 0.2;
 /// Cap on distinct buckets per table (a new size beyond it is ignored).
 pub const MAX_BUCKETS: usize = 128;
 
@@ -41,7 +47,7 @@ pub struct SizeTable {
     buckets: BTreeMap<i32, Bucket>,
 }
 
-/// One table point: (ln size, ln median duration, relative spread).
+/// One table point: (ln size, ln bucket duration, relative spread).
 #[derive(Debug, Clone, Copy)]
 struct Point {
     lnx: f64,
@@ -72,11 +78,16 @@ impl Bucket {
         let med = median(&mut v);
         let mut dev: Vec<f64> = v.iter().map(|y| (y - med).abs()).collect();
         // 1.4826 * MAD estimates the std of ln(y) ~ relative std of y.
-        let rel_sd = 1.4826 * median(&mut dev);
+        let mad_sd = 1.4826 * median(&mut dev);
+        // `v` is sorted by `median`. Trim TRIM of the samples at each end.
+        let cut = (v.len() as f64 * TRIM).floor() as usize;
+        let kept: Vec<f64> = v[cut..v.len() - cut].iter().map(|l| l.exp()).collect();
+        let mean = kept.iter().sum::<f64>() / kept.len() as f64;
+        let var = kept.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / kept.len() as f64;
         Some(Point {
             lnx: self.sum_lnx / f64::from(self.n),
-            lny: med,
-            rel_sd,
+            lny: mean.ln(),
+            rel_sd: mad_sd.max(var.sqrt() / mean),
         })
     }
 }
