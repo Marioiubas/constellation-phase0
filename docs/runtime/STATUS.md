@@ -1,5 +1,11 @@
 # Constellation runtime: status (v0.1)
 
+> **Scope frozen at v0.1 (owner decision, 2026-12-20).** This runtime is the compute track's
+> research harness (see `docs/vector/RESEARCH_TRACKS.md`). No new runtime features until the
+> current evidence has been independently reviewed. Measurement tools, diagnostics and fixes
+> found by measurement remain in scope, each in its own commit. Nothing here counts toward
+> graphics gates G1/G2.
+
 Last full run: 2026-12-14 on the development Mac (Apple M4, 10 CPU threads,
 macOS 26.5.2, Metal 4, Rust 1.100.1 stable), on the working tree on top of
 commit `c00b8f1` (round-4 fixes, uncommitted at the time):
