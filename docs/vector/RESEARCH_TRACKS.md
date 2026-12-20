@@ -145,8 +145,8 @@ The questions this section originally raised were answered by the owner on 2026-
 
    No estimator is assumed better because the timing distribution is bimodal.
 7. **After X1–X5**, the priority is a measured hardware capability and calibration export for
-   ComputeMesh. Integration interfaces for NeuralSurgeon (workload profiling), Chronos
-   (calibrated simulation) and CodeProof (performance evaluation) are prepared as interfaces
+   ComputeMesh. Integration interfaces for NeuralSurgeon (workload profiling), deterministic
+   simulation engines (calibrated simulation) and CodeProof (performance evaluation) are prepared as interfaces
    only.
 
 The owner granted no graphics gate credit, no release authorization and no change to the frozen

@@ -109,4 +109,4 @@ README for the second export's figures and the run-to-run comparison.
   follow-up step.
 - No ComputeMesh-side consumer exists. Whether ComputeMesh, or IntelligenceOS above it, uses the
   file is that project's decision.
-- Interfaces for NeuralSurgeon, Chronos and CodeProof are not written yet.
+- Interfaces for NeuralSurgeon, deterministic simulation engines and CodeProof: drafts in `docs/vector/interfaces/` (offline converters only; nothing on the consumer side is built).

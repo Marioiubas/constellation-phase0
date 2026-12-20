@@ -1,0 +1,19 @@
+{
+  "schema": "constellation.workload_profile/v1",
+  "producer": {"name": "example (synthetic, hand-written)", "version": "0"},
+  "workload": {
+    "name": "synthetic-example",
+    "phase": "training",
+    "model_digest": null,
+    "steps_profiled": 10
+  },
+  "ops": [
+    {"op": "matmul", "m": 512, "n": 512, "k": 512, "dtype": "f32", "count": 600, "self_time_s": 0.9},
+    {"op": "matmul", "m": 384, "n": 384, "k": 384, "dtype": "f32", "count": 300, "self_time_s": 0.3},
+    {"op": "matmul", "m": 4096, "n": 4096, "k": 1024, "dtype": "f32", "count": 20, "self_time_s": 2.0},
+    {"op": "matmul", "m": 512, "n": 512, "k": 512, "dtype": "bf16", "count": 100, "self_time_s": 0.1},
+    {"op": "add", "m": 1, "n": 1048576, "k": 1, "dtype": "f32", "count": 900, "self_time_s": 0.2},
+    {"op": "layer_norm", "m": 64, "n": 768, "k": 1, "dtype": "f32", "count": 400, "self_time_s": 0.4}
+  ],
+  "other_time_s": 1.1
+}
