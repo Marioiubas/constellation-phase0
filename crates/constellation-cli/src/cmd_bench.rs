@@ -80,6 +80,16 @@ pub struct BenchArgs {
     /// then extrapolations far outside the calibrated range.
     #[arg(long)]
     pub quick_calibrate: bool,
+    /// Sustained-load measurement: keep the device busy this many ms
+    /// before each calibration batch and before EACH timed bench run, so
+    /// predictions and actuals both refer to sustained clocks. 0 = off
+    /// (times then depend on how long the device had been idle).
+    #[arg(long, default_value_t = 100)]
+    pub heat_ms: u32,
+    /// Ratio between consecutive calibration sizes (2 or 4). A denser
+    /// grid resolves cache-size transitions; it costs calibration time.
+    #[arg(long, default_value_t = 4)]
+    pub grid_step: u32,
     #[arg(long)]
     pub json: bool,
 }
@@ -90,6 +100,7 @@ pub struct BenchArgs {
 pub fn bracketing_calibration(a: &BenchArgs) -> CalibrationOptions {
     // Power-of-4 grid up to 2x the workload, minus anything within 25% of
     // it, so the bench size is always interpolated, never measured.
+    let step = a.grid_step.clamp(2, 16);
     let grid = |lo: u32, target: u32, cap: u32| -> Vec<u32> {
         let mut v = Vec::new();
         let mut s = lo;
@@ -99,7 +110,7 @@ pub fn bracketing_calibration(a: &BenchArgs) -> CalibrationOptions {
             if !(0.75..=1.25).contains(&r) {
                 v.push(s);
             }
-            s = s.saturating_mul(4);
+            s = s.saturating_mul(step);
             if s == u32::MAX {
                 break;
             }
@@ -115,6 +126,7 @@ pub fn bracketing_calibration(a: &BenchArgs) -> CalibrationOptions {
         repeats: 3,
         transfer_sizes: vec![4 << 10, 256 << 10, 4 << 20],
         ops: Vec::new(),
+        heat_ms: a.heat_ms,
     }
 }
 
@@ -194,7 +206,10 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
     let rt = g.runtime()?;
     if !a.no_calibrate {
         let opts = if a.quick_calibrate {
-            CalibrationOptions::quick()
+            CalibrationOptions {
+                heat_ms: a.heat_ms,
+                ..CalibrationOptions::quick()
+            }
         } else {
             bracketing_calibration(a)
         };
@@ -351,7 +366,14 @@ fn bench_one(
     let mut per_run: Vec<(f64, f64)> = Vec::with_capacity(repeats as usize);
     let mut pred0 = 0.0;
     let mut correct = true;
+    let heat_dur = std::time::Duration::from_millis(u64::from(a.heat_ms));
     for i in 0..=repeats {
+        if i > 0
+            && a.heat_ms > 0
+            && let Some(s) = rt.device(dev)
+        {
+            constellation_core::calibrate::heat(s.device.as_ref(), heat_dur)?;
+        }
         let res = rt.run_with(&graph, &inputs, &opts)?;
         if i == 0 {
             // Its prediction was made at plan time, before any run at this

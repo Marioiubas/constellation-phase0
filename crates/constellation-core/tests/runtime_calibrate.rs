@@ -121,3 +121,30 @@ fn calibrate_and_run_concurrently_do_not_deadlock() {
     b.join().unwrap();
     assert!(rt.device(DeviceId(1)).is_some());
 }
+
+#[test]
+fn heat_keeps_the_device_busy_for_the_requested_time() {
+    let rt = plain_runtime(1);
+    let dev = rt.devices()[0].device.clone();
+    assert_eq!(
+        constellation_core::calibrate::heat(dev.as_ref(), Duration::ZERO).unwrap(),
+        0,
+        "zero duration launches nothing"
+    );
+    let t0 = std::time::Instant::now();
+    let n = constellation_core::calibrate::heat(dev.as_ref(), Duration::from_millis(20)).unwrap();
+    assert!(n >= 1);
+    assert!(t0.elapsed() >= Duration::from_millis(20));
+}
+
+#[test]
+fn heated_calibration_still_fits_every_op() {
+    let rt = plain_runtime(1);
+    let opts = CalibrationOptions {
+        heat_ms: 1,
+        ..CalibrationOptions::quick()
+    };
+    let rep = rt.calibrate(&opts).unwrap();
+    assert_eq!(rep.devices[0].ops.len(), 10);
+    assert!(rep.devices[0].ops.iter().all(|o| o.largest_mean > 0.0));
+}

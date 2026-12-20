@@ -122,6 +122,40 @@ fn run_once(bufs: &mut Bufs<'_>, launch: &Launch) -> Result<Seconds> {
     }
 }
 
+/// Edge of the square matmul used to load a device in [`heat`].
+const HEAT_N: u32 = 512;
+
+pub(crate) fn heat(dev: &dyn Device, dur: Duration) -> Result<u32> {
+    if dur.is_zero() || !dev.supports(OpKind::Matmul) {
+        return Ok(0);
+    }
+    let op = Op::Matmul;
+    let d = Dims {
+        m: HEAT_N,
+        n: HEAT_N,
+        k: HEAT_N,
+    };
+    let mut bufs = Bufs::new(dev);
+    let mut inputs = Vec::new();
+    for (i, len) in reference::input_lens(&op, d).into_iter().enumerate() {
+        inputs.push(bufs.alloc_f32(len, 3 + i as u64)?);
+    }
+    let output = bufs.alloc_f32(reference::output_len(&op, d), 5)?;
+    let launch = Launch {
+        op,
+        dims: d,
+        inputs,
+        output,
+    };
+    let t0 = Instant::now();
+    let mut n = 0u32;
+    while n == 0 || t0.elapsed() < dur {
+        run_once(&mut bufs, &launch)?;
+        n += 1;
+    }
+    Ok(n)
+}
+
 fn calibrate_op(
     slot: &DeviceSlot,
     cost: &mut dyn CostModel,
@@ -148,6 +182,9 @@ fn calibrate_op(
             output,
         };
         run_once(&mut bufs, &launch)?; // warm-up (kernel compile, page-in)
+        if opts.heat_ms > 0 {
+            heat(dev, Duration::from_millis(u64::from(opts.heat_ms)))?;
+        }
         let mut times = Vec::with_capacity(repeats);
         for _ in 0..repeats {
             times.push(run_once(&mut bufs, &launch)?);

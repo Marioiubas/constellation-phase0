@@ -111,3 +111,84 @@ Final A/B vs previous commit d041ad8 (interleaved, 4 rounds):
 - Calibrate Metal under sustained load (back-to-back submissions) and record the regime.
 - Denser grid (power-of-2) where cache transitions matter, at higher calibration cost.
 - Check whether any of this changes an admission decision (untested).
+
+---
+
+# Pass 3: sustained-load calibration (2026-12-18)
+
+## What drives the Metal swings (probe)
+`cargo run --release -p constellation-metal --example clock_probe` times `add` at 1M
+elements (device time from GPUStartTime/GPUEndTime) under controlled load patterns.
+Raw output: `metal_clock_probe_m4.jsonl`.
+
+| scenario | p50 ms | p10..p90 ms |
+|---|---|---|
+| 2 s idle, then 40 back-to-back launches | 0.558 | 0.509..0.584 |
+| launches separated by 50 ms idle | 0.523 | 0.459..0.568 |
+| after 50 ms of 1024^3 matmul load | 0.119 | 0.116..0.120 |
+| after 1000 ms of matmul load | 0.116 | 0.113..0.119 |
+| after 300 ms of the op itself | 0.118 | 0.114..0.119 |
+| 500 ms load, then 10 ms idle | 0.118 | 0.115..0.119 |
+| 500 ms load, then 100 ms idle | 0.158 | first runs 0.478, 0.268, 0.190 |
+| 500 ms load, then 500 ms idle | 0.540 | 0.526..0.567 |
+
+Reading: a DVFS-style ramp. ~50 ms of sustained load moves the GPU into a state where this
+kernel is **4.7x faster**; the state survives ~10 ms idle, decays within ~100 ms and is gone
+by 500 ms. Short bursts of short kernels (calibration batches, the bench's per-run host
+overhead) never reach it on their own. Single measurement session, one machine, load average
+~2–3; not an OS-level clock reading (none is read), only its effect on kernel time.
+
+## Change
+- `CalibrationOptions.heat_ms` (serde default 0 = previous behaviour): before each
+  (op, size) batch, `calibrate::heat` keeps the device busy with back-to-back 512^3 matmuls.
+- `bench --heat-ms N` (default 100): heats before each calibration batch AND before every
+  timed bench run, so predictions and actuals refer to the same (sustained) state.
+  `--heat-ms 0` reproduces pass 2.
+- `bench --grid-step {2,4}` (default 4) for the denser-grid experiment below.
+- Runtime / `constellation calibrate` default stays heat 0: which state is "right" depends on
+  the workload (see placement note).
+
+## A/B: heat 0 vs heat 100 ms (same binary, interleaved, 3 rounds, 20 runs/op, 1M elems, 256^3 matmul)
+Raw: `sustained_load_m4/heat_{0,100}_r{1,2,3}.json`.
+
+| | Metal heat 0 | Metal heat 100 | CPU heat 0 | CPU heat 100 |
+|---|---|---|---|---|
+| mean per-op bench MAPE | 46.2 / 27.8 / 34.5% | 9.5 / 8.4 / 10.5% | 7.1 / 6.5 / 6.6% | 6.2 / 5.1 / 5.4% |
+| run-to-run CV, add/mul/saxpy | 30–103% | 3–5% | 7–15% | 5–8% |
+| add 1M actual (ms) | 0.31–0.38 | 0.122–0.126 | 0.144–0.156 | 0.170–0.174 |
+| matmul 256 actual (ms) | 0.45–0.55 | 0.108–0.109 | 0.305–0.316 | 0.325–0.336 |
+
+- **Metal is now predictable**: mean bench MAPE ~35% -> ~9.5%, consistent across rounds.
+  Matmul and softmax_rows within 0–1%.
+- Remaining Metal error is calibration-alone interpolation at the unseen 1M size
+  (copy +52..+72%, relu +59..+63%, scale +50..+64%, reduce_sum +13..+19%), not clock noise
+  (their CV is 4–7%). Bench MAPE for those ops is 6–30% because the online table only
+  learns the exact size after the first runs.
+- **CPU gets ~15–20% slower under sustained load** (add 0.15 -> 0.17 ms, softmax_rows
+  0.92 -> 1.04 ms), but more predictable (MAPE ~6.7% -> ~5.6%).
+
+## Placement consequence (measured, not yet acted on)
+At 1M-element `add`, the faster device depends on the GPU's clock state:
+idle-state Metal 0.31–0.38 ms vs CPU 0.14–0.16 ms (CPU ~2.3x faster); sustained Metal
+0.12 ms vs sustained CPU 0.17 ms (Metal ~1.4x faster). A cost model calibrated in one state
+gives the wrong placement in the other. The model has no state variable yet; heat-calibrated
+numbers are right only for workloads that keep the GPU busy (e.g. LLM decode).
+
+## Denser grid (power-of-2, heat 100, 3 rounds)
+Raw: `sustained_load_m4/g2_r{1,2,3}.json`.
+
+| | Metal step 4 | Metal step 2 | CPU step 4 | CPU step 2 |
+|---|---|---|---|---|
+| bench MAPE | 9.5 / 8.4 / 10.5% | 8.1 / 9.8 / 9.7% | 6.2 / 5.1 / 5.4% | 4.1 / 5.6 / 5.2% |
+| mean abs unseen-size error | 20.7 / 22.6 / 24.0% | 18.9 / 41.5 / 20.0% | 23.3 / 15.5 / 13.2% | 14.2 / 10.2 / 11.4% |
+
+Not adopted as default. CPU unseen-size error improves (~17% -> ~12%) but the add/mul/saxpy
+-25% bias remains even with 512K and 2M neighbours; Metal is mixed (copy/relu/scale better,
+add/mul/saxpy worse, one reduce_sum +223% outlier round). Bench MAPE (warm) is unchanged
+within noise on both devices.
+
+## Next candidates
+- A device-state input to the cost model (time since the device was last busy, or a
+  hot/cold table pair), so placement is right in both regimes; test whether it changes an
+  admission decision.
+- Bench a sustained mixed workload (both devices busy) rather than one op at a time.

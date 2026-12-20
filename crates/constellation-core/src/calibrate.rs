@@ -26,6 +26,13 @@ pub struct CalibrationOptions {
     pub transfer_sizes: Vec<u64>,
     /// Restrict to these ops (all when empty).
     pub ops: Vec<OpKind>,
+    /// Sustained-load calibration: before each (op, size) batch, keep the
+    /// device busy for this many ms (see [`heat`]) so the batch is timed
+    /// at sustained clocks. 0 = off (times reflect whatever state the
+    /// device is in). Apple GPUs measured up to 4.7x slower for short
+    /// kernels after ~0.5 s idle than under sustained load.
+    #[serde(default)]
+    pub heat_ms: u32,
 }
 
 impl Default for CalibrationOptions {
@@ -36,6 +43,7 @@ impl Default for CalibrationOptions {
             repeats: 3,
             transfer_sizes: vec![4 << 10, 256 << 10, 4 << 20, 16 << 20],
             ops: Vec::new(),
+            heat_ms: 0,
         }
     }
 }
@@ -49,8 +57,16 @@ impl CalibrationOptions {
             repeats: 2,
             transfer_sizes: vec![4 << 10, 1 << 20],
             ops: Vec::new(),
+            heat_ms: 0,
         }
     }
+}
+
+/// Keep `dev` busy for at least `dur` with back-to-back 512^3 matmuls, so
+/// that what is timed next runs at sustained clocks rather than idle ones.
+/// Returns the number of launches. A device without matmul is left alone.
+pub fn heat(dev: &dyn crate::device::Device, dur: std::time::Duration) -> Result<u32> {
+    imp::heat(dev, dur)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
