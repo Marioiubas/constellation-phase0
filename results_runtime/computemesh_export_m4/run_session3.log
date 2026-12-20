@@ -1,0 +1,22 @@
+binary sha256 f59141fb5dbdd196e6445abe4e2356e79d96b8bd3e9fde99a0c605e73a315a78
+== start 2026-12-20 18:02:21 load: { 3.55 3.40 2.92 }
+ %CPU COMM
+100.0 suggestd
+ 71.9 Google Drive.app/Contents/MacOS/Google Drive
+ 12.1 fileproviderd
+  5.2 WindowServer
+  2.9 Google Drive.app/Contents/PlugIns/DFSFileProviderExtension.appex/Contents/MacOS/DFSFileProviderExtension
+  1.9 ControlCenter
+  1.8 fseventsd
+calibrating (cold pass, then warm pass)...
+wrote results_runtime/computemesh_export_m4/export_m4_session3.json (160 compute groups, 4 links)
+exit 0
+== end 2026-12-20 18:06:42 load: { 6.98 3.93 3.17 }
+ %CPU COMM
+ 99.4 suggestd
+ 53.3 Google Drive.app/Contents/MacOS/Google Drive
+ 33.4 fileproviderd
+ 11.8 corespotlightd
+  4.8 WindowServer
+  4.0 Google Drive.app/Contents/PlugIns/DFSFileProviderExtension.appex/Contents/MacOS/DFSFileProviderExtension
+  1.8 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)

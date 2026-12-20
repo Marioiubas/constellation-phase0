@@ -104,6 +104,10 @@ cmesh submit -n cst-capabilities --require constellation --cpus <all logical CPU
    the first export, taken in an earlier session. Take the exports for a stability check in
    different sessions.
 
+   A later-session export (session 3) did that. Labels held and cold Metal was stable, but cold
+   CPU moved by more than 25% in 26 of 40 groups. The CodeProof gate blocked the
+   cross-session pair on one small warm CPU matmul (spread 1.46).
+
    Expect the set of groups to differ between exports. Take exports on an idle machine, and
    treat labels from a loaded one as unreliable (`results_runtime/computemesh_export_m4/README.md`).
 7. **Re-measure after changes.** Re-run after any driver, OS, firmware or hardware change, and

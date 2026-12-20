@@ -180,8 +180,11 @@ lifted.
   - the CPU-load level at which labels fail.
   - Until then, state-conditional placement should be considered valid only on an unsaturated
     host.
-- **Also needed:** a cross-session export comparison. Cold CPU timings differ up to 4.6×
-  between sessions.
+- **Cross-session export comparison, done** (`computemesh_export_m4/`, session 3):
+  - Labels held, and cold Metal is stable (0.87–1.16×).
+  - Cold CPU is not stable across sessions: 26 of 40 groups moved by more than 25%, and the
+    cold 512³ matmul has at least three levels (2.0, 6.0 and 8.0 ms).
+  - The CodeProof gate blocks the cross-session pair on CPU 64³ warm (1.46).
 
 - **Dependencies:** C0 items 1, 3, 4.
 - **Acceptance:** each ADR is reviewed independently, and every claim in it cites repository

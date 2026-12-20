@@ -23,6 +23,7 @@ This tests whether `codeproof gate` accepts Constellation's acceptance reports
 | `same` | The M4 export twice (an identical copy) | Accept | **accept**. All rules satisfied | 0 |
 | `idle` | The low-load back-to-back pair `export_m4_idle_a/b.json` | Accept | **accept**. `repeated-exports` satisfied on 160 checks; `warm-matmul-run-to-run` on 8 | 0 |
 | `real2` | The M4 export plus the **real** second export `export_m4_r2.json` (taken under load) | Block | **block**. `repeated-exports` violated on 21 groups present in only one export; `warm-matmul-run-to-run` violated on 5 of 8 checks (CPU 64³/256³/512³: 1.53/1.35/1.62; Metal 256³/512³: 4.09/4.31). CPU 128³ was within 1.25. Metal 64³ and 128³ warm exist in one export only, so their spread is 1.0 | 1 |
+| `session3` | `export_m4_idle_a.json` plus `export_m4_session3.json` (a later session, about 4 h apart) | Not fixed in advance | **block**. `repeated-exports` satisfied on 160 checks; `warm-matmul-run-to-run` violated on 1 of 8 (CPU 64³ warm: 1.46). The other seven are within 1.25 (CPU 128³/256³/512³: 1.08/1.23/1.21; Metal about 1.0–1.13) | 1 |
 
 The synthetic second export (case `two`) imitates the run-to-run spread seen on the M4. It is
 not a measurement. Case `real2` uses two real exports.

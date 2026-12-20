@@ -1,0 +1,3304 @@
+{
+  "schema_version": "1.0.0",
+  "tool_version": "constellation-interfaces 0.1.0",
+  "generated_at": "2026-12-20T16:07:19Z",
+  "subject": {
+    "kind": "infrastructure",
+    "name": "constellation-node/macos-aarch64/Apple M4",
+    "version": "54047c3"
+  },
+  "verdict": "info",
+  "checks": [
+    {
+      "id": "constellation.compute.cpu.add.1x65536x1.cold",
+      "title": "add 1x65536x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000122041,
+        "median_s_hi": 0.0001835,
+        "median_spread": 1.5035930547930612,
+        "p90_over_p10_max": 2.125228112683832
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "add",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.add.1x65536x1.warm",
+      "title": "add 1x65536x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.95e-05,
+        "median_s_hi": 3.5e-05,
+        "median_spread": 1.7948717948717947,
+        "p90_over_p10_max": 3.162075548888586
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "add",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.add.1x262144x1.cold",
+      "title": "add 1x262144x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000364958,
+        "median_s_hi": 0.000492167,
+        "median_spread": 1.348557916253377,
+        "p90_over_p10_max": 2.8253505703422053
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "add",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.add.1x262144x1.warm",
+      "title": "add 1x262144x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 7.3875e-05,
+        "median_s_hi": 7.9792e-05,
+        "median_spread": 1.08009475465313,
+        "p90_over_p10_max": 1.2709427870924512
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "add",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.add.1x1048576x1.cold",
+      "title": "add 1x1048576x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000995084,
+        "median_s_hi": 0.001095375,
+        "median_spread": 1.1007864662681743,
+        "p90_over_p10_max": 1.2622809925207874
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "add",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.add.1x1048576x1.warm",
+      "title": "add 1x1048576x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000113458,
+        "median_s_hi": 0.000117708,
+        "median_spread": 1.0374587953251424,
+        "p90_over_p10_max": 1.7999230833194746
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "add",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.add.1x4194304x1.cold",
+      "title": "add 1x4194304x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.002432417,
+        "median_s_hi": 0.002480333,
+        "median_spread": 1.0196989249787352,
+        "p90_over_p10_max": 1.1551733445854462
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "add",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.add.1x4194304x1.warm",
+      "title": "add 1x4194304x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000524875,
+        "median_s_hi": 0.000532625,
+        "median_spread": 1.014765420338176,
+        "p90_over_p10_max": 1.1837618178145508
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "add",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.copy.1x65536x1.cold",
+      "title": "copy 1x65536x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000108375,
+        "median_s_hi": 0.000180083,
+        "median_spread": 1.661665513264129,
+        "p90_over_p10_max": 1.418773496493704
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "copy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.copy.1x65536x1.warm",
+      "title": "copy 1x65536x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 2.0208e-05,
+        "median_s_hi": 2.1125e-05,
+        "median_spread": 1.0453780680918447,
+        "p90_over_p10_max": 1.1168831168831168
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "copy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.copy.1x262144x1.cold",
+      "title": "copy 1x262144x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000252208,
+        "median_s_hi": 0.000358084,
+        "median_spread": 1.4197963585611875,
+        "p90_over_p10_max": 1.3889434642705891
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "copy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.copy.1x262144x1.warm",
+      "title": "copy 1x262144x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.3625e-05,
+        "median_s_hi": 6.8e-05,
+        "median_spread": 1.068762278978389,
+        "p90_over_p10_max": 1.2221565914849302
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "copy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.copy.1x1048576x1.cold",
+      "title": "copy 1x1048576x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000542375,
+        "median_s_hi": 0.000634542,
+        "median_spread": 1.1699322424521779,
+        "p90_over_p10_max": 1.1026416510318948
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "copy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.copy.1x1048576x1.warm",
+      "title": "copy 1x1048576x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 9.9083e-05,
+        "median_s_hi": 0.000121209,
+        "median_spread": 1.223307731901537,
+        "p90_over_p10_max": 1.4403683777211893
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "copy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.copy.1x4194304x1.cold",
+      "title": "copy 1x4194304x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.001445542,
+        "median_s_hi": 0.001546375,
+        "median_spread": 1.0697544588811672,
+        "p90_over_p10_max": 1.0938175162381478
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "copy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.copy.1x4194304x1.warm",
+      "title": "copy 1x4194304x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00034325,
+        "median_s_hi": 0.00035925,
+        "median_spread": 1.0466132556445737,
+        "p90_over_p10_max": 1.1238522429009234
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "copy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.fill.1x65536x1.cold",
+      "title": "fill 1x65536x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000107792,
+        "median_s_hi": 0.000186791,
+        "median_spread": 1.7328837019444858,
+        "p90_over_p10_max": 2.006998640551835
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "fill",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.fill.1x65536x1.warm",
+      "title": "fill 1x65536x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.9666e-05,
+        "median_s_hi": 2.0417e-05,
+        "median_spread": 1.0381877351774635,
+        "p90_over_p10_max": 1.0997904400758407
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "fill",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.fill.1x262144x1.cold",
+      "title": "fill 1x262144x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000226042,
+        "median_s_hi": 0.000386958,
+        "median_spread": 1.711885401827979,
+        "p90_over_p10_max": 2.25704
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "fill",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.fill.1x262144x1.warm",
+      "title": "fill 1x262144x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 5.6792e-05,
+        "median_s_hi": 6.4042e-05,
+        "median_spread": 1.127658825186646,
+        "p90_over_p10_max": 1.3132432139371815
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "fill",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.fill.1x1048576x1.cold",
+      "title": "fill 1x1048576x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000510125,
+        "median_s_hi": 0.0005915,
+        "median_spread": 1.1595197255574614,
+        "p90_over_p10_max": 1.7334134785761408
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "fill",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.fill.1x1048576x1.warm",
+      "title": "fill 1x1048576x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 8.6334e-05,
+        "median_s_hi": 9.2917e-05,
+        "median_spread": 1.0762503764449696,
+        "p90_over_p10_max": 1.2687056726615586
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "fill",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.fill.1x4194304x1.cold",
+      "title": "fill 1x4194304x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.001338333,
+        "median_s_hi": 0.0014605,
+        "median_spread": 1.0912829617143118,
+        "p90_over_p10_max": 1.1044307111375307
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "fill",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.fill.1x4194304x1.warm",
+      "title": "fill 1x4194304x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000212166,
+        "median_s_hi": 0.000217375,
+        "median_spread": 1.0245515304054373,
+        "p90_over_p10_max": 1.1700122757928324
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "fill",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.matmul.64x64x64.cold",
+      "title": "matmul 64x64x64 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000103792,
+        "median_s_hi": 0.000213083,
+        "median_spread": 2.052980961923848,
+        "p90_over_p10_max": 1.5945150078988943
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "matmul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.matmul.64x64x64.warm",
+      "title": "matmul 64x64x64 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 3.2708e-05,
+        "median_s_hi": 4.7625e-05,
+        "median_spread": 1.4560657943010884,
+        "p90_over_p10_max": 1.4159044776119403
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "matmul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.matmul.128x128x128.cold",
+      "title": "matmul 128x128x128 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000266958,
+        "median_s_hi": 0.000500125,
+        "median_spread": 1.8734220364252057,
+        "p90_over_p10_max": 1.8729609770758286
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "matmul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.matmul.128x128x128.warm",
+      "title": "matmul 128x128x128 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 8.675e-05,
+        "median_s_hi": 9.3458e-05,
+        "median_spread": 1.0773256484149856,
+        "p90_over_p10_max": 1.2024521811294488
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "matmul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.matmul.256x256x256.cold",
+      "title": "matmul 256x256x256 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000991875,
+        "median_s_hi": 0.001909875,
+        "median_spread": 1.9255198487712666,
+        "p90_over_p10_max": 1.281842076200994
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "matmul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.matmul.256x256x256.warm",
+      "title": "matmul 256x256x256 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000281166,
+        "median_s_hi": 0.000346083,
+        "median_spread": 1.230884957640682,
+        "p90_over_p10_max": 1.1834985091765566
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "matmul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.matmul.512x512x512.cold",
+      "title": "matmul 512x512x512 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.006009958,
+        "median_s_hi": 0.008141625,
+        "median_spread": 1.354689167544931,
+        "p90_over_p10_max": 1.1998193705121716
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "matmul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.matmul.512x512x512.warm",
+      "title": "matmul 512x512x512 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.001826625,
+        "median_s_hi": 0.002202375,
+        "median_spread": 1.2057072469718744,
+        "p90_over_p10_max": 1.2124082918517074
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "matmul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.mul.1x65536x1.cold",
+      "title": "mul 1x65536x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000123291,
+        "median_s_hi": 0.000181917,
+        "median_spread": 1.475509161252646,
+        "p90_over_p10_max": 2.2890398449140457
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "mul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.mul.1x65536x1.warm",
+      "title": "mul 1x65536x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.7709e-05,
+        "median_s_hi": 1.9708e-05,
+        "median_spread": 1.112880456265176,
+        "p90_over_p10_max": 1.2207027027027029
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "mul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.mul.1x262144x1.cold",
+      "title": "mul 1x262144x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000342917,
+        "median_s_hi": 0.000499417,
+        "median_spread": 1.4563786572260928,
+        "p90_over_p10_max": 2.3290457142857144
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "mul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.mul.1x262144x1.warm",
+      "title": "mul 1x262144x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.7167e-05,
+        "median_s_hi": 7.2709e-05,
+        "median_spread": 1.0825107567704377,
+        "p90_over_p10_max": 1.4056506129313968
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "mul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.mul.1x1048576x1.cold",
+      "title": "mul 1x1048576x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000998208,
+        "median_s_hi": 0.001036125,
+        "median_spread": 1.0379850692440853,
+        "p90_over_p10_max": 1.227643088034393
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "mul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.mul.1x1048576x1.warm",
+      "title": "mul 1x1048576x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00011325,
+        "median_s_hi": 0.000124167,
+        "median_spread": 1.0963973509933775,
+        "p90_over_p10_max": 2.29381988516168
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "mul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.mul.1x4194304x1.cold",
+      "title": "mul 1x4194304x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.002282833,
+        "median_s_hi": 0.002424292,
+        "median_spread": 1.0619664250516792,
+        "p90_over_p10_max": 1.1409313278125177
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "mul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.mul.1x4194304x1.warm",
+      "title": "mul 1x4194304x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000519542,
+        "median_s_hi": 0.00056175,
+        "median_spread": 1.081240785153077,
+        "p90_over_p10_max": 1.2018454142489758
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "mul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.reduce_sum.1x65536x1.cold",
+      "title": "reduce_sum 1x65536x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000178542,
+        "median_s_hi": 0.000264083,
+        "median_spread": 1.4791085570902085,
+        "p90_over_p10_max": 1.6345581414667238
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "reduce_sum",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.reduce_sum.1x65536x1.warm",
+      "title": "reduce_sum 1x65536x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 5.075e-05,
+        "median_s_hi": 5.1333e-05,
+        "median_spread": 1.011487684729064,
+        "p90_over_p10_max": 1.0614343434343434
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "reduce_sum",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.reduce_sum.1x262144x1.cold",
+      "title": "reduce_sum 1x262144x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.00033425,
+        "median_s_hi": 0.000448125,
+        "median_spread": 1.3406881077038144,
+        "p90_over_p10_max": 2.4474364819822654
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "reduce_sum",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.reduce_sum.1x262144x1.warm",
+      "title": "reduce_sum 1x262144x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 8.4958e-05,
+        "median_s_hi": 9.6292e-05,
+        "median_spread": 1.1334070952706043,
+        "p90_over_p10_max": 1.2329381289229848
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "reduce_sum",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.reduce_sum.1x1048576x1.cold",
+      "title": "reduce_sum 1x1048576x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000576,
+        "median_s_hi": 0.000744625,
+        "median_spread": 1.292751736111111,
+        "p90_over_p10_max": 1.7792983725135625
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "reduce_sum",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.reduce_sum.1x1048576x1.warm",
+      "title": "reduce_sum 1x1048576x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000152709,
+        "median_s_hi": 0.000206333,
+        "median_spread": 1.3511515365826507,
+        "p90_over_p10_max": 1.176706827309237
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "reduce_sum",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.reduce_sum.1x4194304x1.cold",
+      "title": "reduce_sum 1x4194304x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.001154583,
+        "median_s_hi": 0.002044208,
+        "median_spread": 1.7705162816358806,
+        "p90_over_p10_max": 1.444219675514481
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "reduce_sum",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.reduce_sum.1x4194304x1.warm",
+      "title": "reduce_sum 1x4194304x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000431709,
+        "median_s_hi": 0.00067275,
+        "median_spread": 1.5583413827369823,
+        "p90_over_p10_max": 1.2769690069576218
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "reduce_sum",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.relu.1x65536x1.cold",
+      "title": "relu 1x65536x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000109708,
+        "median_s_hi": 0.000175791,
+        "median_spread": 1.6023535202537647,
+        "p90_over_p10_max": 1.8375914893617022
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "relu",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.relu.1x65536x1.warm",
+      "title": "relu 1x65536x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.7833e-05,
+        "median_s_hi": 1.8166e-05,
+        "median_spread": 1.0186732462289014,
+        "p90_over_p10_max": 1.2063381102178723
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "relu",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.relu.1x262144x1.cold",
+      "title": "relu 1x262144x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000268458,
+        "median_s_hi": 0.0004245,
+        "median_spread": 1.581252933419753,
+        "p90_over_p10_max": 2.378835526315789
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "relu",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.relu.1x262144x1.warm",
+      "title": "relu 1x262144x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.6667e-05,
+        "median_s_hi": 7.6459e-05,
+        "median_spread": 1.146879265603672,
+        "p90_over_p10_max": 1.304290381125227
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "relu",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.relu.1x1048576x1.cold",
+      "title": "relu 1x1048576x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000730125,
+        "median_s_hi": 0.0008985,
+        "median_spread": 1.2306111967128917,
+        "p90_over_p10_max": 1.1606015037593986
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "relu",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.relu.1x1048576x1.warm",
+      "title": "relu 1x1048576x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00010625,
+        "median_s_hi": 0.000113833,
+        "median_spread": 1.071369411764706,
+        "p90_over_p10_max": 1.3668112401390486
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "relu",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.relu.1x4194304x1.cold",
+      "title": "relu 1x4194304x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.001734333,
+        "median_s_hi": 0.002012,
+        "median_spread": 1.1601001653085077,
+        "p90_over_p10_max": 2.294865829067784
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "relu",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.relu.1x4194304x1.warm",
+      "title": "relu 1x4194304x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000294458,
+        "median_s_hi": 0.0003475,
+        "median_spread": 1.180134348531879,
+        "p90_over_p10_max": 1.535961399737954
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "relu",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.saxpy.1x65536x1.cold",
+      "title": "saxpy 1x65536x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000126209,
+        "median_s_hi": 0.000180042,
+        "median_spread": 1.4265385194399764,
+        "p90_over_p10_max": 1.5540673544816952
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "saxpy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.saxpy.1x65536x1.warm",
+      "title": "saxpy 1x65536x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.9e-05,
+        "median_s_hi": 1.9208e-05,
+        "median_spread": 1.0109473684210526,
+        "p90_over_p10_max": 1.2950930245629813
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "saxpy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.saxpy.1x262144x1.cold",
+      "title": "saxpy 1x262144x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000346584,
+        "median_s_hi": 0.000494125,
+        "median_spread": 1.4257005516700136,
+        "p90_over_p10_max": 2.5668608877506514
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "saxpy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.saxpy.1x262144x1.warm",
+      "title": "saxpy 1x262144x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.6917e-05,
+        "median_s_hi": 0.000105291,
+        "median_spread": 1.5734566702033865,
+        "p90_over_p10_max": 1.2352232589477123
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "saxpy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.saxpy.1x1048576x1.cold",
+      "title": "saxpy 1x1048576x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0009515,
+        "median_s_hi": 0.001089375,
+        "median_spread": 1.1449027850761955,
+        "p90_over_p10_max": 1.1843152156998944
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "saxpy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.saxpy.1x1048576x1.warm",
+      "title": "saxpy 1x1048576x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000118417,
+        "median_s_hi": 0.000123,
+        "median_spread": 1.0387022133646353,
+        "p90_over_p10_max": 1.7281374570446737
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "saxpy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.saxpy.1x4194304x1.cold",
+      "title": "saxpy 1x4194304x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.002293958,
+        "median_s_hi": 0.002506667,
+        "median_spread": 1.092725760454202,
+        "p90_over_p10_max": 1.0886429338175
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "saxpy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.saxpy.1x4194304x1.warm",
+      "title": "saxpy 1x4194304x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000524,
+        "median_s_hi": 0.000543333,
+        "median_spread": 1.036895038167939,
+        "p90_over_p10_max": 1.183204280155642
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "saxpy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.scale.1x65536x1.cold",
+      "title": "scale 1x65536x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 9.9417e-05,
+        "median_s_hi": 0.000171708,
+        "median_spread": 1.7271492803041733,
+        "p90_over_p10_max": 1.9634411004372387
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "scale",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.scale.1x65536x1.warm",
+      "title": "scale 1x65536x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.625e-05,
+        "median_s_hi": 1.8041e-05,
+        "median_spread": 1.1102153846153846,
+        "p90_over_p10_max": 1.209284671532847
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "scale",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.scale.1x262144x1.cold",
+      "title": "scale 1x262144x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.00025725,
+        "median_s_hi": 0.000394,
+        "median_spread": 1.531584062196307,
+        "p90_over_p10_max": 1.9671212218630725
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "scale",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.scale.1x262144x1.warm",
+      "title": "scale 1x262144x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.8167e-05,
+        "median_s_hi": 7.7042e-05,
+        "median_spread": 1.1301949623718222,
+        "p90_over_p10_max": 1.239807615230461
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "scale",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.scale.1x1048576x1.cold",
+      "title": "scale 1x1048576x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000741333,
+        "median_s_hi": 0.000874416,
+        "median_spread": 1.1795185159705557,
+        "p90_over_p10_max": 1.253137291183322
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "scale",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.scale.1x1048576x1.warm",
+      "title": "scale 1x1048576x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000103583,
+        "median_s_hi": 0.000135083,
+        "median_spread": 1.3041039552822375,
+        "p90_over_p10_max": 1.7205603674931294
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "scale",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.scale.1x4194304x1.cold",
+      "title": "scale 1x4194304x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.001809041,
+        "median_s_hi": 0.00197975,
+        "median_spread": 1.0943643621123016,
+        "p90_over_p10_max": 1.1772994457078945
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "scale",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.scale.1x4194304x1.warm",
+      "title": "scale 1x4194304x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000277875,
+        "median_s_hi": 0.000291208,
+        "median_spread": 1.0479820062977956,
+        "p90_over_p10_max": 1.5457270565858299
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "scale",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.softmax_rows.256x256x1.cold",
+      "title": "softmax_rows 256x256x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000450292,
+        "median_s_hi": 0.0006265,
+        "median_spread": 1.391319410515843,
+        "p90_over_p10_max": 2.814654539402187
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "softmax_rows",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.softmax_rows.256x256x1.warm",
+      "title": "softmax_rows 256x256x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000117625,
+        "median_s_hi": 0.000121083,
+        "median_spread": 1.0293985122210414,
+        "p90_over_p10_max": 1.0990184877873863
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "softmax_rows",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.softmax_rows.1024x256x1.cold",
+      "title": "softmax_rows 1024x256x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000913667,
+        "median_s_hi": 0.001530292,
+        "median_spread": 1.6748903046733656,
+        "p90_over_p10_max": 1.7497640709329223
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "softmax_rows",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.softmax_rows.1024x256x1.warm",
+      "title": "softmax_rows 1024x256x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000283459,
+        "median_s_hi": 0.000366833,
+        "median_spread": 1.29413072084499,
+        "p90_over_p10_max": 1.1005425795971175
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "softmax_rows",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.softmax_rows.4096x256x1.cold",
+      "title": "softmax_rows 4096x256x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.002480583,
+        "median_s_hi": 0.004457875,
+        "median_spread": 1.7971077766799175,
+        "p90_over_p10_max": 1.2784097790314997
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "softmax_rows",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.softmax_rows.4096x256x1.warm",
+      "title": "softmax_rows 4096x256x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.0008635,
+        "median_s_hi": 0.001009208,
+        "median_spread": 1.168741169658367,
+        "p90_over_p10_max": 1.2731864739722185
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "softmax_rows",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.softmax_rows.16384x256x1.cold",
+      "title": "softmax_rows 16384x256x1 on cpu, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.008991125,
+        "median_s_hi": 0.010405458,
+        "median_spread": 1.1573032295736072,
+        "p90_over_p10_max": 1.4744986537394114
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "softmax_rows",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.cpu.softmax_rows.16384x256x1.warm",
+      "title": "softmax_rows 16384x256x1 on cpu, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.0034055,
+        "median_s_hi": 0.003919042,
+        "median_spread": 1.150797827044487,
+        "p90_over_p10_max": 1.088251312107336
+      },
+      "attributes": {
+        "device": "cpu",
+        "op": "softmax_rows",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.add.1x65536x1.cold",
+      "title": "add 1x65536x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 3.762502456083894e-05,
+        "median_s_hi": 3.9624981582164764e-05,
+        "median_spread": 1.0531549691905697,
+        "p90_over_p10_max": 1.1132896078401533
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "add",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.add.1x65536x1.warm",
+      "title": "add 1x65536x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 5.749985575675964e-06,
+        "median_s_hi": 6.333284545689821e-06,
+        "median_spread": 1.101443553611921,
+        "p90_over_p10_max": 1.5777807672009685
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "add",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.add.1x262144x1.cold",
+      "title": "add 1x262144x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0001344582997262478,
+        "median_s_hi": 0.00014525000005960464,
+        "median_spread": 1.080260574135835,
+        "p90_over_p10_max": 1.3412779373655501
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "add",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.add.1x262144x1.warm",
+      "title": "add 1x262144x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 2.0666688214987516e-05,
+        "median_s_hi": 2.2250053007155657e-05,
+        "median_spread": 1.0766143455447246,
+        "p90_over_p10_max": 1.590164202591777
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "add",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.add.1x1048576x1.cold",
+      "title": "add 1x1048576x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0005182083114050329,
+        "median_s_hi": 0.0005629166844300926,
+        "median_spread": 1.086274905363522,
+        "p90_over_p10_max": 1.1271634780062354
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "add",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.add.1x1048576x1.warm",
+      "title": "add 1x1048576x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00011841667583212256,
+        "median_s_hi": 0.0001223749713972211,
+        "median_spread": 1.0334268424382234,
+        "p90_over_p10_max": 1.0787016025448966
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "add",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.add.1x4194304x1.cold",
+      "title": "add 1x4194304x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0013242499553598464,
+        "median_s_hi": 0.0013524999958463013,
+        "median_spread": 1.0213328611959653,
+        "p90_over_p10_max": 1.1222596970089378
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "add",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.add.1x4194304x1.warm",
+      "title": "add 1x4194304x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00048658333253115416,
+        "median_s_hi": 0.00048699998296797276,
+        "median_spread": 1.000856277658857,
+        "p90_over_p10_max": 1.0179947340267774
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "add",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.copy.1x65536x1.cold",
+      "title": "copy 1x65536x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 2.7125002816319466e-05,
+        "median_s_hi": 2.8583337552845478e-05,
+        "median_spread": 1.0537634870086952,
+        "p90_over_p10_max": 1.3044993570965902
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "copy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.copy.1x65536x1.warm",
+      "title": "copy 1x65536x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 4.41668089479208e-06,
+        "median_s_hi": 7.708324119448662e-06,
+        "median_spread": 1.7452753103666412,
+        "p90_over_p10_max": 1.3737423624536103
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "copy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.copy.1x262144x1.cold",
+      "title": "copy 1x262144x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 7.312500383704901e-05,
+        "median_s_hi": 7.862498750910163e-05,
+        "median_spread": 1.0752134479788709,
+        "p90_over_p10_max": 2.6066241095383478
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "copy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.copy.1x262144x1.warm",
+      "title": "copy 1x262144x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.629168400540948e-05,
+        "median_s_hi": 2.2083346266299486e-05,
+        "median_spread": 1.35549807245015,
+        "p90_over_p10_max": 1.4933834733397946
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "copy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.copy.1x1048576x1.cold",
+      "title": "copy 1x1048576x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.00029749999521300197,
+        "median_s_hi": 0.00030637497548013926,
+        "median_spread": 1.0298318669241762,
+        "p90_over_p10_max": 1.2998025443713488
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "copy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.copy.1x1048576x1.warm",
+      "title": "copy 1x1048576x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.487499922513962e-05,
+        "median_s_hi": 6.812496576458216e-05,
+        "median_spread": 1.0500958239423477,
+        "p90_over_p10_max": 1.1235521131394637
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "copy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.copy.1x4194304x1.cold",
+      "title": "copy 1x4194304x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0010296666878275573,
+        "median_s_hi": 0.0010810000239871442,
+        "median_spread": 1.0498543235072435,
+        "p90_over_p10_max": 1.1082186531080942
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "copy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.copy.1x4194304x1.warm",
+      "title": "copy 1x4194304x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.0003208750276826322,
+        "median_s_hi": 0.0003209999995306134,
+        "median_spread": 1.0003894720286703,
+        "p90_over_p10_max": 1.0493976885993768
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "copy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.fill.1x65536x1.cold",
+      "title": "fill 1x65536x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 1.2166681699454784e-05,
+        "median_s_hi": 1.3249984476715326e-05,
+        "median_spread": 1.0890384744189607,
+        "p90_over_p10_max": 2.763978550603915
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "fill",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.fill.1x65536x1.warm",
+      "title": "fill 1x65536x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 3.2499665394425392e-06,
+        "median_s_hi": 4.875008016824722e-06,
+        "median_spread": 1.5000179102339077,
+        "p90_over_p10_max": 1.0400096857712295
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "fill",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.fill.1x262144x1.cold",
+      "title": "fill 1x262144x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 2.7916685212403536e-05,
+        "median_s_hi": 3.2791635021567345e-05,
+        "median_spread": 1.1746249517832383,
+        "p90_over_p10_max": 1.2023311568548904
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "fill",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.fill.1x262144x1.warm",
+      "title": "fill 1x262144x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.874965038150549e-06,
+        "median_s_hi": 1.487502595409751e-05,
+        "median_spread": 2.163651141722617,
+        "p90_over_p10_max": 1.0700716287760823
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "fill",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.fill.1x1048576x1.cold",
+      "title": "fill 1x1048576x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0001025417004711926,
+        "median_s_hi": 0.00010374997509643435,
+        "median_spread": 1.0117832512986382,
+        "p90_over_p10_max": 1.5292835312585782
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "fill",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.fill.1x1048576x1.warm",
+      "title": "fill 1x1048576x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 2.9499991796910763e-05,
+        "median_s_hi": 5.087495082989335e-05,
+        "median_spread": 1.724575083957175,
+        "p90_over_p10_max": 1.1669406638198534
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "fill",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.fill.1x4194304x1.cold",
+      "title": "fill 1x4194304x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0005946250166743994,
+        "median_s_hi": 0.0005969166522845626,
+        "median_spread": 1.0038539172518839,
+        "p90_over_p10_max": 1.2559730266300533
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "fill",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.fill.1x4194304x1.warm",
+      "title": "fill 1x4194304x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00013970833970233798,
+        "median_s_hi": 0.00036812498001381755,
+        "median_spread": 2.6349535095624437,
+        "p90_over_p10_max": 2.706119954605068
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "fill",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.matmul.64x64x64.cold",
+      "title": "matmul 64x64x64 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 2.2291671484708786e-05,
+        "median_s_hi": 2.300000051036477e-05,
+        "median_spread": 1.0317755008251341,
+        "p90_over_p10_max": 1.3163836308388472
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "matmul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.matmul.64x64x64.warm",
+      "title": "matmul 64x64x64 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 4.499976057559252e-06,
+        "median_s_hi": 4.875008016824722e-06,
+        "median_spread": 1.0833408788110053,
+        "p90_over_p10_max": 1.2452884894172225
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "matmul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.matmul.128x128x128.cold",
+      "title": "matmul 128x128x128 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 7.299997378140688e-05,
+        "median_s_hi": 7.345835911110044e-05,
+        "median_spread": 1.0062792533469418,
+        "p90_over_p10_max": 1.071057333641084
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "matmul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.matmul.128x128x128.warm",
+      "title": "matmul 128x128x128 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.7208338249474764e-05,
+        "median_s_hi": 1.950003206729889e-05,
+        "median_spread": 1.1331734525786692,
+        "p90_over_p10_max": 1.1846167072030604
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "matmul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.matmul.256x256x256.cold",
+      "title": "matmul 256x256x256 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.000470499973744154,
+        "median_s_hi": 0.0004711666260845959,
+        "median_spread": 1.001416901971613,
+        "p90_over_p10_max": 1.0172827072886081
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "matmul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.matmul.256x256x256.warm",
+      "title": "matmul 256x256x256 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00010787503561004996,
+        "median_s_hi": 0.00011124997399747372,
+        "median_spread": 1.0312856294168335,
+        "p90_over_p10_max": 1.031144620091095
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "matmul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.matmul.512x512x512.cold",
+      "title": "matmul 512x512x512 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0035849999985657632,
+        "median_s_hi": 0.0035871666623279452,
+        "median_spread": 1.0006043692505018,
+        "p90_over_p10_max": 2.1818872195400845
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "matmul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.matmul.512x512x512.warm",
+      "title": "matmul 512x512x512 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.000826000003144145,
+        "median_s_hi": 0.0008301250054500997,
+        "median_spread": 1.0049939495039382,
+        "p90_over_p10_max": 1.0127486180163083
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "matmul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.mul.1x65536x1.cold",
+      "title": "mul 1x65536x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 3.6624958738684654e-05,
+        "median_s_hi": 3.966671647503972e-05,
+        "median_spread": 1.083051499335677,
+        "p90_over_p10_max": 1.1806220255601305
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "mul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.mul.1x65536x1.warm",
+      "title": "mul 1x65536x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.125017534941435e-06,
+        "median_s_hi": 6.375019438564777e-06,
+        "median_spread": 1.040816520474783,
+        "p90_over_p10_max": 1.465283908458561
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "mul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.mul.1x262144x1.cold",
+      "title": "mul 1x262144x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.00012912496458739042,
+        "median_s_hi": 0.00013200001558288932,
+        "median_spread": 1.022265647891451,
+        "p90_over_p10_max": 1.1326128542662905
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "mul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.mul.1x262144x1.warm",
+      "title": "mul 1x262144x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.8249964341521263e-05,
+        "median_s_hi": 2.2249994799494743e-05,
+        "median_spread": 1.2191801793756298,
+        "p90_over_p10_max": 1.8495366028754552
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "mul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.mul.1x1048576x1.cold",
+      "title": "mul 1x1048576x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0004939999780617654,
+        "median_s_hi": 0.0005611666711047292,
+        "median_spread": 1.135964971712136,
+        "p90_over_p10_max": 1.2314860879848857
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "mul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.mul.1x1048576x1.warm",
+      "title": "mul 1x1048576x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00011899997480213642,
+        "median_s_hi": 0.00012024998432025313,
+        "median_spread": 1.0105042838890943,
+        "p90_over_p10_max": 1.0577828766774278
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "mul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.mul.1x4194304x1.cold",
+      "title": "mul 1x4194304x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0013256249949336052,
+        "median_s_hi": 0.0013657916570082307,
+        "median_spread": 1.0303001695261769,
+        "p90_over_p10_max": 1.100920437211551
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "mul",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.mul.1x4194304x1.warm",
+      "title": "mul 1x4194304x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00048708333633840084,
+        "median_s_hi": 0.0004877499886788428,
+        "median_spread": 1.0013686617683402,
+        "p90_over_p10_max": 1.0227136392050689
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "mul",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.reduce_sum.1x65536x1.cold",
+      "title": "reduce_sum 1x65536x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 7.54999928176403e-05,
+        "median_s_hi": 7.587496656924486e-05,
+        "median_spread": 1.0049665402288217,
+        "p90_over_p10_max": 1.079173639563737
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "reduce_sum",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.reduce_sum.1x65536x1.warm",
+      "title": "reduce_sum 1x65536x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.4208315405994654e-05,
+        "median_s_hi": 1.716666156426072e-05,
+        "median_spread": 1.208212309041078,
+        "p90_over_p10_max": 1.646550893588323
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "reduce_sum",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.reduce_sum.1x262144x1.cold",
+      "title": "reduce_sum 1x262144x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0002512499922886491,
+        "median_s_hi": 0.0002631249953992665,
+        "median_spread": 1.0472636954232213,
+        "p90_over_p10_max": 1.0945296925412245
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "reduce_sum",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.reduce_sum.1x262144x1.warm",
+      "title": "reduce_sum 1x262144x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 4.8666668590158224e-05,
+        "median_s_hi": 7.608334999531507e-05,
+        "median_spread": 1.5633564449632633,
+        "p90_over_p10_max": 1.6340203834743119
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "reduce_sum",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.reduce_sum.1x1048576x1.cold",
+      "title": "reduce_sum 1x1048576x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0010106666595675051,
+        "median_s_hi": 0.0010164999985136092,
+        "median_spread": 1.0057717734041016,
+        "p90_over_p10_max": 1.0681459296473306
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "reduce_sum",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.reduce_sum.1x1048576x1.warm",
+      "title": "reduce_sum 1x1048576x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00020470836898311973,
+        "median_s_hi": 0.0003785833832807839,
+        "median_spread": 1.8493791199714062,
+        "p90_over_p10_max": 1.4697823322824441
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "reduce_sum",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.reduce_sum.1x4194304x1.cold",
+      "title": "reduce_sum 1x4194304x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.00389691669261083,
+        "median_s_hi": 0.0041338749579153955,
+        "median_spread": 1.0608066027569631,
+        "p90_over_p10_max": 1.083938710275054
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "reduce_sum",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.reduce_sum.1x4194304x1.warm",
+      "title": "reduce_sum 1x4194304x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.0010419999598525465,
+        "median_s_hi": 0.002854208287317306,
+        "median_spread": 2.739163529066935,
+        "p90_over_p10_max": 1.5803912397597175
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "reduce_sum",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.relu.1x65536x1.cold",
+      "title": "relu 1x65536x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 2.475001383572817e-05,
+        "median_s_hi": 2.4916662368923426e-05,
+        "median_spread": 1.0067332703044671,
+        "p90_over_p10_max": 1.203703559981063
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "relu",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.relu.1x65536x1.warm",
+      "title": "relu 1x65536x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 4.125002305954695e-06,
+        "median_s_hi": 4.20835567638278e-06,
+        "median_spread": 1.020206866383507,
+        "p90_over_p10_max": 1.3232393074350544
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "relu",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.relu.1x262144x1.cold",
+      "title": "relu 1x262144x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 7.329165237024426e-05,
+        "median_s_hi": 8.25000461190939e-05,
+        "median_spread": 1.1256404167603151,
+        "p90_over_p10_max": 1.2131334208326057
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "relu",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.relu.1x262144x1.warm",
+      "title": "relu 1x262144x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.0916672181338072e-05,
+        "median_s_hi": 1.637497916817665e-05,
+        "median_spread": 1.4999973340016102,
+        "p90_over_p10_max": 1.5517232150981368
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "relu",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.relu.1x1048576x1.cold",
+      "title": "relu 1x1048576x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.00028795836260542274,
+        "median_s_hi": 0.00033620832255110145,
+        "median_spread": 1.167558807839846,
+        "p90_over_p10_max": 1.3759045510818464
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "relu",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.relu.1x1048576x1.warm",
+      "title": "relu 1x1048576x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.1541679315269e-05,
+        "median_s_hi": 6.266665877774358e-05,
+        "median_spread": 1.0182799604266806,
+        "p90_over_p10_max": 1.1727267753904227
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "relu",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.relu.1x4194304x1.cold",
+      "title": "relu 1x4194304x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0010131666786037385,
+        "median_s_hi": 0.00104750000173226,
+        "median_spread": 1.0338871420207352,
+        "p90_over_p10_max": 1.090008525032213
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "relu",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.relu.1x4194304x1.warm",
+      "title": "relu 1x4194304x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.0003222083323635161,
+        "median_s_hi": 0.0003324583522044122,
+        "median_spread": 1.031811777695842,
+        "p90_over_p10_max": 1.0355818797895433
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "relu",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.saxpy.1x65536x1.cold",
+      "title": "saxpy 1x65536x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 3.774999640882015e-05,
+        "median_s_hi": 4.075001925230026e-05,
+        "median_spread": 1.079470811360903,
+        "p90_over_p10_max": 2.573604078911912
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "saxpy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.saxpy.1x65536x1.warm",
+      "title": "saxpy 1x65536x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 5.875015631318092e-06,
+        "median_s_hi": 6.499991286545992e-06,
+        "median_spread": 1.1063785518963263,
+        "p90_over_p10_max": 1.434481429741317
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "saxpy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.saxpy.1x262144x1.cold",
+      "title": "saxpy 1x262144x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.00012924999464303255,
+        "median_s_hi": 0.0001294166431762278,
+        "median_spread": 1.0012893504069809,
+        "p90_over_p10_max": 1.4052913906371034
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "saxpy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.saxpy.1x262144x1.warm",
+      "title": "saxpy 1x262144x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 2.0291656255722046e-05,
+        "median_s_hi": 2.22083181142807e-05,
+        "median_spread": 1.0944556636680742,
+        "p90_over_p10_max": 1.5589524445705187
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "saxpy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.saxpy.1x1048576x1.cold",
+      "title": "saxpy 1x1048576x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0004949166905134916,
+        "median_s_hi": 0.0005109999910928309,
+        "median_spread": 1.0324969856293438,
+        "p90_over_p10_max": 1.2356632892910875
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "saxpy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.saxpy.1x1048576x1.warm",
+      "title": "saxpy 1x1048576x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.0001158749801106751,
+        "median_s_hi": 0.0001232916838489473,
+        "median_spread": 1.0640060842399999,
+        "p90_over_p10_max": 1.242489089187616
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "saxpy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.saxpy.1x4194304x1.cold",
+      "title": "saxpy 1x4194304x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0013106249971315265,
+        "median_s_hi": 0.0013772500096820295,
+        "median_spread": 1.0508345351998631,
+        "p90_over_p10_max": 1.098973182167249
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "saxpy",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.saxpy.1x4194304x1.warm",
+      "title": "saxpy 1x4194304x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00048637500731274486,
+        "median_s_hi": 0.0004882500506937504,
+        "median_spread": 1.0038551392501955,
+        "p90_over_p10_max": 1.0375321818051881
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "saxpy",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.scale.1x65536x1.cold",
+      "title": "scale 1x65536x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 2.4791632313281298e-05,
+        "median_s_hi": 2.5708344765007496e-05,
+        "median_spread": 1.036976687946243,
+        "p90_over_p10_max": 1.1087357655654304
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "scale",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.scale.1x65536x1.warm",
+      "title": "scale 1x65536x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 4.250032361596823e-06,
+        "median_s_hi": 4.499976057559252e-06,
+        "median_spread": 1.0588098335958365,
+        "p90_over_p10_max": 1.43878205585095
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "scale",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.scale.1x262144x1.cold",
+      "title": "scale 1x262144x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 7.279164856299758e-05,
+        "median_s_hi": 7.524999091401696e-05,
+        "median_spread": 1.0337723131643572,
+        "p90_over_p10_max": 1.3505089489812232
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "scale",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.scale.1x262144x1.warm",
+      "title": "scale 1x262144x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 1.1083378922194242e-05,
+        "median_s_hi": 1.6416655853390694e-05,
+        "median_spread": 1.481195939310229,
+        "p90_over_p10_max": 1.4712654752155692
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "scale",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.scale.1x1048576x1.cold",
+      "title": "scale 1x1048576x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0002992083318531513,
+        "median_s_hi": 0.0003347916644997895,
+        "median_spread": 1.118924939109323,
+        "p90_over_p10_max": 1.3397160807090573
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "scale",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.scale.1x1048576x1.warm",
+      "title": "scale 1x1048576x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.220833165571094e-05,
+        "median_s_hi": 6.437499541789293e-05,
+        "median_spread": 1.0348291571967128,
+        "p90_over_p10_max": 1.1322314606179442
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "scale",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.scale.1x4194304x1.cold",
+      "title": "scale 1x4194304x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0010247500031255186,
+        "median_s_hi": 0.0010292499791830778,
+        "median_spread": 1.0043912915772961,
+        "p90_over_p10_max": 1.1271924376265317
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "scale",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.scale.1x4194304x1.warm",
+      "title": "scale 1x4194304x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.0003232500166632235,
+        "median_s_hi": 0.0003327499725855887,
+        "median_spread": 1.0293888799153958,
+        "p90_over_p10_max": 1.0407372876182066
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "scale",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.softmax_rows.256x256x1.cold",
+      "title": "softmax_rows 256x256x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 8.349999552592635e-05,
+        "median_s_hi": 8.637498831376433e-05,
+        "median_spread": 1.0344310531962282,
+        "p90_over_p10_max": 1.1085310513343982
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "softmax_rows",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.softmax_rows.256x256x1.warm",
+      "title": "softmax_rows 256x256x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 2.15833424590528e-05,
+        "median_s_hi": 2.1708314307034016e-05,
+        "median_spread": 1.0057901990026943,
+        "p90_over_p10_max": 1.0249979179595465
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "softmax_rows",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.softmax_rows.1024x256x1.cold",
+      "title": "softmax_rows 1024x256x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.00028899998869746923,
+        "median_s_hi": 0.0002963332808576524,
+        "median_spread": 1.0253747143494176,
+        "p90_over_p10_max": 1.0257592644414637
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "softmax_rows",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.softmax_rows.1024x256x1.warm",
+      "title": "softmax_rows 1024x256x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 6.62083039060235e-05,
+        "median_s_hi": 6.92916801199317e-05,
+        "median_spread": 1.0465708382786056,
+        "p90_over_p10_max": 1.0075614932496728
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "softmax_rows",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.softmax_rows.4096x256x1.cold",
+      "title": "softmax_rows 4096x256x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.0010965833207592368,
+        "median_s_hi": 0.0010985416593030095,
+        "median_spread": 1.0017858547606002,
+        "p90_over_p10_max": 1.3321641517993736
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "softmax_rows",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.softmax_rows.4096x256x1.warm",
+      "title": "softmax_rows 4096x256x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.00025295832892879844,
+        "median_s_hi": 0.0002566250041127205,
+        "median_spread": 1.0144951747564483,
+        "p90_over_p10_max": 1.0256283559057056
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "softmax_rows",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.softmax_rows.16384x256x1.cold",
+      "title": "softmax_rows 16384x256x1 on metal0, cold",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 18.0,
+        "median_s_lo": 0.004308749979827553,
+        "median_s_hi": 0.004308916686568409,
+        "median_spread": 1.0000386902794631,
+        "p90_over_p10_max": 1.0035901372957519
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "softmax_rows",
+        "state": "cold"
+      }
+    },
+    {
+      "id": "constellation.compute.metal0.softmax_rows.16384x256x1.warm",
+      "title": "softmax_rows 16384x256x1 on metal0, warm",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "samples_total": 10.0,
+        "median_s_lo": 0.0009943749755620956,
+        "median_s_hi": 0.000997625000309199,
+        "median_spread": 1.0032684096311517,
+        "p90_over_p10_max": 1.0044014126776755
+      },
+      "attributes": {
+        "device": "metal0",
+        "op": "softmax_rows",
+        "state": "warm"
+      }
+    },
+    {
+      "id": "constellation.link.cpu.d2h",
+      "title": "d2h staging bandwidth on cpu",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "bandwidth_lo": 49399335151.40923,
+        "bandwidth_hi": 53141951313.6693,
+        "bandwidth_spread": 1.07576248042183
+      },
+      "attributes": {
+        "device": "cpu",
+        "direction": "d2h"
+      }
+    },
+    {
+      "id": "constellation.link.cpu.h2d",
+      "title": "h2d staging bandwidth on cpu",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "bandwidth_lo": 52802836533.72407,
+        "bandwidth_hi": 56346542380.9061,
+        "bandwidth_spread": 1.0671120356369252
+      },
+      "attributes": {
+        "device": "cpu",
+        "direction": "h2d"
+      }
+    },
+    {
+      "id": "constellation.link.metal0.d2h",
+      "title": "d2h staging bandwidth on metal0",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "bandwidth_lo": 54808599433.16906,
+        "bandwidth_hi": 59436909856.65366,
+        "bandwidth_spread": 1.0844449679676296
+      },
+      "attributes": {
+        "device": "metal0",
+        "direction": "d2h"
+      }
+    },
+    {
+      "id": "constellation.link.metal0.h2d",
+      "title": "h2d staging bandwidth on metal0",
+      "kind": "observed",
+      "verdict": "info",
+      "measurements": {
+        "exports": 2.0,
+        "exports_expected": 2.0,
+        "bandwidth_lo": 50124066591.29405,
+        "bandwidth_hi": 54224117316.10486,
+        "bandwidth_spread": 1.081798046400388
+      },
+      "attributes": {
+        "device": "metal0",
+        "direction": "h2d"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "kind": "constellation.capability_export/v1",
+      "path": "export_m4_idle_a.json",
+      "digest": "sha256:801026f0941b349b0c83cd407d0e3630dd4508c0a2109091b692a37fd340a365"
+    },
+    {
+      "kind": "constellation.capability_export/v1",
+      "path": "export_m4_session3.json",
+      "digest": "sha256:9d5abd73fffd4a78d52678d6076dc9a558c18de285e1e53796ed42fca1ed90c8"
+    }
+  ],
+  "limitations": [
+    "All values were measured on this machine by Constellation's calibration path; they are not vendor figures and not guarantees.",
+    "Kernel times depend strongly on clock state: on Apple M4, cold and warm medians differed 1.1-6.4x. Use the state that matches the expected load.",
+    "Timings are single-kernel times for Constellation's own kernels at the listed sizes; no other software, model or size is covered, and nothing is extrapolated.",
+    "Link figures are the runtime's host staging path (pageable host memory through the backend's staging), not raw interconnect peaks.",
+    "Which central estimate to schedule with (median, mean, trimmed mean) is unresolved; raw-sample statistics are given instead of one estimator's value.",
+    "No pooled or unified memory across devices is implied; each device's memory is reported separately.",
+    "Every check is observed with verdict info: Constellation reports measurements and does not judge them; acceptance belongs to the policy that reads this report.",
+    "Built from 2 export(s). One export is one draw; spreads need at least two.",
+    "Unsealed: integrity grade is unverified until the report is sealed."
+  ]
+}

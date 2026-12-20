@@ -123,6 +123,9 @@ rules.
     - That run did not meet the §3 idle rule, so it counts as a pilot.
     - Cold CPU timings differ up to 4.6× between sessions. Condition 2 should therefore be
       tested on runs from different sessions.
+    - A later-session export (session 3) kept correct labels. Against the low-load pair, cold
+      Metal stayed within 0.87–1.16×, but 26 of 40 cold CPU groups moved by more than 25%.
+      Across sessions the pair fails condition 2 on CPU 64³ warm (1.46).
   - **Negative control, run** (`results_runtime/label_load_m4/`): synthetic CPU saturation
     was detected as a Metal label shift (M1 0.26–0.50). GPU-only load was not detected,
     because the labels stayed correct. The perturbation detector works for host load only.
