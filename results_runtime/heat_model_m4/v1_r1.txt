@@ -1,0 +1,178 @@
+dev   state   op            runs     pred_ms   actual_ms    mape%    bias%     cv%   noise%  interp%    blind_ms   blind% result 
+dev0  cold    fill            12      0.1204      0.1320     43.2     28.4    83.4     41.1     +5.8      0.0877     32.4 ok     
+dev0  cooling fill            12      0.0604      0.0721     39.8      3.3    40.9     37.8    -51.3      0.0909     59.7 ok     
+dev0  warm    fill            12      0.0701      0.0553     53.4     42.9    40.1     27.4    +66.1      0.0882     92.3 ok     
+dev0  cold    copy            12      0.3685      0.3289    137.3    114.4    71.6    125.6    -19.7      0.2505     72.5 ok     
+dev0  cooling copy            12      0.1687      0.1592     91.7     60.2    72.5     66.2    -41.8      0.2617    144.6 ok     
+dev0  warm    copy            12      0.1780      0.1240     98.6     90.3    68.2     47.8   +111.9      0.2480    152.8 ok     
+dev0  cold    add             12      0.3441      0.3115     92.3     61.6    69.3     41.1   +199.8      0.2836     63.7 ok     
+dev0  cooling add             12      0.2102      0.1947     50.0     26.6    40.9     30.0    -22.5      0.2660     52.5 ok     
+dev0  warm    add             12      0.2310      0.1955     52.6     36.6    44.9     24.9   +136.4      0.2478     58.7 ok     
+dev0  cold    mul             12      0.1460      0.1497      5.7     -2.2     5.7      4.5    -10.0      0.1388      8.9 ok     
+dev0  cooling mul             12      0.1347      0.1406      8.7     -2.4    15.7      9.1     -5.1      0.1398      8.8 ok     
+dev0  warm    mul             12      0.1350      0.1338      6.0      1.3     5.5      4.8     -1.0      0.1394      6.9 ok     
+dev0  cold    scale           12      0.0949      0.0974     25.4      8.0    36.0     20.2     -4.3      0.0769     25.5 ok     
+dev0  cooling scale           12      0.0683      0.0703     22.5      0.9    18.3     18.1    +39.2      0.0826     28.9 ok     
+dev0  warm    scale           12      0.0646      0.0660     20.5      2.3    19.8     21.1    -10.0      0.0776     28.1 ok     
+dev0  cold    saxpy           12      0.1528      0.2722     31.1    -22.3    66.3     29.3    -16.9      0.1409     30.0 ok     
+dev0  cooling saxpy           12      0.1589      0.1990     30.1     -4.4    53.3     20.9   +144.2      0.1432     20.3 ok     
+dev0  warm    saxpy           12      0.1406      0.1351      5.5      4.2     3.6      3.0    +20.7      0.1429      6.3 ok     
+dev0  cold    relu            12      0.3343      0.2066    170.7    162.8    80.6     39.4   +234.8      0.1082     31.2 ok     
+dev0  cooling relu            12      0.0639      0.1693     40.7    -21.8   111.2     42.0     -1.1      0.1375    129.1 ok     
+dev0  warm    relu            12      0.0627      0.0618     18.3      4.8    18.7     14.4    -15.0      0.1201    102.8 ok     
+dev0  cold    matmul          12      0.4685      0.4684      0.1      0.0     0.1      0.1     +0.1      0.1719     63.3 ok     
+dev0  cooling matmul          12      0.1221      0.1314      6.8     -6.8     6.0      5.4    -20.2      0.2010     55.2 ok     
+dev0  warm    matmul          12      0.1245      0.1188      5.0      5.0     4.6      3.2     +4.8      0.1733     48.5 ok     
+dev0  cold    reduce_sum      12      0.8695      0.9436     10.6     -6.9    11.0      8.7    -23.5      0.5016     46.1 ok     
+dev0  cooling reduce_sum      12      0.2963      0.4462     26.4    -25.3    42.6     23.4    -36.4      0.5520     44.4 ok     
+dev0  warm    reduce_sum      12      0.3093      0.2480     30.8     27.5    16.0     10.7    +20.8      0.5278    113.8 ok     
+dev0  cold    softmax_rows    12      1.1019      1.1018      0.4      0.0     0.3      0.3     -0.5      0.4343     60.6 ok     
+dev0  cooling softmax_rows    12      0.2823      0.3868     17.3    -17.0    55.3     12.3    -22.9      0.5715     81.5 ok     
+dev0  warm    softmax_rows    12      0.2977      0.3037     21.2     10.4    54.3      5.9    +18.0      0.5042    100.9 ok     
+dev1  cold    fill            12      0.6136      0.5672     30.1     22.4    25.7     29.2     -3.6      0.1835     65.5 ok     
+dev1  cooling fill            12      0.1204      0.1328      9.6     -8.4    13.3      8.5    -23.4      0.2263     85.9 ok     
+dev1  warm    fill            12      0.1219      0.1278      6.0     -4.2     7.9      6.3    -16.0      0.1866     55.5 ok     
+dev1  cold    copy            12      0.5194      0.5989     32.8     -0.9    40.1     29.1    -24.6      0.1884     65.4 ok     
+dev1  cooling copy            12      0.1450      0.1421      6.1      2.4     6.0      4.1     -0.0      0.2192     57.6 ok     
+dev1  warm    copy            12      0.1431      0.1496      4.9     -4.1     4.3      3.5     -8.8      0.1885     25.6 ok     
+dev1  cold    add             12      0.5642      0.6599     13.0    -12.5    16.2     11.7    -36.6      0.2385     62.0 ok     
+dev1  cooling add             12      0.2033      0.2042      3.6     -0.3     3.6      2.7     -6.1      0.2553     24.8 ok     
+dev1  warm    add             12      0.2043      0.2047      4.1      0.0     4.3      3.4     +0.3      0.2383     17.2 ok     
+dev1  cold    mul             12      0.6310      0.6501      5.7     -2.2     8.7      4.9     -6.4      0.2502     61.1 ok     
+dev1  cooling mul             12      0.1990      0.2024      3.3     -1.5     4.5      3.0     -6.3      0.2857     45.0 ok     
+dev1  warm    mul             12      0.1999      0.2062      4.0     -2.9     4.1      3.5     -5.4      0.2507     25.8 ok     
+dev1  cold    scale           12      0.7575      0.7920     30.4      4.4    25.4     27.5    -36.0      0.2091     71.1 ok     
+dev1  cooling scale           12      0.1569      0.1513      4.7      3.9     3.9      3.5     -4.6      0.2410     59.7 ok     
+dev1  warm    scale           12      0.1564      0.1605      3.3     -2.4     4.1      2.6     -6.3      0.2068     28.2 ok     
+dev1  cold    saxpy           12      0.7518      0.7401     20.6      6.9    20.5     18.1     +5.7      0.2710     63.9 ok     
+dev1  cooling saxpy           12      0.2009      0.2040      3.7     -1.4     3.9      2.9     -6.0      0.3099     54.8 ok     
+dev1  warm    saxpy           12      0.2017      0.2048      3.6     -1.4     4.2      3.6     -1.6      0.2647     31.5 ok     
+dev1  cold    relu            12      0.5344      0.5593     17.5      1.4    25.5     15.5     +3.0      0.2028     69.7 ok     
+dev1  cooling relu            12      0.1531      0.1980     11.5     -6.1    75.5     10.7     +4.1      0.2079     43.5 ok     
+dev1  warm    relu            12      0.1516      0.1589      5.0     -4.5     3.9      3.1     -9.9      0.1848     18.0 ok     
+dev1  cold    matmul          12      1.0442      1.0892     13.2     -1.8    16.2     12.1     +0.3      0.5399     50.1 ok     
+dev1  cooling matmul          12      0.4310      0.4306      6.1      0.4     6.1      4.8    -24.1      0.6022     41.6 ok     
+dev1  warm    matmul          12      0.4378      0.4672      6.7     -6.0     6.0      5.7    -11.8      0.5426     20.4 ok     
+dev1  cold    reduce_sum      12      0.5883      0.5157     25.9     22.3    23.4     17.9    +30.0      0.3259     38.8 ok     
+dev1  cooling reduce_sum      12      0.2448      0.2390     11.8      3.9    12.4      6.2     -5.5      0.3275     41.3 ok     
+dev1  warm    reduce_sum      12      0.2396      0.2581      6.5     -6.4     9.6      4.7     -5.5      0.3154     21.1 ok     
+dev1  cold    softmax_rows    12      2.8274      2.9576     14.8     -0.8    21.3     12.8     +5.4      2.0167     32.3 ok     
+dev1  cooling softmax_rows    12      1.6492      1.6369     23.6      5.5    19.5     18.8    -30.3      2.0875     36.2 ok     
+dev1  warm    softmax_rows    12      1.7295      1.6411     15.5      8.1    17.5     11.1    +16.1      1.9812     26.3 ok     
+clock-state input (mean per-op bench MAPE, predicted before each run):
+  dev0 cold: state-aware 51.7%  state-blind 43.4%  (plan assumed cold in 120/120 runs)
+  dev0 cooling: state-aware 33.4%  state-blind 62.5%  (plan assumed cooling in 0/120 runs)
+  dev0 warm: state-aware 31.2%  state-blind 71.1%  (plan assumed warm in 120/120 runs)
+  dev1 cold: state-aware 20.4%  state-blind 58.0%  (plan assumed cold in 120/120 runs)
+  dev1 cooling: state-aware 8.4%  state-blind 49.0%  (plan assumed cooling in 0/120 runs)
+  dev1 warm: state-aware 6.0%  state-blind 27.0%  (plan assumed warm in 120/120 runs)
+faster device per op (compute only) for each device state: measured | state-aware | state-blind  [wrong picks]
+  dev0=cold dev1=cold: 10 ops, wrong picks state-aware 0, state-blind 2
+    add           dev0 | dev0 | dev1 WRONG
+    copy          dev0 | dev0 | dev1 WRONG
+    fill          dev0 | dev0 | dev0
+    matmul        dev0 | dev0 | dev0
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev1 | dev1 | dev1
+    relu          dev0 | dev0 | dev0
+    saxpy         dev0 | dev0 | dev0
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+  dev0=cold dev1=cooling: 10 ops, wrong picks state-aware 2, state-blind 3
+    add           dev1 | dev1 | dev1
+    copy          dev1 | dev1 | dev1
+    fill          dev0 | dev1 WRONG | dev0
+    matmul        dev1 | dev1 | dev0 WRONG
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev1 | dev1 | dev1
+    relu          dev1 | dev1 | dev0 WRONG
+    saxpy         dev1 | dev0 WRONG | dev0 WRONG
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+  dev0=cold dev1=warm: 10 ops, wrong picks state-aware 2, state-blind 4
+    add           dev1 | dev1 | dev1
+    copy          dev1 | dev1 | dev1
+    fill          dev1 | dev0 WRONG | dev0 WRONG
+    matmul        dev1 | dev1 | dev0 WRONG
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev1 | dev1 | dev1
+    relu          dev1 | dev1 | dev0 WRONG
+    saxpy         dev1 | dev0 WRONG | dev0 WRONG
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+  dev0=cooling dev1=cold: 10 ops, wrong picks state-aware 0, state-blind 3
+    add           dev0 | dev0 | dev1 WRONG
+    copy          dev0 | dev0 | dev1 WRONG
+    fill          dev0 | dev0 | dev0
+    matmul        dev0 | dev0 | dev0
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev0 | dev0 | dev1 WRONG
+    relu          dev0 | dev0 | dev0
+    saxpy         dev0 | dev0 | dev0
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+  dev0=cooling dev1=cooling: 10 ops, wrong picks state-aware 1, state-blind 1
+    add           dev0 | dev1 WRONG | dev1 WRONG
+    copy          dev1 | dev1 | dev1
+    fill          dev0 | dev0 | dev0
+    matmul        dev0 | dev0 | dev0
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev1 | dev1 | dev1
+    relu          dev0 | dev0 | dev0
+    saxpy         dev0 | dev0 | dev0
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+  dev0=cooling dev1=warm: 10 ops, wrong picks state-aware 2, state-blind 2
+    add           dev0 | dev1 WRONG | dev1 WRONG
+    copy          dev1 | dev1 | dev1
+    fill          dev0 | dev0 | dev0
+    matmul        dev0 | dev0 | dev0
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev1 | dev1 | dev1
+    relu          dev1 | dev0 WRONG | dev0 WRONG
+    saxpy         dev0 | dev0 | dev0
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+  dev0=warm dev1=cold: 10 ops, wrong picks state-aware 0, state-blind 3
+    add           dev0 | dev0 | dev1 WRONG
+    copy          dev0 | dev0 | dev1 WRONG
+    fill          dev0 | dev0 | dev0
+    matmul        dev0 | dev0 | dev0
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev0 | dev0 | dev1 WRONG
+    relu          dev0 | dev0 | dev0
+    saxpy         dev0 | dev0 | dev0
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+  dev0=warm dev1=cooling: 10 ops, wrong picks state-aware 2, state-blind 1
+    add           dev0 | dev1 WRONG | dev0
+    copy          dev0 | dev1 WRONG | dev1 WRONG
+    fill          dev0 | dev0 | dev0
+    matmul        dev0 | dev0 | dev0
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev1 | dev1 | dev1
+    relu          dev0 | dev0 | dev0
+    saxpy         dev0 | dev0 | dev0
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+  dev0=warm dev1=warm: 10 ops, wrong picks state-aware 3, state-blind 3
+    add           dev0 | dev1 WRONG | dev1 WRONG
+    copy          dev0 | dev1 WRONG | dev1 WRONG
+    fill          dev0 | dev0 | dev0
+    matmul        dev0 | dev0 | dev0
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev0 | dev1 WRONG | dev1 WRONG
+    relu          dev0 | dev0 | dev0
+    saxpy         dev0 | dev0 | dev0
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+bench prediction error (predicted before each run, sizes not calibrated):
+  dev0: ops=30 mean MAPE 38.8% mean bias +19.4% worst op 170.7% | median-oracle (noise ref) 24.6%
+  dev1: ops=30 mean MAPE 11.6% mean bias +0.5% worst op 32.8% | median-oracle (noise ref) 9.7%
+cost model online error over every observation (calibration + bench); fitted = predicted from a fit, prior = before any observation:
+  compute dev0: fitted n=873 MAPE 75.0% bias +60.5% max 10833.6% | prior n=10 MAPE 27.5%
+  compute dev1: fitted n=873 MAPE 47.7% bias +31.1% max 1286.5% | prior n=10 MAPE 69.0%
+  transfer host -> dev0: fitted n=506 MAPE 43.1% bias -42.6% | prior n=2 MAPE 24613.3%
+  transfer host -> dev1: fitted n=506 MAPE 29.0% bias -22.8% | prior n=2 MAPE 14246.1%
+  transfer dev0 -> host: fitted n=395 MAPE 62.0% bias -60.8% | prior n=2 MAPE 20461.4%
+  transfer dev1 -> host: fitted n=395 MAPE 46.9% bias -45.9% | prior n=2 MAPE 14283.1%

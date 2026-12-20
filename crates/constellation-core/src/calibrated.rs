@@ -29,6 +29,8 @@ pub struct CalibratedCostModel {
     /// Per-device heat, on the [`crate::clock_state::now`] clock. Not
     /// persisted: a reloaded model starts with every device cold.
     heat: BTreeMap<DeviceId, Heat>,
+    /// Per-device integrator parameters (by device kind when seeded).
+    heat_params: BTreeMap<DeviceId, HeatParams>,
     sync: BTreeMap<DeviceId, LinearFit>,
     links: BTreeMap<(Location, Location), LinearFit>,
     compute_errs: BTreeMap<(DeviceId, OpKind), ErrPair>,
@@ -266,6 +268,7 @@ impl CalibratedCostModel {
             _ => 10e-6,
         };
         self.priors.insert(id, (launch, per_unit));
+        self.heat_params.insert(id, HeatParams::for_kind(info.kind));
     }
 
     /// Seed priors for every device of a topology.
@@ -482,16 +485,24 @@ impl CostModel for CalibratedCostModel {
     ) -> Prediction {
         // The state's own table inside (and, with the global slope, above)
         // its measured range; else the state-blind model.
-        if let Some(f) = self.fits.get(&(device, op.kind()))
-            && let Some((_, b, _)) = f.solve()
-            && let Some(t) = self.state_tables.get(&(device, op.kind(), state))
-            && let Some((mean, rel_sd)) = t.predict(work(op, dims), Some(b))
-        {
-            return Prediction {
-                mean,
-                std: (rel_sd * mean).max(0.05 * mean),
-                samples: f.count(),
-            };
+        // Then the state's fallback (Cooling -> Warm). A state table answers
+        // only inside its own measured range: a sparse state table must not
+        // clamp or extrapolate when the pooled model has the data.
+        let mut st = Some(state);
+        while let Some(cur) = st {
+            if let Some(f) = self.fits.get(&(device, op.kind()))
+                && let Some((_, b, _)) = f.solve()
+                && let Some(t) = self.state_tables.get(&(device, op.kind(), cur))
+                && t.covers(work(op, dims))
+                && let Some((mean, rel_sd)) = t.predict(work(op, dims), Some(b))
+            {
+                return Prediction {
+                    mean,
+                    std: (rel_sd * mean).max(0.05 * mean),
+                    samples: f.count(),
+                };
+            }
+            st = cur.fallback();
         }
         self.predict_compute(device, op, dims)
     }
@@ -509,15 +520,24 @@ impl CostModel for CalibratedCostModel {
 
     fn device_heat(&self, device: DeviceId, at: Seconds) -> Option<Heat> {
         let h = self.heat.get(&device).copied().unwrap_or_default();
-        Some(h.idle_until(at, &HeatParams::default()))
+        Some(h.idle_until(at, &self.heat_params_of(device)))
+    }
+
+    fn heat_params_of(&self, device: DeviceId) -> HeatParams {
+        self.heat_params.get(&device).copied().unwrap_or_default()
+    }
+
+    fn set_heat_params(&mut self, device: DeviceId, params: HeatParams) {
+        self.heat_params.insert(device, params);
     }
 
     fn note_busy(&mut self, device: DeviceId, busy: Seconds, end: Seconds) {
         if !(busy.is_finite() && end.is_finite()) {
             return;
         }
+        let hp = self.heat_params.get(&device).copied().unwrap_or_default();
         let e = self.heat.entry(device).or_default();
-        *e = e.busy(busy, end, &HeatParams::default());
+        *e = e.busy(busy, end, &hp);
     }
 
     fn observe_transfer(

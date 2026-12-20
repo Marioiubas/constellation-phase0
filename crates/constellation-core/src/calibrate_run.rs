@@ -169,7 +169,7 @@ fn run_noted(
 ) -> Result<(Seconds, Option<ClockState>)> {
     let t = run_once(bufs, launch)?;
     let end = clock_state::now();
-    let hp = cost.heat_params();
+    let hp = cost.heat_params_of(id);
     let st = cost.device_heat(id, end - t).map(|h| h.state(&hp));
     cost.note_busy(id, t, end);
     Ok((t, st))

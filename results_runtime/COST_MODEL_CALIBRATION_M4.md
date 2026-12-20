@@ -254,3 +254,83 @@ is on single-op compute time; real placement also pays host transfers.
   frequency, with different time constants).
 - Re-test on a multi-op graph where transfers are amortized, to see whether an admission
   decision changes.
+
+# Pass 5: longer-window probe, per-device-kind tracker, Cooling state (2026-12-20)
+
+## Probe (`cargo run --release -p constellation-cli --example duty_probe`)
+Raw: `duty_probe_m4.jsonl`. 1M `add` after controlled 512^3 matmul load, 5 reps per point
+(30 cycles for duty runs). p50 ms:
+
+| | GPU (Metal) | CPU |
+|---|---|---|
+| 3 s idle | 0.50 | 1.02 |
+| repeated 20 ms load | 0.12 | 0.12 |
+| ramp from cold: load 10 / 25 / 50 / 100 / 200 / 500+ ms | 0.51 / 0.26 / 0.16 / 0.33 / 0.31 / 0.12 (25–200 ms bimodal) | 0.84 / 0.66 / 0.20 / 0.17 / 0.17 / 0.18–0.19 |
+| decay after 2 s load: idle 5 / 20–100 / 200 / 500+ ms | 0.15 / 0.14–0.25 / 0.46 (mixed) / 0.52–0.56 | 0.30 / 0.30–0.35 / 1.0 / 0.6–1.2 (still falling at 3 s) |
+| duty (idle, load) 250/25, 250/100, 50/100, 50/25 | all slow (0.49–0.54) | 0.32, 0.17, 0.16, 0.16 |
+| duty 250/400, 1000/400 | 0.12, 0.13 | 0.17, 0.17 |
+
+Reading:
+- The GPU is not tracking a long average. It goes fast after a **continuous burst of ~300–500
+  ms** (shorter bursts are hit-or-miss); a 67% duty cycle of 100 ms bursts stays slow. It stays
+  fast through ~100 ms of idle, mixed at 200 ms, slow from 500 ms. The pass-3 probe reached
+  the fast state in 50 ms with heavier 1024^3 load, so load intensity matters too. A busy-time
+  model cannot express that.
+- The CPU warms within ~50 ms. After load it has a middle level (~0.3 ms) for 5–100 ms of idle,
+  then slows to 0.6–1.2 ms and keeps slowing for seconds.
+
+## Change
+- `ClockState::Cooling`: above threshold but idle for >= `settle` (3 ms). A Cooling prediction
+  with no table borrows the Warm table.
+- `HeatParams::for_kind`: GPU threshold 300 ms, cap 700 ms, leak 2/s; CPU threshold 40 ms,
+  cap 60 ms, leak 0.15/s. `HeatParams::v1()` is the pass-4 fit. The cost model seeds the
+  parameters by device kind; `CostModel::heat_params_of` / `set_heat_params` and
+  `Runtime::set_heat_params` override them.
+- **A state table answers only inside its own measured range** (`SizeTable::covers`).
+  Otherwise the prediction falls back to the next state, then the pooled model. This fixed a
+  regression in the A4 integration test: the new CPU parameters split calibration batches
+  across states, and sparse state tables clamped badly (held-out matmul MAPE 0.77). It passes
+  again in 4 of 4 runs.
+- `bench --regime cooling|all`, `--cool-gap-ms` (default 20), `--heat-model kind|v1`. The
+  default `--heat-ms` is now 500, since 100 ms does not reliably warm the GPU.
+
+## A/B: per-kind tracker vs v1 (regime `all`: cold 250 ms gap / cooling = 500 ms heat + 20 ms idle / warm = 500 ms heat; alternating; 12 runs per op per regime; 2 rounds)
+Raw: `heat_model_m4/{kind,v1}_r{1,2}.txt`. Rounds ran interleaved kind, v1, kind, v1. Round 2
+was re-run because the binary was deleted mid-batch by something outside this session.
+
+Mean per-op bench MAPE minus the median-oracle noise reference (lower is better):
+
+| excess error, pp | GPU cold | GPU cooling | GPU warm | CPU cold | CPU cooling | CPU warm |
+|---|---|---|---|---|---|---|
+| per-kind | 15 / 16 | 14 / 16 | 5 / 9 | 11 / 4 | 3 / 4 | 3 / 2 |
+| v1 | 21 / 8 | 6 / 12 | 15 / 13 | 2 / 14 | 1 / 1 | 1 / 2 |
+
+| | per-kind | v1 |
+|---|---|---|
+| plan's state = regime prepared (GPU cooling) | 101 / 120 of 120 | 0 / 0 of 120 (v1 has no Cooling) |
+| wrong faster-device picks, state-aware (of 90) | 12 / 6 | 12 / 12 |
+| wrong picks, state-blind (of 90) | 20 / 28 | 22 / 16 |
+
+Verdict:
+- **No measurable accuracy gain over v1.** Excess error is mixed per cell and round, with no
+  consistent winner. Wrong picks are 18 vs 24 over 180 decisions, which is within noise.
+- The per-kind tracker labels the GPU states the bench prepared. v1 calls cooling runs warm.
+  That gives no clear error advantage, for two reasons:
+  - GPU cooling is very noisy (CV 35–140%). It sits in the hit-or-miss band of the probe, so
+    no label predicts it well.
+  - At the bench's 20 ms gap the CPU's middle level did not appear: CPU cooling ≈ warm (`add`
+    0.25 vs 0.22 ms, `relu` equal).
+- The state input itself still beats state-blind on device picks in every round (18 vs 48
+  wrong of 180, plus pass 4's 3 vs 28 of 80).
+- Machine noise is large: load average ~3–3.5 throughout. CPU matmul cold/warm varied
+  0.5–2.3 ms between rounds.
+
+The per-kind tracker is kept as the default because it matches the probe data and is not
+worse. `--heat-model v1` remains for comparison. No claim that it improves placement.
+
+## Next candidates
+- Load intensity, not just busy time: weight heat by predicted FLOP/s or bytes/s per launch
+  (the 1024^3 vs 512^3 ramp difference).
+- Quieter measurement conditions (load avg < 1) before further tracker tuning: the remaining
+  differences are below the run-to-run noise here.
+- Multi-op graph test of an actual admission decision (still open).

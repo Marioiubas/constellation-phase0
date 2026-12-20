@@ -313,9 +313,14 @@ impl Runtime {
     /// model does not track it).
     pub fn clock_state(&self, device: DeviceId) -> Option<ClockState> {
         let cost = lock(&self.cost);
-        let hp = cost.heat_params();
+        let hp = cost.heat_params_of(device);
         cost.device_heat(device, crate::clock_state::now())
             .map(|h| h.state(&hp))
+    }
+
+    /// Override a device's clock-state integrator parameters.
+    pub fn set_heat_params(&self, device: DeviceId, params: crate::clock_state::HeatParams) {
+        lock(&self.cost).set_heat_params(device, params);
     }
 
     /// Compute prediction for one op: in `state`, or state-blind (None).

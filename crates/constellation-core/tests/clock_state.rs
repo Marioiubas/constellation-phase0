@@ -85,8 +85,8 @@ fn a_state_without_samples_falls_back_to_the_blind_model() {
 fn record_compute_labels_by_heat_at_launch_start() {
     let mut m = CalibratedCostModel::seeded(&topo(2));
     let (op, d) = (Op::Relu, vdims(N));
-    // 50 ms busy ending at t = 10 s: warm.
-    m.note_busy(GPU, 0.050, 10.0);
+    // 500 ms busy ending at t = 10 s: warm (GPU threshold 300 ms).
+    m.note_busy(GPU, 0.500, 10.0);
     // Starts 1 ms later: warm.
     m.record_compute(GPU, &op, d, 0.001, 10.002, true);
     assert_eq!(m.state_buckets(GPU, OpKind::Relu, ClockState::Warm), 1);
@@ -94,11 +94,17 @@ fn record_compute_labels_by_heat_at_launch_start() {
     m.record_compute(GPU, &op, d, 0.001, 11.0, true);
     assert_eq!(m.state_buckets(GPU, OpKind::Relu, ClockState::Cold), 1);
     // learn = false: busy time counts, nothing is learned.
-    m.record_compute(GPU, &op, d, 0.045, 11.1, false);
+    m.record_compute(GPU, &op, d, 0.400, 11.5, false);
     assert_eq!(m.samples(GPU, OpKind::Relu), 2);
+    let hp = m.heat_params_of(GPU);
     assert_eq!(
-        m.device_heat(GPU, 11.1).map(|h| h.state(&m.heat_params())),
+        m.device_heat(GPU, 11.501).map(|h| h.state(&hp)),
         Some(ClockState::Warm)
+    );
+    // 30 ms later it has idled: Cooling, still above threshold.
+    assert_eq!(
+        m.device_heat(GPU, 11.53).map(|h| h.state(&hp)),
+        Some(ClockState::Cooling)
     );
 }
 
@@ -144,7 +150,7 @@ fn scheduler_places_on_the_device_that_is_faster_in_its_current_state() {
     let cold = plan(&m);
     assert_eq!(cold.placements[0].device, CPU);
     // The GPU has just been busy for 50 ms (e.g. a decode loop).
-    m.note_busy(GPU, 0.050, clock_state::now());
+    m.note_busy(GPU, 0.500, clock_state::now());
     let warm = plan(&m);
     assert_eq!(warm.placements[0].device, GPU);
     assert_eq!(warm.placements[0].clock, Some(ClockState::Warm));
@@ -161,11 +167,11 @@ fn scheduler_places_on_the_device_that_is_faster_in_its_current_state() {
 
 #[test]
 fn a_long_plan_warms_its_device_in_simulation() {
-    // 15 ms per cold relu: after 3 launches (45 ms busy >= 40 ms) the
+    // 120 ms per cold relu: after 3 launches (360 ms busy >= 300 ms) the
     // simulated GPU is warm and later launches are predicted at 10 ms.
     let g = relu_chain(6);
     let t = topo(2);
-    let m = model(0.015, 0.010, 0.020);
+    let m = model(0.120, 0.010, 0.020);
     let p = Scheduler::new(SchedulerConfig {
         mode: ScheduleMode::SingleDevice(GPU),
         ..Default::default()
@@ -177,6 +183,32 @@ fn a_long_plan_warms_its_device_in_simulation() {
     let states: Vec<_> = by_order.iter().map(|x| x.clock).collect();
     let (c, w) = (Some(ClockState::Cold), Some(ClockState::Warm));
     assert_eq!(states, vec![c, c, c, w, w, w]);
-    assert!(rel(by_order[0].predicted.mean, 0.015) < 1e-6);
+    assert!(rel(by_order[0].predicted.mean, 0.120) < 1e-6);
     assert!(rel(by_order[5].predicted.mean, 0.010) < 1e-6);
+}
+
+#[test]
+fn cooling_without_its_own_table_borrows_the_warm_one() {
+    let m = model(0.050, 0.010, 0.020);
+    let d = vdims(N);
+    assert_eq!(
+        m.predict_compute_in(GPU, &Op::Relu, d, ClockState::Cooling),
+        m.predict_compute_in(GPU, &Op::Relu, d, ClockState::Warm)
+    );
+    let mut m = m;
+    for (n, k) in [(N, 1.0), (2 * N, 2.0)] {
+        m.observe_compute_in(GPU, &Op::Relu, vdims(n), ClockState::Cooling, 0.020 * k);
+    }
+    let c = m
+        .predict_compute_in(GPU, &Op::Relu, d, ClockState::Cooling)
+        .mean;
+    assert!(rel(c, 0.020) < 1e-6, "{c}");
+}
+
+#[test]
+fn heat_parameters_follow_the_device_kind() {
+    use constellation_core::HeatParams;
+    let m = CalibratedCostModel::seeded(&topo(2));
+    assert_eq!(m.heat_params_of(GPU), HeatParams::gpu());
+    assert_eq!(m.heat_params_of(CPU), HeatParams::cpu());
 }

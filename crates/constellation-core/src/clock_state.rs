@@ -1,29 +1,29 @@
 //! Device clock state: whether a device has recently been busy long enough
-//! to be running at sustained clocks.
+//! to be running at sustained clocks, and whether it has idled since.
 //!
-//! Measured on M4 (`results_runtime/metal_clock_probe_m4.jsonl`): a 1M-element
-//! `add` takes ~0.55 ms on an idle GPU and ~0.118 ms after ~50 ms of sustained
-//! load (4.7x). The fast state survives ~10 ms of idle, is mostly gone after
-//! 100 ms (the first launch is back at ~0.48 ms) and fully gone by 500 ms. A
-//! burst of 40 back-to-back short launches (~22 ms busy) does not reach it;
-//! 300 ms of the same launches does. The CPU moves the other way under
-//! sustained load (~15-20% slower).
+//! Measured on M4 (`results_runtime/metal_clock_probe_m4.jsonl`,
+//! `results_runtime/duty_probe_m4.jsonl`; 1M-element `add` after controlled
+//! 512^3 matmul load):
+//! * GPU: ~0.50 ms idle vs ~0.12 ms after sustained load. Reliably fast only
+//!   after ~300-500 ms of CONTINUOUS load (25-200 ms bursts: either state);
+//!   fast after 5-100 ms of idle, mixed at 200 ms, slow from 500 ms. A
+//!   100 ms-on / 50 ms-off duty cycle (67%) stays slow: the governor follows
+//!   burst length, not average utilisation. (A heavier 1024^3 load reached the
+//!   fast state within 50 ms in the first probe: load intensity matters too,
+//!   and busy time alone cannot express it.)
+//! * CPU: ~1.0 ms after 3 s idle, ~0.12-0.18 ms right after >=50 ms of load,
+//!   ~0.30 ms after 5-100 ms idle (a middle level), 0.6-1.2 ms from 200 ms.
 //!
-//! [`Heat`] is a leaky integrator over device busy time that reproduces those
-//! observations: `h` rises 1:1 with busy seconds (capped at
-//! [`HeatParams::cap`]) and leaks at [`HeatParams::leak`] seconds per idle
-//! second. A device is [`ClockState::Warm`] while `h >= threshold`.
-//!
-//! With the default parameters (cap 50 ms, threshold 40 ms, leak 0.2):
-//! * cold -> warm after 40 ms of continuous busy;
-//! * a short-kernel stream stays cold below ~17% duty cycle (leak/(1+leak));
-//! * after saturation, warm for 50 ms of idle, then cold.
-//!
-//! The parameters are fitted to ONE probe of ONE kernel on ONE machine. They
-//! are a hypothesis about the governor, not a reading of it (no OS clock is
-//! read), and the same parameters are applied to every device.
+//! [`Heat`] is a leaky integrator over busy time: `h` rises 1:1 with busy
+//! seconds (capped at [`HeatParams::cap`]) and leaks at [`HeatParams::leak`]
+//! per idle second. With `h >= threshold` the device is [`ClockState::Warm`]
+//! if it was busy within [`HeatParams::settle`], else [`ClockState::Cooling`];
+//! below the threshold it is [`ClockState::Cold`]. Parameters per device kind
+//! ([`HeatParams::for_kind`]) are fitted by hand to the probes above: a
+//! hypothesis about the governor on ONE machine, not a reading of it (no OS
+//! clock is read). [`HeatParams::v1`] is the pass-4 single-probe fit.
 
-use crate::types::Seconds;
+use crate::types::{DeviceKind, Seconds};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -36,17 +36,28 @@ pub enum ClockState {
     /// Idle long enough that the device is back at its resting clocks.
     #[default]
     Cold,
-    /// Recently under sustained load.
+    /// Recently under sustained load, but idle for at least `settle`.
+    Cooling,
+    /// Under sustained load and busy within `settle`.
     Warm,
 }
 
 impl ClockState {
-    pub const ALL: [ClockState; 2] = [ClockState::Cold, ClockState::Warm];
+    pub const ALL: [ClockState; 3] = [ClockState::Cold, ClockState::Cooling, ClockState::Warm];
 
     pub fn name(self) -> &'static str {
         match self {
             ClockState::Cold => "cold",
+            ClockState::Cooling => "cooling",
             ClockState::Warm => "warm",
+        }
+    }
+
+    /// Next state to borrow a prediction from when this one has no data.
+    pub fn fallback(self) -> Option<ClockState> {
+        match self {
+            ClockState::Cooling => Some(ClockState::Warm),
+            _ => None,
         }
     }
 }
@@ -60,14 +71,61 @@ pub struct HeatParams {
     pub threshold: Seconds,
     /// Heat lost per second of idle.
     pub leak: f64,
+    /// Idle time after which a heated device counts as `Cooling` (infinite:
+    /// never).
+    #[serde(default = "inf")]
+    pub settle: Seconds,
+}
+
+fn inf() -> Seconds {
+    f64::INFINITY
 }
 
 impl Default for HeatParams {
     fn default() -> HeatParams {
+        HeatParams::v1()
+    }
+}
+
+impl HeatParams {
+    /// Pass-4 fit to the first Metal probe (cap 50 ms, threshold 40 ms, leak
+    /// 0.2, no Cooling state), for every device.
+    pub fn v1() -> HeatParams {
         HeatParams {
             cap: 0.050,
             threshold: 0.040,
             leak: 0.2,
+            settle: f64::INFINITY,
+        }
+    }
+
+    /// GPU fit to the duty probe: warm after ~300 ms of continuous load;
+    /// after a saturating burst warm through ~200 ms of idle (cap 700 ms,
+    /// leak 2/s); 100 ms-on/50 ms-off never accumulates.
+    pub fn gpu() -> HeatParams {
+        HeatParams {
+            cap: 0.700,
+            threshold: 0.300,
+            leak: 2.0,
+            settle: 0.003,
+        }
+    }
+
+    /// CPU fit to the duty probe: warm after ~40 ms of load; cooling after
+    /// 3 ms idle; cold after ~130 ms idle from saturation.
+    pub fn cpu() -> HeatParams {
+        HeatParams {
+            cap: 0.060,
+            threshold: 0.040,
+            leak: 0.15,
+            settle: 0.003,
+        }
+    }
+
+    pub fn for_kind(kind: DeviceKind) -> HeatParams {
+        match kind {
+            DeviceKind::Cpu | DeviceKind::Virtual => HeatParams::cpu(),
+            _ => HeatParams::gpu(),
         }
     }
 }
@@ -79,6 +137,13 @@ impl Default for HeatParams {
 pub struct Heat {
     pub h: Seconds,
     pub at: Seconds,
+    /// End of the last busy interval (`-inf`: never busy).
+    #[serde(default = "neg_inf")]
+    pub last_busy: Seconds,
+}
+
+fn neg_inf() -> Seconds {
+    f64::NEG_INFINITY
 }
 
 impl Default for Heat {
@@ -86,6 +151,7 @@ impl Default for Heat {
         Heat {
             h: 0.0,
             at: f64::NEG_INFINITY,
+            last_busy: f64::NEG_INFINITY,
         }
     }
 }
@@ -97,11 +163,16 @@ impl Heat {
             return self;
         }
         if self.h <= 0.0 {
-            return Heat { h: 0.0, at: t };
+            return Heat {
+                h: 0.0,
+                at: t,
+                ..self
+            };
         }
         Heat {
             h: (self.h - p.leak * (t - self.at)).max(0.0),
             at: t,
+            ..self
         }
     }
 
@@ -116,14 +187,18 @@ impl Heat {
         Heat {
             h: (before.h + fresh).min(p.cap),
             at: end.max(before.at),
+            last_busy: end.max(before.last_busy),
         }
     }
 
+    /// State as of `at`.
     pub fn state(&self, p: &HeatParams) -> ClockState {
-        if self.h >= p.threshold {
-            ClockState::Warm
-        } else {
+        if self.h < p.threshold {
             ClockState::Cold
+        } else if self.at - self.last_busy >= p.settle {
+            ClockState::Cooling
+        } else {
+            ClockState::Warm
         }
     }
 
@@ -216,6 +291,55 @@ mod tests {
         let h = Heat::default().busy(0.050, 0.001, &p());
         assert!((h.h - 0.050).abs() < 1e-12, "{h:?}");
         assert_eq!(h.state(&p()), ClockState::Warm);
+    }
+
+    /// Repeat (idle `i`, busy `b`) `n` times from cold; state right after
+    /// the last busy interval and after a further short pause.
+    fn duty(p: &HeatParams, i: f64, b: f64, n: u32) -> (ClockState, Heat) {
+        let mut h = Heat::default();
+        let mut t = 0.0;
+        for _ in 0..n {
+            t += i + b;
+            h = h.busy(b, t, p);
+        }
+        (h.state_at(t + 0.001, p), h)
+    }
+
+    #[test]
+    fn gpu_params_reproduce_the_duty_probe() {
+        let g = HeatParams::gpu();
+        let warm = ClockState::Warm;
+        // Ramp from cold: 200 ms is not enough, 500 ms is.
+        assert_ne!(duty(&g, 3.0, 0.200, 1).0, warm);
+        assert_eq!(duty(&g, 3.0, 0.500, 1).0, warm);
+        // Duty cycles (idle, load): only 400 ms bursts end warm.
+        assert_eq!(duty(&g, 0.250, 0.400, 30).0, warm);
+        assert_eq!(duty(&g, 1.000, 0.400, 30).0, warm);
+        assert_ne!(duty(&g, 0.250, 0.100, 30).0, warm);
+        assert_ne!(duty(&g, 0.050, 0.100, 30).0, warm);
+        assert_ne!(duty(&g, 0.050, 0.025, 30).0, warm);
+        // Back-to-back 100 ms heats (pass-3 bench) accumulate to warm.
+        assert_eq!(duty(&g, 0.002, 0.100, 10).0, warm);
+        // Decay after 2 s of load: hot through 100 ms idle, cold by 500.
+        let h = Heat::default().busy(2.0, 2.0, &g);
+        assert_ne!(h.state_at(2.100, &g), ClockState::Cold);
+        assert_eq!(h.state_at(2.500, &g), ClockState::Cold);
+        assert_eq!(h.state_at(2.001, &g), warm);
+        assert_eq!(h.state_at(2.050, &g), ClockState::Cooling);
+    }
+
+    #[test]
+    fn cpu_params_reproduce_the_duty_probe() {
+        let c = HeatParams::cpu();
+        let warm = ClockState::Warm;
+        assert_ne!(duty(&c, 3.0, 0.025, 1).0, warm);
+        assert_eq!(duty(&c, 3.0, 0.050, 1).0, warm);
+        assert_eq!(duty(&c, 0.250, 0.100, 30).0, warm);
+        assert_eq!(duty(&c, 0.050, 0.025, 30).0, warm);
+        let h = Heat::default().busy(2.0, 2.0, &c);
+        assert_eq!(h.state_at(2.020, &c), ClockState::Cooling);
+        assert_eq!(h.state_at(2.100, &c), ClockState::Cooling);
+        assert_eq!(h.state_at(2.200, &c), ClockState::Cold);
     }
 
     #[test]

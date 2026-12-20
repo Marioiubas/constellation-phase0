@@ -15,7 +15,7 @@
 
 use super::{NodePlacement, Plan, PlannedTransfer};
 use crate::admission::AdmissionDecision;
-use crate::clock_state::{ClockState, Heat, HeatParams};
+use crate::clock_state::{ClockState, Heat};
 use crate::cost::{CostModel, Prediction};
 use crate::graph::Graph;
 use crate::topology::{Location, Topology};
@@ -59,7 +59,6 @@ pub(crate) struct Sim<'a> {
     /// Simulated per-device heat (absolute clock), advanced as nodes are
     /// committed so a long plan warms its devices up.
     heat: BTreeMap<DeviceId, Heat>,
-    hp: HeatParams,
 }
 
 impl<'a> Sim<'a> {
@@ -80,7 +79,6 @@ impl<'a> Sim<'a> {
             order: Vec::new(),
             t0: crate::clock_state::now(),
             heat: BTreeMap::new(),
-            hp: cost.heat_params(),
         }
     }
 
@@ -133,7 +131,7 @@ impl<'a> Sim<'a> {
         let dims = self.graph.dims(n);
         let clock = self
             .heat_of(d)
-            .map(|h| h.state_at(self.t0 + start, &self.hp));
+            .map(|h| h.state_at(self.t0 + start, &self.cost.heat_params_of(d)));
         let compute = match clock {
             Some(st) => self.cost.predict_compute_in(d, &node.op, dims, st),
             None => self.cost.predict_compute(d, &node.op, dims),
@@ -156,7 +154,8 @@ impl<'a> Sim<'a> {
         }
         self.avail.insert(t.device, t.finish);
         if let Some(h) = self.heat_of(t.device) {
-            let h = h.busy(t.compute.mean, self.t0 + t.finish, &self.hp);
+            let hp = self.cost.heat_params_of(t.device);
+            let h = h.busy(t.compute.mean, self.t0 + t.finish, &hp);
             self.heat.insert(t.device, h);
         }
         let out = self.graph.node(n).output;

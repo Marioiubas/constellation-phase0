@@ -157,7 +157,7 @@ pub trait CostModel: Send + Sync {
         if learn {
             match self.device_heat(device, end - actual) {
                 Some(h) => {
-                    let st = h.state(&self.heat_params());
+                    let st = h.state(&self.heat_params_of(device));
                     self.observe_compute_in(device, op, dims, st, actual);
                 }
                 None => self.observe_compute(device, op, dims, actual),
@@ -169,6 +169,17 @@ pub trait CostModel: Send + Sync {
     /// Integrator parameters used by [`CostModel::device_heat`].
     fn heat_params(&self) -> crate::clock_state::HeatParams {
         crate::clock_state::HeatParams::default()
+    }
+
+    /// Integrator parameters for one device. Default: [`CostModel::heat_params`].
+    fn heat_params_of(&self, device: DeviceId) -> crate::clock_state::HeatParams {
+        let _ = device;
+        self.heat_params()
+    }
+
+    /// Override one device's integrator parameters. Default: ignored.
+    fn set_heat_params(&mut self, device: DeviceId, params: crate::clock_state::HeatParams) {
+        let _ = (device, params);
     }
 
     /// Price ANY move, including host uploads/downloads. The scheduler and

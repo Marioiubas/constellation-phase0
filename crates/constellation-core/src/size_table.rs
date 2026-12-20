@@ -116,6 +116,22 @@ impl SizeTable {
         p
     }
 
+    /// Whether `x` lies inside the measured range (its own bucket, or
+    /// between the smallest and largest measured buckets).
+    pub fn covers(&self, x: f64) -> bool {
+        if !(x.is_finite() && x > 0.0) {
+            return false;
+        }
+        if self.buckets.contains_key(&key(x)) {
+            return true;
+        }
+        let pts = self.points();
+        match (pts.first(), pts.last()) {
+            (Some(a), Some(b)) => a.lnx <= x.ln() && x.ln() <= b.lnx,
+            _ => false,
+        }
+    }
+
     /// Predicted (mean seconds, relative spread) at work `x`, or None when
     /// the table cannot answer (empty, or a single bucket that `x` is not
     /// in). `slope` (seconds per work unit) extends above the range.

@@ -84,17 +84,25 @@ pub struct BenchArgs {
     /// before each calibration batch and before EACH timed bench run, so
     /// predictions and actuals both refer to sustained clocks. 0 = off
     /// (times then depend on how long the device had been idle).
-    #[arg(long, default_value_t = 100)]
+    #[arg(long, default_value_t = 500)]
     pub heat_ms: u32,
     /// Ratio between consecutive calibration sizes (2 or 4). A denser
     /// grid resolves cache-size transitions; it costs calibration time.
     #[arg(long, default_value_t = 4)]
     pub grid_step: u32,
     /// Clock regime(s) to measure: `warm` (heat before every run, see
-    /// --heat-ms), `cold` (idle --cold-gap-ms before every run), or `both`.
-    /// Calibration covers the same regime(s).
-    #[arg(long, default_value = "warm", value_parser = ["warm", "cold", "both"])]
+    /// --heat-ms), `cold` (idle --cold-gap-ms before every run), `cooling`
+    /// (heat, then idle --cool-gap-ms), `both` (cold+warm) or `all`.
+    /// Calibration covers the same regime(s); runs alternate between them.
+    #[arg(long, default_value = "warm", value_parser = ["warm", "cold", "cooling", "both", "all"])]
     pub regime: String,
+    /// Idle between heating and the run in the `cooling` regime.
+    #[arg(long, default_value_t = 20)]
+    pub cool_gap_ms: u32,
+    /// Clock-state tracker parameters: `kind` (per device kind, fitted to
+    /// the duty probe) or `v1` (pass-4 single-probe fit, no Cooling state).
+    #[arg(long, default_value = "kind", value_parser = ["kind", "v1"])]
+    pub heat_model: String,
     /// Idle before each cold-regime run and each cold calibration sample.
     #[arg(long, default_value_t = 250)]
     pub cold_gap_ms: u32,
@@ -143,7 +151,9 @@ pub fn bracketing_calibration(a: &BenchArgs) -> CalibrationOptions {
 fn regimes(a: &BenchArgs) -> Vec<ClockState> {
     match a.regime.as_str() {
         "cold" => vec![ClockState::Cold],
+        "cooling" => vec![ClockState::Cooling],
         "both" => vec![ClockState::Cold, ClockState::Warm],
+        "all" => ClockState::ALL.to_vec(),
         _ => vec![ClockState::Warm],
     }
 }
@@ -163,6 +173,11 @@ fn regime_calibration(
         ClockState::Cold => CalibrationOptions {
             heat_ms: 0,
             cold_gap_ms: a.cold_gap_ms,
+            ..base
+        },
+        ClockState::Cooling => CalibrationOptions {
+            heat_ms: a.heat_ms,
+            cold_gap_ms: a.cool_gap_ms,
             ..base
         },
     }
@@ -252,6 +267,11 @@ struct Row {
 
 pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
     let rt = g.runtime()?;
+    if a.heat_model == "v1" {
+        for s in rt.devices() {
+            rt.set_heat_params(s.id, constellation_core::HeatParams::v1());
+        }
+    }
     let regs = regimes(a);
     if !a.no_calibrate {
         for &st in &regs {
@@ -291,7 +311,7 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
         println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
     } else {
         println!(
-            "{:<5} {:<5} {:<13} {:>4} {:>11} {:>11} {:>8} {:>8} {:>7} {:>8} {:>8} {:>11} {:>8} {:<7}",
+            "{:<5} {:<7} {:<13} {:>4} {:>11} {:>11} {:>8} {:>8} {:>7} {:>8} {:>8} {:>11} {:>8} {:<7}",
             "dev",
             "state",
             "op",
@@ -309,7 +329,7 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
         );
         for r in &rows {
             println!(
-                "{:<5} {:<5} {:<13} {:>4} {:>11.4} {:>11.4} {:>8.1} {:>8.1} {:>7.1} {:>8.1} {:>+8.1} {:>11.4} {:>8.1} {:<7}",
+                "{:<5} {:<7} {:<13} {:>4} {:>11.4} {:>11.4} {:>8.1} {:>8.1} {:>7.1} {:>8.1} {:>+8.1} {:>11.4} {:>8.1} {:<7}",
                 format!("dev{}", r.device),
                 r.regime,
                 r.op,
@@ -539,10 +559,17 @@ fn bench_one(
     };
     let heat_dur = std::time::Duration::from_millis(u64::from(a.heat_ms));
     let gap = std::time::Duration::from_millis(u64::from(a.cold_gap_ms));
+    let cool = std::time::Duration::from_millis(u64::from(a.cool_gap_ms));
     let prep = |st: ClockState| -> Result<()> {
         match st {
             ClockState::Warm if a.heat_ms > 0 => {
                 rt.heat(dev, heat_dur)?;
+            }
+            ClockState::Cooling => {
+                if a.heat_ms > 0 {
+                    rt.heat(dev, heat_dur)?;
+                }
+                std::thread::sleep(cool);
             }
             ClockState::Cold if !gap.is_zero() => std::thread::sleep(gap),
             _ => {}

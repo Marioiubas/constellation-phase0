@@ -33,8 +33,9 @@ pub struct CalibrationOptions {
     /// kernels after ~0.5 s idle than under sustained load.
     #[serde(default)]
     pub heat_ms: u32,
-    /// Resting-clock calibration: sleep this many ms before EACH timed
-    /// sample so short kernels are measured at idle clocks. Every sample is
+    /// Sleep this many ms before EACH timed sample: alone, so short kernels
+    /// are measured at idle clocks; after `heat_ms`, to measure a heated
+    /// device that has briefly idled (`Cooling`). Every sample is
     /// labelled with the clock state the device was in (see
     /// [`crate::clock_state`]) and feeds that state's table, whatever these
     /// options say. 0 = off.
