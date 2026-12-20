@@ -1,0 +1,4399 @@
+{
+ "files": [
+  "results_runtime/estimators_m4/round1.jsonl",
+  "results_runtime/estimators_m4/round2.jsonl"
+ ],
+ "support": [
+  {
+   "cells": [
+    {
+     "device": "cpu",
+     "op": "add",
+     "n": 262144,
+     "cold_over_warm_median": 6.435282057043351,
+     "mwu_p": 9.191454553025835e-07
+    },
+    {
+     "device": "cpu",
+     "op": "add",
+     "n": 1048576,
+     "cold_over_warm_median": 3.465714285714286,
+     "mwu_p": 2.8530530929327114e-05
+    },
+    {
+     "device": "cpu",
+     "op": "add",
+     "n": 4194304,
+     "cold_over_warm_median": 1.7751993135806616,
+     "mwu_p": 2.1019538650746128e-05
+    },
+    {
+     "device": "cpu",
+     "op": "add",
+     "n": 16777216,
+     "cold_over_warm_median": 1.3861771788539552,
+     "mwu_p": 0.0003190146973035546
+    },
+    {
+     "device": "cpu",
+     "op": "matmul",
+     "n": 128,
+     "cold_over_warm_median": 3.989163958641064,
+     "mwu_p": 4.261332424704278e-06
+    },
+    {
+     "device": "cpu",
+     "op": "matmul",
+     "n": 256,
+     "cold_over_warm_median": 5.033629448451224,
+     "mwu_p": 9.59992543814181e-06
+    },
+    {
+     "device": "cpu",
+     "op": "matmul",
+     "n": 512,
+     "cold_over_warm_median": 4.560729683843606,
+     "mwu_p": 1.5484998758807933e-06
+    },
+    {
+     "device": "cpu",
+     "op": "matmul",
+     "n": 1024,
+     "cold_over_warm_median": 1.606469965835327,
+     "mwu_p": 2.4502650178837015e-05
+    },
+    {
+     "device": "metal",
+     "op": "add",
+     "n": 262144,
+     "cold_over_warm_median": 1.276735216925219,
+     "mwu_p": 0.0061765074888384675
+    },
+    {
+     "device": "metal",
+     "op": "add",
+     "n": 1048576,
+     "cold_over_warm_median": 2.584827005688913,
+     "mwu_p": 0.03717529812592835
+    },
+    {
+     "device": "metal",
+     "op": "add",
+     "n": 4194304,
+     "cold_over_warm_median": 1.1011168843618058,
+     "mwu_p": 0.45897486330716064
+    },
+    {
+     "device": "metal",
+     "op": "add",
+     "n": 16777216,
+     "cold_over_warm_median": 1.1641444369341687,
+     "mwu_p": 0.10923872782341348
+    },
+    {
+     "device": "metal",
+     "op": "matmul",
+     "n": 128,
+     "cold_over_warm_median": 1.8899682325354294,
+     "mwu_p": 2.17993015061424e-06
+    },
+    {
+     "device": "metal",
+     "op": "matmul",
+     "n": 256,
+     "cold_over_warm_median": 2.287565655131129,
+     "mwu_p": 5.024360272054551e-06
+    },
+    {
+     "device": "metal",
+     "op": "matmul",
+     "n": 512,
+     "cold_over_warm_median": 2.3443198978355833,
+     "mwu_p": 8.179255097884308e-06
+    },
+    {
+     "device": "metal",
+     "op": "matmul",
+     "n": 1024,
+     "cold_over_warm_median": 1.5396612142888717,
+     "mwu_p": 0.0007843923550561183
+    }
+   ],
+   "proto_vs_tracked": {
+    "cpu/cold": {
+     "cold": 202
+    },
+    "cpu/warm": {
+     "warm": 202
+    },
+    "metal/cold": {
+     "cold": 202
+    },
+    "metal/warm": {
+     "warm": 201,
+     "cold": 1
+    }
+   }
+  },
+  {
+   "cells": [
+    {
+     "device": "cpu",
+     "op": "add",
+     "n": 262144,
+     "cold_over_warm_median": 6.193115257600261,
+     "mwu_p": 6.454718994852726e-07
+    },
+    {
+     "device": "cpu",
+     "op": "add",
+     "n": 1048576,
+     "cold_over_warm_median": 5.045583902504352,
+     "mwu_p": 3.0548277962783033e-06
+    },
+    {
+     "device": "cpu",
+     "op": "add",
+     "n": 4194304,
+     "cold_over_warm_median": 2.2738375947795832,
+     "mwu_p": 6.454718994852726e-07
+    },
+    {
+     "device": "cpu",
+     "op": "add",
+     "n": 16777216,
+     "cold_over_warm_median": 1.4804185717652603,
+     "mwu_p": 1.1254527653825619e-05
+    },
+    {
+     "device": "cpu",
+     "op": "matmul",
+     "n": 128,
+     "cold_over_warm_median": 4.734177215189873,
+     "mwu_p": 6.454718994852726e-07
+    },
+    {
+     "device": "cpu",
+     "op": "matmul",
+     "n": 256,
+     "cold_over_warm_median": 5.941858401227843,
+     "mwu_p": 7.706901721249437e-07
+    },
+    {
+     "device": "cpu",
+     "op": "matmul",
+     "n": 512,
+     "cold_over_warm_median": 4.362762762762762,
+     "mwu_p": 6.454718994852726e-07
+    },
+    {
+     "device": "cpu",
+     "op": "matmul",
+     "n": 1024,
+     "cold_over_warm_median": 1.6336745484116186,
+     "mwu_p": 0.00018613771731379458
+    },
+    {
+     "device": "metal",
+     "op": "add",
+     "n": 262144,
+     "cold_over_warm_median": 2.561703607489025,
+     "mwu_p": 1.3028658991665054e-06
+    },
+    {
+     "device": "metal",
+     "op": "add",
+     "n": 1048576,
+     "cold_over_warm_median": 4.4990127702573055,
+     "mwu_p": 3.0548277962783033e-06
+    },
+    {
+     "device": "metal",
+     "op": "add",
+     "n": 4194304,
+     "cold_over_warm_median": 2.577762101594991,
+     "mwu_p": 2.58203992009598e-06
+    },
+    {
+     "device": "metal",
+     "op": "add",
+     "n": 16777216,
+     "cold_over_warm_median": 1.5280003498825987,
+     "mwu_p": 3.6100577163189485e-06
+    },
+    {
+     "device": "metal",
+     "op": "matmul",
+     "n": 128,
+     "cold_over_warm_median": 4.549128554487777,
+     "mwu_p": 1.8383381121811482e-06
+    },
+    {
+     "device": "metal",
+     "op": "matmul",
+     "n": 256,
+     "cold_over_warm_median": 4.2418313442622955,
+     "mwu_p": 7.706901721249437e-07
+    },
+    {
+     "device": "metal",
+     "op": "matmul",
+     "n": 512,
+     "cold_over_warm_median": 4.330462025099545,
+     "mwu_p": 9.191454553025835e-07
+    },
+    {
+     "device": "metal",
+     "op": "matmul",
+     "n": 1024,
+     "cold_over_warm_median": 2.9946856498414105,
+     "mwu_p": 6.943079403232133e-05
+    }
+   ],
+   "proto_vs_tracked": {
+    "cpu/cold": {
+     "cold": 202
+    },
+    "cpu/warm": {
+     "warm": 202
+    },
+    "metal/cold": {
+     "cold": 202
+    },
+    "metal/warm": {
+     "warm": 202
+    }
+   }
+  }
+ ],
+ "results": [
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.37207769297765664,
+   "under_rate": 0.4621212121212121,
+   "mean_shortfall": 0.4016845696718162,
+   "p90_actual_over_pred": 2.386252423925011,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.30524133637846756,
+     "max_regret": 2.2111685911995598,
+     "mean_p95_ratio": 1.340790564196734,
+     "max_p95_ratio": 2.9984631726191155,
+     "admitted": 12,
+     "false_admissions": 6,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.3737865773960333,
+     "max_regret": 2.7399840973491196,
+     "mean_p95_ratio": 1.3237613432297206,
+     "max_p95_ratio": 2.9984631726191155,
+     "admitted": 12,
+     "false_admissions": 5,
+     "false_rejections": 4
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.1860682420661801,
+   "under_rate": 0.6325757575757576,
+   "mean_shortfall": 0.18746496684688907,
+   "p90_actual_over_pred": 1.5020974304426609,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.01966335665562327,
+     "max_regret": 0.20925143461020546,
+     "mean_p95_ratio": 1.035070976285591,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.014118163322109939,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0180417553185777,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 1,
+     "false_rejections": 2
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.47640930364488887,
+   "under_rate": 0.42424242424242425,
+   "mean_shortfall": 0.2799395000214597,
+   "p90_actual_over_pred": 1.8982320212769055,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.16784985474747058,
+     "max_regret": 0.9595658344792113,
+     "mean_p95_ratio": 1.246103701937093,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.18024824364044553,
+     "max_regret": 1.2647258588069032,
+     "mean_p95_ratio": 1.2290744809700798,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 3,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.19145656902955643,
+   "under_rate": 0.5909090909090909,
+   "mean_shortfall": 0.1886789446660296,
+   "p90_actual_over_pred": 1.5233074870230376,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.01966335665562327,
+     "max_regret": 0.20925143461020546,
+     "mean_p95_ratio": 1.035070976285591,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.014118163322109939,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0180417553185777,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 1,
+     "false_rejections": 2
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4145371853975699,
+   "under_rate": 0.4431818181818182,
+   "mean_shortfall": 0.3295906634985216,
+   "p90_actual_over_pred": 2.1382636723910178,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.16784985474747058,
+     "max_regret": 0.9595658344792113,
+     "mean_p95_ratio": 1.246103701937093,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.18024824364044553,
+     "max_regret": 1.2647258588069032,
+     "mean_p95_ratio": 1.2290744809700798,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 3,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.19145656902955643,
+   "under_rate": 0.5909090909090909,
+   "mean_shortfall": 0.1886789446660296,
+   "p90_actual_over_pred": 1.5233074870230376,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.01966335665562327,
+     "max_regret": 0.20925143461020546,
+     "mean_p95_ratio": 1.035070976285591,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.014118163322109939,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0180417553185777,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 1,
+     "false_rejections": 2
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.3641467029796321,
+   "under_rate": 0.44696969696969696,
+   "mean_shortfall": 0.4224011173594996,
+   "p90_actual_over_pred": 2.4888313320452897,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.36896254820244384,
+     "max_regret": 2.6318118427970525,
+     "mean_p95_ratio": 1.3982223818531863,
+     "max_p95_ratio": 3.1546048354171448,
+     "admitted": 16,
+     "false_admissions": 9,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.44045824039398,
+     "max_regret": 3.8712173645610006,
+     "mean_p95_ratio": 1.3794475052153088,
+     "max_p95_ratio": 3.1546048354171448,
+     "admitted": 16,
+     "false_admissions": 8,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.18569180046539108,
+   "under_rate": 0.6439393939393939,
+   "mean_shortfall": 0.19008550515049127,
+   "p90_actual_over_pred": 1.475814346683744,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.01966335665562327,
+     "max_regret": 0.20925143461020546,
+     "mean_p95_ratio": 1.035070976285591,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.014118163322109939,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0180417553185777,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 1,
+     "false_rejections": 2
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.46330541221236693,
+   "under_rate": 0.42045454545454547,
+   "mean_shortfall": 0.275493980825906,
+   "p90_actual_over_pred": 1.9349993983043285,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.16784985474747058,
+     "max_regret": 0.9595658344792113,
+     "mean_p95_ratio": 1.246103701937093,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.18024824364044553,
+     "max_regret": 1.2647258588069032,
+     "mean_p95_ratio": 1.2290744809700798,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 3,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.20020167757591306,
+   "under_rate": 0.5227272727272727,
+   "mean_shortfall": 0.17620798095833023,
+   "p90_actual_over_pred": 1.5098265447838441,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.02688591592363168,
+     "max_regret": 0.20925143461020546,
+     "mean_p95_ratio": 1.0314208335035786,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 12,
+     "false_admissions": 3,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.020257310667661222,
+     "max_regret": 0.2127046173154894,
+     "mean_p95_ratio": 1.0126459568657011,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 12,
+     "false_admissions": 2,
+     "false_rejections": 1
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.42146282932241164,
+   "under_rate": 0.4431818181818182,
+   "mean_shortfall": 0.3465469890145472,
+   "p90_actual_over_pred": 2.316276551188748,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.16784985474747058,
+     "max_regret": 0.9595658344792113,
+     "mean_p95_ratio": 1.246103701937093,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.18024824364044553,
+     "max_regret": 1.2647258588069032,
+     "mean_p95_ratio": 1.2290744809700798,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 3,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.1976710923810513,
+   "under_rate": 0.6136363636363636,
+   "mean_shortfall": 0.19523039628255834,
+   "p90_actual_over_pred": 1.486347607545809,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.025979803586613653,
+     "max_regret": 0.20925143461020546,
+     "mean_p95_ratio": 1.0219749384583918,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 11,
+     "false_admissions": 3,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.02298085571025533,
+     "max_regret": 0.2127046173154894,
+     "mean_p95_ratio": 1.0049457174913783,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 11,
+     "false_admissions": 2,
+     "false_rejections": 2
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.321078334216922,
+   "under_rate": 0.5340909090909091,
+   "mean_shortfall": 0.5665033645347424,
+   "p90_actual_over_pred": 2.671759487432235,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.36896254820244384,
+     "max_regret": 2.6318118427970525,
+     "mean_p95_ratio": 1.3982223818531863,
+     "max_p95_ratio": 3.1546048354171448,
+     "admitted": 16,
+     "false_admissions": 9,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.44045824039398,
+     "max_regret": 3.8712173645610006,
+     "mean_p95_ratio": 1.3794475052153088,
+     "max_p95_ratio": 3.1546048354171448,
+     "admitted": 16,
+     "false_admissions": 8,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.20161091437275497,
+   "under_rate": 0.6363636363636364,
+   "mean_shortfall": 0.20998508404580066,
+   "p90_actual_over_pred": 1.5502179115960715,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.015529953683840164,
+     "max_regret": 0.20925143461020546,
+     "mean_p95_ratio": 1.0257419946929003,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.01748319618174828,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0104193879278311,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4276831562189096,
+   "under_rate": 0.44696969696969696,
+   "mean_shortfall": 0.28999133366335106,
+   "p90_actual_over_pred": 1.9136052597338966,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.21570484780532428,
+     "max_regret": 1.5035455428709965,
+     "mean_p95_ratio": 1.305480745839166,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 7
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.26944859460746867,
+     "max_regret": 1.7180731081242975,
+     "mean_p95_ratio": 1.2901581390740966,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 9
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.20634883528431103,
+   "under_rate": 0.5833333333333334,
+   "mean_shortfall": 0.18187573000340695,
+   "p90_actual_over_pred": 1.478592731719671,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.013127590839405318,
+     "max_regret": 0.16346745380195848,
+     "mean_p95_ratio": 1.0047203572873966,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.021042386226109756,
+     "max_regret": 0.2127046173154894,
+     "mean_p95_ratio": 0.9893977505223273,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.42742515301499995,
+   "under_rate": 0.4696969696969697,
+   "mean_shortfall": 0.3673976096159182,
+   "p90_actual_over_pred": 2.083402584041238,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.21570484780532428,
+     "max_regret": 1.5035455428709965,
+     "mean_p95_ratio": 1.305480745839166,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 7
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.26944859460746867,
+     "max_regret": 1.7180731081242975,
+     "mean_p95_ratio": 1.2901581390740966,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 9
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.20181326151816026,
+   "under_rate": 0.6174242424242424,
+   "mean_shortfall": 0.20504779729357497,
+   "p90_actual_over_pred": 1.539460615251746,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.013127590839405318,
+     "max_regret": 0.16346745380195848,
+     "mean_p95_ratio": 1.0047203572873966,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.021042386226109756,
+     "max_regret": 0.2127046173154894,
+     "mean_p95_ratio": 0.9893977505223273,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.37330615605316897,
+   "under_rate": 0.5340909090909091,
+   "mean_shortfall": 0.5641797278771373,
+   "p90_actual_over_pred": 2.6815036148187783,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.4168175412602975,
+     "max_regret": 2.6318118427970525,
+     "mean_p95_ratio": 1.457599425755259,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 12,
+     "false_admissions": 7,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.5296585913610031,
+     "max_regret": 3.8712173645610006,
+     "mean_p95_ratio": 1.4405311633193258,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 12,
+     "false_admissions": 7,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2034927205530382,
+   "under_rate": 0.6287878787878788,
+   "mean_shortfall": 0.19577014978019494,
+   "p90_actual_over_pred": 1.463146088151237,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0068111439084149366,
+     "max_regret": 0.16346745380195848,
+     "mean_p95_ratio": 1.0178163951145958,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.012179693837964365,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0024937883495264,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.44283244274230427,
+   "under_rate": 0.4734848484848485,
+   "mean_shortfall": 0.2866472835508582,
+   "p90_actual_over_pred": 1.8791173360337248,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.23416984912127684,
+     "max_regret": 1.5035455428709965,
+     "mean_p95_ratio": 1.3533662933188475,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 9
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2876204663889366,
+     "max_regret": 1.7180731081242975,
+     "mean_p95_ratio": 1.338043686553778,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 11
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.23741777476480908,
+   "under_rate": 0.5075757575757576,
+   "mean_shortfall": 0.1759645571810699,
+   "p90_actual_over_pred": 1.500412634137806,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0068111439084149366,
+     "max_regret": 0.16346745380195848,
+     "mean_p95_ratio": 1.0178163951145958,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.012179693837964365,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0024937883495264,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4250379491485688,
+   "under_rate": 0.4810606060606061,
+   "mean_shortfall": 0.3752213838101182,
+   "p90_actual_over_pred": 2.1439031879953916,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.21570484780532428,
+     "max_regret": 1.5035455428709965,
+     "mean_p95_ratio": 1.305480745839166,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 7
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.26944859460746867,
+     "max_regret": 1.7180731081242975,
+     "mean_p95_ratio": 1.2901581390740966,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 9
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2093217260705021,
+   "under_rate": 0.6212121212121212,
+   "mean_shortfall": 0.20384088991930444,
+   "p90_actual_over_pred": 1.511184333412226,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0068111439084149366,
+     "max_regret": 0.16346745380195848,
+     "mean_p95_ratio": 1.0178163951145958,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.012179693837964365,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0024937883495264,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4143236426745731,
+   "under_rate": 0.4696969696969697,
+   "mean_shortfall": 0.5918100092462408,
+   "p90_actual_over_pred": 3.0068106313396137,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.3032902832760843,
+     "max_regret": 2.835124565709817,
+     "mean_p95_ratio": 1.3333887336409802,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.34319896828805563,
+     "max_regret": 3.286013776624377,
+     "mean_p95_ratio": 1.3262264115919036,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.1962238745271333,
+   "under_rate": 0.6363636363636364,
+   "mean_shortfall": 0.29759738794600815,
+   "p90_actual_over_pred": 2.0000943214225306,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.018337681067608674,
+     "max_regret": 0.3801391997146766,
+     "mean_p95_ratio": 1.036606353827407,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 7,
+     "false_admissions": 1,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.015262811951276212,
+     "max_regret": 0.36500063576102226,
+     "mean_p95_ratio": 1.0294440317783307,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 7,
+     "false_admissions": 1,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4892039183465954,
+   "under_rate": 0.4166666666666667,
+   "mean_shortfall": 0.39294591845268045,
+   "p90_actual_over_pred": 2.430332475380173,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.3032902832760843,
+     "max_regret": 2.835124565709817,
+     "mean_p95_ratio": 1.3333887336409802,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.34319896828805563,
+     "max_regret": 3.286013776624377,
+     "mean_p95_ratio": 1.3262264115919036,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2411395755655803,
+   "under_rate": 0.5606060606060606,
+   "mean_shortfall": 0.24181698708252314,
+   "p90_actual_over_pred": 1.7435282114932569,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.029321417626359415,
+     "max_regret": 0.3801391997146766,
+     "mean_p95_ratio": 1.0121116157612267,
+     "max_p95_ratio": 1.3400887177879002,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.03850644113252902,
+     "max_regret": 0.38809118821971733,
+     "mean_p95_ratio": 1.0059998757226303,
+     "max_p95_ratio": 1.3400887177879002,
+     "admitted": 10,
+     "false_admissions": 3,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.45862730142264696,
+   "under_rate": 0.44696969696969696,
+   "mean_shortfall": 0.4939056148009485,
+   "p90_actual_over_pred": 2.682817387103621,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.3032902832760843,
+     "max_regret": 2.835124565709817,
+     "mean_p95_ratio": 1.3333887336409802,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.34319896828805563,
+     "max_regret": 3.286013776624377,
+     "mean_p95_ratio": 1.3262264115919036,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2411395755655803,
+   "under_rate": 0.5606060606060606,
+   "mean_shortfall": 0.24181698708252314,
+   "p90_actual_over_pred": 1.7435282114932569,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.029321417626359415,
+     "max_regret": 0.3801391997146766,
+     "mean_p95_ratio": 1.0121116157612267,
+     "max_p95_ratio": 1.3400887177879002,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.03850644113252902,
+     "max_regret": 0.38809118821971733,
+     "mean_p95_ratio": 1.0059998757226303,
+     "max_p95_ratio": 1.3400887177879002,
+     "admitted": 10,
+     "false_admissions": 3,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.39143028686988635,
+   "under_rate": 0.4696969696969697,
+   "mean_shortfall": 0.6097513374874104,
+   "p90_actual_over_pred": 3.0010302957958666,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.3598562767940598,
+     "max_regret": 2.835124565709817,
+     "mean_p95_ratio": 1.4266848907060279,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 12,
+     "false_admissions": 7,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.41165794422963026,
+     "max_regret": 3.286013776624377,
+     "mean_p95_ratio": 1.4205731506674315,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 12,
+     "false_admissions": 8,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2118997472341953,
+   "under_rate": 0.5946969696969697,
+   "mean_shortfall": 0.18664556237426164,
+   "p90_actual_over_pred": 1.6217135389551767,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.03381816737573046,
+     "max_regret": 0.811636017017531,
+     "mean_p95_ratio": 0.9924931985746782,
+     "max_p95_ratio": 1.0,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.09747405754505574,
+     "max_regret": 2.168314617881381,
+     "mean_p95_ratio": 0.9863814585360816,
+     "max_p95_ratio": 1.0,
+     "admitted": 9,
+     "false_admissions": 2,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5035413359167213,
+   "under_rate": 0.4015151515151515,
+   "mean_shortfall": 0.3517922218085493,
+   "p90_actual_over_pred": 2.1915670190105776,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.3032902832760843,
+     "max_regret": 2.835124565709817,
+     "mean_p95_ratio": 1.3333887336409802,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.34319896828805563,
+     "max_regret": 3.286013776624377,
+     "mean_p95_ratio": 1.3262264115919036,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.21477110366640095,
+   "under_rate": 0.5416666666666666,
+   "mean_shortfall": 0.194930251535213,
+   "p90_actual_over_pred": 1.6204484917656699,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.01583913332144486,
+     "max_regret": 0.3801391997146766,
+     "mean_p95_ratio": 1.0141703632411625,
+     "max_p95_ratio": 1.3400887177879002,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.02233597495670746,
+     "max_regret": 0.36500063576102226,
+     "mean_p95_ratio": 1.008058623202566,
+     "max_p95_ratio": 1.3400887177879002,
+     "admitted": 9,
+     "false_admissions": 2,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.44415526851646425,
+   "under_rate": 0.4128787878787879,
+   "mean_shortfall": 0.45499580823842223,
+   "p90_actual_over_pred": 2.543854440022217,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.3032902832760843,
+     "max_regret": 2.835124565709817,
+     "mean_p95_ratio": 1.3333887336409802,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.34319896828805563,
+     "max_regret": 3.286013776624377,
+     "mean_p95_ratio": 1.3262264115919036,
+     "max_p95_ratio": 2.84595004805051,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2099642723189729,
+   "under_rate": 0.5681818181818182,
+   "mean_shortfall": 0.19379414602913725,
+   "p90_actual_over_pred": 1.687171035714513,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.01583913332144486,
+     "max_regret": 0.3801391997146766,
+     "mean_p95_ratio": 1.0141703632411625,
+     "max_p95_ratio": 1.3400887177879002,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.02233597495670746,
+     "max_regret": 0.36500063576102226,
+     "mean_p95_ratio": 1.008058623202566,
+     "max_p95_ratio": 1.3400887177879002,
+     "admitted": 9,
+     "false_admissions": 2,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.39143028686988635,
+   "under_rate": 0.4772727272727273,
+   "mean_shortfall": 0.6162835383166877,
+   "p90_actual_over_pred": 3.0002688573498655,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.3391273932992014,
+     "max_regret": 2.835124565709817,
+     "mean_p95_ratio": 1.4017233896197439,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 5,
+     "false_rejections": 4
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.3999653383856358,
+     "max_regret": 3.286013776624377,
+     "mean_p95_ratio": 1.395611649581147,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 6,
+     "false_rejections": 4
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.16618044804392507,
+   "under_rate": 0.6325757575757576,
+   "mean_shortfall": 0.1940898953006725,
+   "p90_actual_over_pred": 1.5484192449269776,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.002498547746163815,
+     "max_regret": 0.05108068374132868,
+     "mean_p95_ratio": 1.0224359905862446,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 5.4452127900284086e-05,
+     "max_regret": 0.001306851069606818,
+     "mean_p95_ratio": 1.015273668537168,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5074986434110097,
+   "under_rate": 0.4128787878787879,
+   "mean_shortfall": 0.314367902097804,
+   "p90_actual_over_pred": 1.958673580877782,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.20164960565357729,
+     "max_regret": 1.415980892381568,
+     "mean_p95_ratio": 1.2957829039140014,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 6
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.22748842926438487,
+     "max_regret": 1.7804420782004176,
+     "mean_p95_ratio": 1.2886205818649248,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.19467371970423636,
+   "under_rate": 0.5606060606060606,
+   "mean_shortfall": 0.15972633785792206,
+   "p90_actual_over_pred": 1.460244666747018,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0,
+     "max_regret": 0.0,
+     "mean_p95_ratio": 1.0,
+     "max_p95_ratio": 1.0,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0071276151333315345,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 0.9938882599614035,
+     "max_p95_ratio": 1.0,
+     "admitted": 8,
+     "false_admissions": 1,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5134570711097542,
+   "under_rate": 0.4015151515151515,
+   "mean_shortfall": 0.37771158293904233,
+   "p90_actual_over_pred": 2.219950271190158,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.20164960565357729,
+     "max_regret": 1.415980892381568,
+     "mean_p95_ratio": 1.2957829039140014,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 6
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.22748842926438487,
+     "max_regret": 1.7804420782004176,
+     "mean_p95_ratio": 1.2886205818649248,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.18532253983748276,
+   "under_rate": 0.5795454545454546,
+   "mean_shortfall": 0.1675831547500164,
+   "p90_actual_over_pred": 1.481756977632521,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0021283618225553616,
+     "max_regret": 0.05108068374132868,
+     "mean_p95_ratio": 1.015273668537168,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 7,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.007182067261231819,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 1.0091619284985713,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 7,
+     "false_admissions": 1,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4217503799238153,
+   "under_rate": 0.45075757575757575,
+   "mean_shortfall": 0.5644291366869993,
+   "p90_actual_over_pred": 2.81351704829517,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.3598562767940598,
+     "max_regret": 2.835124565709817,
+     "mean_p95_ratio": 1.4266848907060279,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 12,
+     "false_admissions": 7,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.41165794422963026,
+     "max_regret": 3.286013776624377,
+     "mean_p95_ratio": 1.4205731506674315,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 12,
+     "false_admissions": 8,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.14720687316338066,
+   "under_rate": 0.7045454545454546,
+   "mean_shortfall": 0.20618840520561083,
+   "p90_actual_over_pred": 1.5860387262656765,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.002498547746163815,
+     "max_regret": 0.05108068374132868,
+     "mean_p95_ratio": 1.0224359905862446,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 5.4452127900284086e-05,
+     "max_regret": 0.001306851069606818,
+     "mean_p95_ratio": 1.015273668537168,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5148143885022005,
+   "under_rate": 0.4053030303030303,
+   "mean_shortfall": 0.29340565170568017,
+   "p90_actual_over_pred": 1.9362628668797384,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.20164960565357729,
+     "max_regret": 1.415980892381568,
+     "mean_p95_ratio": 1.2957829039140014,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 6
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.22748842926438487,
+     "max_regret": 1.7804420782004176,
+     "mean_p95_ratio": 1.2886205818649248,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.16582112946464822,
+   "under_rate": 0.5909090909090909,
+   "mean_shortfall": 0.1574549263421848,
+   "p90_actual_over_pred": 1.4722549749580331,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0021283618225553616,
+     "max_regret": 0.05108068374132868,
+     "mean_p95_ratio": 1.015273668537168,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 7,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.007182067261231819,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 1.0091619284985713,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 7,
+     "false_admissions": 1,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5133616935152987,
+   "under_rate": 0.42045454545454547,
+   "mean_shortfall": 0.34710254581078726,
+   "p90_actual_over_pred": 2.0968268176424285,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.22237848914843572,
+     "max_regret": 1.415980892381568,
+     "mean_p95_ratio": 1.3207444050002857,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.23918103510837938,
+     "max_regret": 1.7804420782004176,
+     "mean_p95_ratio": 1.313582082951209,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.14709662766379306,
+   "under_rate": 0.6553030303030303,
+   "mean_shortfall": 0.17967229625928435,
+   "p90_actual_over_pred": 1.497734713130287,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.002498547746163815,
+     "max_regret": 0.05108068374132868,
+     "mean_p95_ratio": 1.0224359905862446,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 5.4452127900284086e-05,
+     "max_regret": 0.001306851069606818,
+     "mean_p95_ratio": 1.015273668537168,
+     "max_p95_ratio": 1.366568044892032,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5115728053277897,
+   "under_rate": 0.4053030303030303,
+   "mean_shortfall": 0.4198293774671876,
+   "p90_actual_over_pred": 2.578270620225302,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.6604226653569412,
+     "max_regret": 7.170498024167658,
+     "mean_p95_ratio": 1.5124776108890137,
+     "max_p95_ratio": 3.9371977826665665,
+     "admitted": 12,
+     "false_admissions": 7,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 1.1012570148805045,
+     "max_regret": 14.796451008723912,
+     "mean_p95_ratio": 1.5063658708504173,
+     "max_p95_ratio": 3.9371977826665665,
+     "admitted": 12,
+     "false_admissions": 8,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.18870983035074806,
+   "under_rate": 0.5454545454545454,
+   "mean_shortfall": 0.1472896513701699,
+   "p90_actual_over_pred": 1.4263557832259046,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.021414218296978076,
+     "max_regret": 0.2622468555694071,
+     "mean_p95_ratio": 1.0571784566694185,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0183888795873203,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 1.051066716630822,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 10,
+     "false_admissions": 3,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5452543098092348,
+   "under_rate": 0.38257575757575757,
+   "mean_shortfall": 0.29284619666618983,
+   "p90_actual_over_pred": 1.941434214431022,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2582155991715528,
+     "max_regret": 2.0227091395335735,
+     "mean_p95_ratio": 1.3890790609790493,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 4
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2959474052059596,
+     "max_regret": 2.8036124520298418,
+     "mean_p95_ratio": 1.3829673209404527,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 5,
+     "false_rejections": 4
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.20368317581520962,
+   "under_rate": 0.5151515151515151,
+   "mean_shortfall": 0.1480579173093109,
+   "p90_actual_over_pred": 1.4295451558956185,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.021414218296978076,
+     "max_regret": 0.2622468555694071,
+     "mean_p95_ratio": 1.0571784566694185,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0183888795873203,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 1.051066716630822,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 10,
+     "false_admissions": 3,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5322877918329098,
+   "under_rate": 0.39015151515151514,
+   "mean_shortfall": 0.3412461542395333,
+   "p90_actual_over_pred": 2.0729852306469865,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2582155991715528,
+     "max_regret": 2.0227091395335735,
+     "mean_p95_ratio": 1.3890790609790493,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 4
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2959474052059596,
+     "max_regret": 2.8036124520298418,
+     "mean_p95_ratio": 1.3829673209404527,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 5,
+     "false_rejections": 4
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 3,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.494486131000002
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.101210374999994
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.20368317581520962,
+   "under_rate": 0.5151515151515151,
+   "mean_shortfall": 0.1480579173093109,
+   "p90_actual_over_pred": 1.4295451558956185,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.021414218296978076,
+     "max_regret": 0.2622468555694071,
+     "mean_p95_ratio": 1.0571784566694185,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0183888795873203,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 1.051066716630822,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 10,
+     "false_admissions": 3,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4666879277350288,
+   "under_rate": 0.3939393939393939,
+   "mean_shortfall": 0.42507279883372306,
+   "p90_actual_over_pred": 2.4524199702959004,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.5729529063823599,
+     "max_regret": 4.56711441355569,
+     "mean_p95_ratio": 1.7181192639082454,
+     "max_p95_ratio": 8.109621437194715,
+     "admitted": 16,
+     "false_admissions": 10,
+     "false_rejections": 2
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.6643408102256568,
+     "max_regret": 5.267312265477947,
+     "mean_p95_ratio": 1.712007523869649,
+     "max_p95_ratio": 8.109621437194715,
+     "admitted": 16,
+     "false_admissions": 11,
+     "false_rejections": 2
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.21385239042176213,
+   "under_rate": 0.5606060606060606,
+   "mean_shortfall": 0.15776973673858896,
+   "p90_actual_over_pred": 1.4598012652768577,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.021414218296978076,
+     "max_regret": 0.2622468555694071,
+     "mean_p95_ratio": 1.0571784566694185,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0183888795873203,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 1.051066716630822,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 10,
+     "false_admissions": 3,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5461293230879142,
+   "under_rate": 0.38257575757575757,
+   "mean_shortfall": 0.291115155027343,
+   "p90_actual_over_pred": 1.989177229876653,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2582155991715528,
+     "max_regret": 2.0227091395335735,
+     "mean_p95_ratio": 1.3890790609790493,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 4
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2959474052059596,
+     "max_regret": 2.8036124520298418,
+     "mean_p95_ratio": 1.3829673209404527,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 5,
+     "false_rejections": 4
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.24802129521969368,
+   "under_rate": 0.4166666666666667,
+   "mean_shortfall": 0.150091023646062,
+   "p90_actual_over_pred": 1.4654130842702144,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.05797022190552695,
+     "max_regret": 0.5537692632872235,
+     "mean_p95_ratio": 1.073718025361637,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 12,
+     "false_admissions": 4,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.05242345977023832,
+     "max_regret": 0.4287387361703152,
+     "mean_p95_ratio": 1.0676062853230404,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 12,
+     "false_admissions": 5,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5318550157759152,
+   "under_rate": 0.39015151515151514,
+   "mean_shortfall": 0.36042500559276736,
+   "p90_actual_over_pred": 2.1932545741900875,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2582155991715528,
+     "max_regret": 2.0227091395335735,
+     "mean_p95_ratio": 1.3890790609790493,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 4
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2959474052059596,
+     "max_regret": 2.8036124520298418,
+     "mean_p95_ratio": 1.3829673209404527,
+     "max_p95_ratio": 3.1246675055339277,
+     "admitted": 8,
+     "false_admissions": 5,
+     "false_rejections": 4
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 5,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.835336546
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.34281866399999
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.22128910692360798,
+   "under_rate": 0.5416666666666666,
+   "mean_shortfall": 0.1692478851219554,
+   "p90_actual_over_pred": 1.4722269043414162,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.034896502601892636,
+     "max_regret": 0.3235748233179494,
+     "mean_p95_ratio": 1.0551197091894828,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 11,
+     "false_admissions": 3,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.034559345763141854,
+     "max_regret": 0.38809118821971733,
+     "mean_p95_ratio": 1.0490079691508862,
+     "max_p95_ratio": 1.7635872973830258,
+     "admitted": 11,
+     "false_admissions": 4,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.3865798644830166,
+   "under_rate": 0.4393939393939394,
+   "mean_shortfall": 0.5420931749380322,
+   "p90_actual_over_pred": 2.67540470980589,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.5729529063823599,
+     "max_regret": 4.56711441355569,
+     "mean_p95_ratio": 1.7181192639082454,
+     "max_p95_ratio": 8.109621437194715,
+     "admitted": 16,
+     "false_admissions": 10,
+     "false_rejections": 2
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.6643408102256568,
+     "max_regret": 5.267312265477947,
+     "mean_p95_ratio": 1.712007523869649,
+     "max_p95_ratio": 8.109621437194715,
+     "admitted": 16,
+     "false_admissions": 11,
+     "false_rejections": 2
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.20839533966046442,
+   "under_rate": 0.5492424242424242,
+   "mean_shortfall": 0.15937681824997132,
+   "p90_actual_over_pred": 1.4334639046645155,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.010487265981586114,
+     "max_regret": 0.2516943835580667,
+     "mean_p95_ratio": 1.0253623192784591,
+     "max_p95_ratio": 1.608695662683019,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.011382223532630964,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 1.0192505792398625,
+     "max_p95_ratio": 1.608695662683019,
+     "admitted": 9,
+     "false_admissions": 2,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.527089283385847,
+   "under_rate": 0.3939393939393939,
+   "mean_shortfall": 0.2949461484376609,
+   "p90_actual_over_pred": 1.9951394645862772,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.22237848914843572,
+     "max_regret": 1.415980892381568,
+     "mean_p95_ratio": 1.3207444050002857,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.23918103510837938,
+     "max_regret": 1.7804420782004176,
+     "mean_p95_ratio": 1.313582082951209,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2425715940451486,
+   "under_rate": 0.48863636363636365,
+   "mean_shortfall": 0.14666736759925258,
+   "p90_actual_over_pred": 1.4749231804292298,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.013482284304914558,
+     "max_regret": 0.3235748233179494,
+     "mean_p95_ratio": 0.9979412525200643,
+     "max_p95_ratio": 1.0,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.02329808130915309,
+     "max_regret": 0.38809118821971733,
+     "mean_p95_ratio": 0.9918295124814677,
+     "max_p95_ratio": 1.0,
+     "admitted": 9,
+     "false_admissions": 2,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.503578982760303,
+   "under_rate": 0.4128787878787879,
+   "mean_shortfall": 0.36658397664117914,
+   "p90_actual_over_pred": 2.257991989206948,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.22237848914843572,
+     "max_regret": 1.415980892381568,
+     "mean_p95_ratio": 1.3207444050002857,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.23918103510837938,
+     "max_regret": 1.7804420782004176,
+     "mean_p95_ratio": 1.313582082951209,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 9,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.56680295999998
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.90840232400001
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.21539975093468988,
+   "under_rate": 0.5227272727272727,
+   "mean_shortfall": 0.1614235991206182,
+   "p90_actual_over_pred": 1.4955059227586338,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.013482284304914558,
+     "max_regret": 0.3235748233179494,
+     "mean_p95_ratio": 0.9979412525200643,
+     "max_p95_ratio": 1.0,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.02329808130915309,
+     "max_regret": 0.38809118821971733,
+     "mean_p95_ratio": 0.9918295124814677,
+     "max_p95_ratio": 1.0,
+     "admitted": 9,
+     "false_admissions": 2,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4136126409518567,
+   "under_rate": 0.4356060606060606,
+   "mean_shortfall": 0.5446942172486673,
+   "p90_actual_over_pred": 2.7014575089505457,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.5371157963592429,
+     "max_regret": 4.56711441355569,
+     "mean_p95_ratio": 1.649784607929482,
+     "max_p95_ratio": 8.109621437194715,
+     "admitted": 12,
+     "false_admissions": 8,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.6075744401280766,
+     "max_regret": 5.267312265477947,
+     "mean_p95_ratio": 1.6426222858804056,
+     "max_p95_ratio": 8.109621437194715,
+     "admitted": 12,
+     "false_admissions": 8,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2249664405232018,
+   "under_rate": 0.5568181818181818,
+   "mean_shortfall": 0.15461805306564777,
+   "p90_actual_over_pred": 1.4222809786583148,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0,
+     "max_regret": 0.0,
+     "mean_p95_ratio": 1.0,
+     "max_p95_ratio": 1.0,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0071276151333315345,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 0.9938882599614035,
+     "max_p95_ratio": 1.0,
+     "admitted": 8,
+     "false_admissions": 1,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5387187000510412,
+   "under_rate": 0.4015151515151515,
+   "mean_shortfall": 0.2905009790774648,
+   "p90_actual_over_pred": 1.941637050408839,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.20164960565357729,
+     "max_regret": 1.415980892381568,
+     "mean_p95_ratio": 1.2957829039140014,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 6
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.22748842926438487,
+     "max_regret": 1.7804420782004176,
+     "mean_p95_ratio": 1.2886205818649248,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 6
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.26145015231474805,
+   "under_rate": 0.4090909090909091,
+   "mean_shortfall": 0.14172080585318383,
+   "p90_actual_over_pred": 1.5213391465530304,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0,
+     "max_regret": 0.0,
+     "mean_p95_ratio": 1.0,
+     "max_p95_ratio": 1.0,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0071276151333315345,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 0.9938882599614035,
+     "max_p95_ratio": 1.0,
+     "admitted": 8,
+     "false_admissions": 1,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.5180741043934944,
+   "under_rate": 0.4090909090909091,
+   "mean_shortfall": 0.3742856136233739,
+   "p90_actual_over_pred": 2.3199157612001975,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.22237848914843572,
+     "max_regret": 1.415980892381568,
+     "mean_p95_ratio": 1.3207444050002857,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 5
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.23918103510837938,
+     "max_regret": 1.7804420782004176,
+     "mean_p95_ratio": 1.313582082951209,
+     "max_p95_ratio": 2.665260277490009,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 0,
+   "test_round": 1,
+   "k": 17,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.99602650000006
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.90047890100016
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.22690536414207996,
+   "under_rate": 0.5378787878787878,
+   "mean_shortfall": 0.16647699390475845,
+   "p90_actual_over_pred": 1.5222099388851935,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0,
+     "max_regret": 0.0,
+     "mean_p95_ratio": 1.0,
+     "max_p95_ratio": 1.0,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0071276151333315345,
+     "max_regret": 0.17106276319995684,
+     "mean_p95_ratio": 0.9938882599614035,
+     "max_p95_ratio": 1.0,
+     "admitted": 8,
+     "false_admissions": 1,
+     "false_rejections": 0
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.37073455624357976,
+   "under_rate": 0.5909090909090909,
+   "mean_shortfall": 0.6229268091622415,
+   "p90_actual_over_pred": 2.906743830869624,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2920482679760696,
+     "max_regret": 1.908279573543556,
+     "mean_p95_ratio": 1.350529869565669,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 8
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.359181688589439,
+     "max_regret": 2.4964190421275463,
+     "mean_p95_ratio": 1.3352072628005993,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 10
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.2226088115090093,
+   "under_rate": 0.6856060606060606,
+   "mean_shortfall": 0.4027337549314878,
+   "p90_actual_over_pred": 2.2797983247481257,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.058449835170059784,
+     "max_regret": 0.5358977445594899,
+     "mean_p95_ratio": 1.0934862102304421,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 7,
+     "false_admissions": 1,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0684979922219539,
+     "max_regret": 0.7660419263987825,
+     "mean_p95_ratio": 1.0781636034653728,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 7,
+     "false_admissions": 1,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4244690469347208,
+   "under_rate": 0.4962121212121212,
+   "mean_shortfall": 0.40445796532175676,
+   "p90_actual_over_pred": 2.316421580477948,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2920482679760696,
+     "max_regret": 1.908279573543556,
+     "mean_p95_ratio": 1.350529869565669,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 8
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.359181688589439,
+     "max_regret": 2.4964190421275463,
+     "mean_p95_ratio": 1.3352072628005993,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 10
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.25252552062297295,
+   "under_rate": 0.6515151515151515,
+   "mean_shortfall": 0.30063464843646126,
+   "p90_actual_over_pred": 1.8923570507711251,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.025159823635526667,
+     "max_regret": 0.28877358710691237,
+     "mean_p95_ratio": 1.0201868752119068,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.03242036673343995,
+     "max_regret": 0.2730715321759245,
+     "mean_p95_ratio": 1.0048642684468374,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.39072986280175653,
+   "under_rate": 0.553030303030303,
+   "mean_shortfall": 0.5235534157900118,
+   "p90_actual_over_pred": 2.5816255495497735,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2920482679760696,
+     "max_regret": 1.908279573543556,
+     "mean_p95_ratio": 1.350529869565669,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 8
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.359181688589439,
+     "max_regret": 2.4964190421275463,
+     "mean_p95_ratio": 1.3352072628005993,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 10
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 3,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 48,
+     "seconds": 27.464852501000003
+    },
+    "cpu": {
+     "samples": 48,
+     "seconds": 27.216207331
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.25252552062297295,
+   "under_rate": 0.6515151515151515,
+   "mean_shortfall": 0.30063464843646126,
+   "p90_actual_over_pred": 1.8923570507711251,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.025159823635526667,
+     "max_regret": 0.28877358710691237,
+     "mean_p95_ratio": 1.0201868752119068,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.03242036673343995,
+     "max_regret": 0.2730715321759245,
+     "mean_p95_ratio": 1.0048642684468374,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 10,
+     "false_admissions": 2,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.3552713860203808,
+   "under_rate": 0.571969696969697,
+   "mean_shortfall": 0.6240058043327551,
+   "p90_actual_over_pred": 2.933680517682229,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2257282736022633,
+     "max_regret": 1.908279573543556,
+     "mean_p95_ratio": 1.2432672781839142,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 12,
+     "false_admissions": 7,
+     "false_rejections": 4
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.25180946584094793,
+     "max_regret": 2.4964190421275463,
+     "mean_p95_ratio": 1.226238057216901,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 12,
+     "false_admissions": 6,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.18356690875738796,
+   "under_rate": 0.6477272727272727,
+   "mean_shortfall": 0.24798141413150032,
+   "p90_actual_over_pred": 1.7776090706506533,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0,
+     "max_regret": 0.0,
+     "mean_p95_ratio": 1.0,
+     "max_p95_ratio": 1.0,
+     "admitted": 9,
+     "false_admissions": 0,
+     "false_rejections": 0
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.006088577902232449,
+     "max_regret": 0.08076078863132019,
+     "mean_p95_ratio": 0.9846773932349305,
+     "max_p95_ratio": 1.0,
+     "admitted": 9,
+     "false_admissions": 0,
+     "false_rejections": 2
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4108441609168736,
+   "under_rate": 0.4810606060606061,
+   "mean_shortfall": 0.35439393041448414,
+   "p90_actual_over_pred": 2.069207442178285,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2920482679760696,
+     "max_regret": 1.908279573543556,
+     "mean_p95_ratio": 1.350529869565669,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 8
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.359181688589439,
+     "max_regret": 2.4964190421275463,
+     "mean_p95_ratio": 1.3352072628005993,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 10
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.21678748595612973,
+   "under_rate": 0.6098484848484849,
+   "mean_shortfall": 0.25168634701905446,
+   "p90_actual_over_pred": 1.700560301271632,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.018843376704536285,
+     "max_regret": 0.28877358710691237,
+     "mean_p95_ratio": 1.033282913039106,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.023557674345294554,
+     "max_regret": 0.2730715321759245,
+     "mean_p95_ratio": 1.0179603062740366,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4015078695218733,
+   "under_rate": 0.5037878787878788,
+   "mean_shortfall": 0.469841391731056,
+   "p90_actual_over_pred": 2.359433337244616,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2920482679760696,
+     "max_regret": 1.908279573543556,
+     "mean_p95_ratio": 1.350529869565669,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 8
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.359181688589439,
+     "max_regret": 2.4964190421275463,
+     "mean_p95_ratio": 1.3352072628005993,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 3,
+     "false_rejections": 10
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 5,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 80,
+     "seconds": 45.783047958000004
+    },
+    "cpu": {
+     "samples": 80,
+     "seconds": 45.382614496
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.20447692926178307,
+   "under_rate": 0.6287878787878788,
+   "mean_shortfall": 0.2555434468135519,
+   "p90_actual_over_pred": 1.7341724855711322,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.018843376704536285,
+     "max_regret": 0.28877358710691237,
+     "mean_p95_ratio": 1.033282913039106,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.023557674345294554,
+     "max_regret": 0.2730715321759245,
+     "mean_p95_ratio": 1.0179603062740366,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 9,
+     "false_admissions": 1,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.354293277515385,
+   "under_rate": 0.5984848484848485,
+   "mean_shortfall": 0.632102082325485,
+   "p90_actual_over_pred": 2.904610821930526,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.24419327491821585,
+     "max_regret": 1.908279573543556,
+     "mean_p95_ratio": 1.2911528256635958,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 5,
+     "false_rejections": 6
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2699813376224159,
+     "max_regret": 2.4964190421275463,
+     "mean_p95_ratio": 1.2741236046965823,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 8,
+     "false_admissions": 4,
+     "false_rejections": 7
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.18220565907018743,
+   "under_rate": 0.6666666666666666,
+   "mean_shortfall": 0.3137385917602181,
+   "p90_actual_over_pred": 2.0030638105525083,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.04641760237393844,
+     "max_regret": 0.5358977445594899,
+     "mean_p95_ratio": 1.078019692305932,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0571200117146237,
+     "max_regret": 0.7660419263987825,
+     "mean_p95_ratio": 1.0626970855408626,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4325348744745679,
+   "under_rate": 0.4962121212121212,
+   "mean_shortfall": 0.3154528122166882,
+   "p90_actual_over_pred": 1.8986419553822553,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.23416984912127684,
+     "max_regret": 1.5035455428709965,
+     "mean_p95_ratio": 1.3533662933188475,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 9
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2876204663889366,
+     "max_regret": 1.7180731081242975,
+     "mean_p95_ratio": 1.338043686553778,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 11
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.19675399085121975,
+   "under_rate": 0.6287878787878788,
+   "mean_shortfall": 0.24168591770090744,
+   "p90_actual_over_pred": 1.6916448900421701,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.0068111439084149366,
+     "max_regret": 0.16346745380195848,
+     "mean_p95_ratio": 1.0178163951145958,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 1
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.012179693837964365,
+     "max_regret": 0.146186782457566,
+     "mean_p95_ratio": 1.0024937883495264,
+     "max_p95_ratio": 1.4275934827503003,
+     "admitted": 8,
+     "false_admissions": 0,
+     "false_rejections": 3
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4236385339662006,
+   "under_rate": 0.4962121212121212,
+   "mean_shortfall": 0.38380837362266396,
+   "p90_actual_over_pred": 2.152736031197217,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.23416984912127684,
+     "max_regret": 1.5035455428709965,
+     "mean_p95_ratio": 1.3533662933188475,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 9
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2876204663889366,
+     "max_regret": 1.7180731081242975,
+     "mean_p95_ratio": 1.338043686553778,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 11
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 9,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 144,
+     "seconds": 82.366167207
+    },
+    "cpu": {
+     "samples": 144,
+     "seconds": 81.776861914
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.1845827672522341,
+   "under_rate": 0.6515151515151515,
+   "mean_shortfall": 0.2594345796029292,
+   "p90_actual_over_pred": 1.7484106912436523,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.024088529683959692,
+     "max_regret": 0.4146572586130741,
+     "mean_p95_ratio": 1.0480807888504,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 7,
+     "false_admissions": 0,
+     "false_rejections": 2
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.02520159811467443,
+     "max_regret": 0.3125257026410415,
+     "mean_p95_ratio": 1.0327581820853304,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 7,
+     "false_admissions": 0,
+     "false_rejections": 4
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "median/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.37058286765216275,
+   "under_rate": 0.571969696969697,
+   "mean_shortfall": 0.5897808723830255,
+   "p90_actual_over_pred": 2.657137244153126,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.2257282736022633,
+     "max_regret": 1.908279573543556,
+     "mean_p95_ratio": 1.2432672781839142,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 12,
+     "false_admissions": 7,
+     "false_rejections": 4
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.25180946584094793,
+     "max_regret": 2.4964190421275463,
+     "mean_p95_ratio": 1.226238057216901,
+     "max_p95_ratio": 2.4946152614018753,
+     "admitted": 12,
+     "false_admissions": 6,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "median/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.19089839119238927,
+   "under_rate": 0.6742424242424242,
+   "mean_shortfall": 0.36246938181546,
+   "p90_actual_over_pred": 2.2080789952517446,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.04641760237393844,
+     "max_regret": 0.5358977445594899,
+     "mean_p95_ratio": 1.078019692305932,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0571200117146237,
+     "max_regret": 0.7660419263987825,
+     "mean_p95_ratio": 1.0626970855408626,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 5
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "mean/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.44863857501663085,
+   "under_rate": 0.4734848484848485,
+   "mean_shortfall": 0.2917602523628971,
+   "p90_actual_over_pred": 1.861911554034453,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.23416984912127684,
+     "max_regret": 1.5035455428709965,
+     "mean_p95_ratio": 1.3533662933188475,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 9
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.2876204663889366,
+     "max_regret": 1.7180731081242975,
+     "mean_p95_ratio": 1.338043686553778,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 0,
+     "false_admissions": 0,
+     "false_rejections": 11
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "mean/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.18349002965829214,
+   "under_rate": 0.6553030303030303,
+   "mean_shortfall": 0.2605723675542952,
+   "p90_actual_over_pred": 1.817775260410859,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.024088529683959692,
+     "max_regret": 0.4146572586130741,
+     "mean_p95_ratio": 1.0480807888504,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 7,
+     "false_admissions": 0,
+     "false_rejections": 2
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.02520159811467443,
+     "max_regret": 0.3125257026410415,
+     "mean_p95_ratio": 1.0327581820853304,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 7,
+     "false_admissions": 0,
+     "false_rejections": 4
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "trim20/pooled",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.4208065416703072,
+   "under_rate": 0.4962121212121212,
+   "mean_shortfall": 0.3499077869184215,
+   "p90_actual_over_pred": 1.9853660937914641,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.21570484780532428,
+     "max_regret": 1.5035455428709965,
+     "mean_p95_ratio": 1.305480745839166,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 7
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.26944859460746867,
+     "max_regret": 1.7180731081242975,
+     "mean_p95_ratio": 1.2901581390740966,
+     "max_p95_ratio": 3.232550101749825,
+     "admitted": 4,
+     "false_admissions": 2,
+     "false_rejections": 9
+    }
+   }
+  },
+  {
+   "cal_round": 1,
+   "test_round": 0,
+   "k": 17,
+   "estimator": "trim20/cond",
+   "cost": {
+    "metal": {
+     "samples": 272,
+     "seconds": 155.339456706
+    },
+    "cpu": {
+     "samples": 272,
+     "seconds": 154.198006112
+    }
+   },
+   "n_runs": 264,
+   "median_ape": 0.193679951740779,
+   "under_rate": 0.6704545454545454,
+   "mean_shortfall": 0.3097068805293753,
+   "p90_actual_over_pred": 2.007626121816447,
+   "decisions": {
+    "mean": {
+     "cases": 24,
+     "mean_regret": 0.04641760237393844,
+     "max_regret": 0.5358977445594899,
+     "mean_p95_ratio": 1.078019692305932,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 3
+    },
+    "median": {
+     "cases": 24,
+     "mean_regret": 0.0571200117146237,
+     "max_regret": 0.7660419263987825,
+     "mean_p95_ratio": 1.0626970855408626,
+     "max_p95_ratio": 1.7263454496592976,
+     "admitted": 6,
+     "false_admissions": 0,
+     "false_rejections": 5
+    }
+   }
+  }
+ ]
+}
