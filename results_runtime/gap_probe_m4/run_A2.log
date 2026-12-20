@@ -1,0 +1,80 @@
+slot 4 condition A round 2
+== start 15:13:10 load: { 6.63 9.19 10.18 }
+ %CPU COMM
+ 33.4 Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.108/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)
+  8.8 WindowServer
+  3.3 Google Chrome.app/Contents/MacOS/Google Chrome
+  2.9 Python
+  1.5 Claude Helper.app/Contents/MacOS/Claude Helper
+  1.1 Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)
+  1.1 com.apple.DriverKit-AppleBCMWLAN
+metal rep 1/30
+metal rep 2/30
+metal rep 3/30
+metal rep 4/30
+metal rep 5/30
+metal rep 6/30
+metal rep 7/30
+metal rep 8/30
+metal rep 9/30
+metal rep 10/30
+metal rep 11/30
+metal rep 12/30
+metal rep 13/30
+metal rep 14/30
+metal rep 15/30
+metal rep 16/30
+metal rep 17/30
+metal rep 18/30
+metal rep 19/30
+metal rep 20/30
+metal rep 21/30
+metal rep 22/30
+metal rep 23/30
+metal rep 24/30
+metal rep 25/30
+metal rep 26/30
+metal rep 27/30
+metal rep 28/30
+metal rep 29/30
+metal rep 30/30
+cpu rep 1/30
+cpu rep 2/30
+cpu rep 3/30
+cpu rep 4/30
+cpu rep 5/30
+cpu rep 6/30
+cpu rep 7/30
+cpu rep 8/30
+cpu rep 9/30
+cpu rep 10/30
+cpu rep 11/30
+cpu rep 12/30
+cpu rep 13/30
+cpu rep 14/30
+cpu rep 15/30
+cpu rep 16/30
+cpu rep 17/30
+cpu rep 18/30
+cpu rep 19/30
+cpu rep 20/30
+cpu rep 21/30
+cpu rep 22/30
+cpu rep 23/30
+cpu rep 24/30
+cpu rep 25/30
+cpu rep 26/30
+cpu rep 27/30
+cpu rep 28/30
+cpu rep 29/30
+cpu rep 30/30
+exit 0
+== end 15:14:48 load: { 6.71 8.29 9.70 }
+ %CPU COMM
+  3.2 Python
+  2.9 mds_stores
+  2.9 WindowServer
+  0.6 Claude Helper.app/Contents/MacOS/Claude Helper
+  0.6 Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude
+  0.6 RobloxPlayer
+  0.5 com.apple.DriverKit-AppleBCMWLAN

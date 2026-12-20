@@ -72,3 +72,9 @@ consistent with the cross-session finding in `computemesh_export_m4/README.md`. 
 - **What it does not establish:**
   - which of the two readings is right;
   - the load level at which labels start to fail (only "none" and "10 busy processes" were tried).
+
+## Follow-up
+`results_runtime/gap_probe_m4/` tests the two readings above with per-launch gap and duration
+data. The pre-registered verdict is "mixed":
+- `cooling` labels under host saturation are mostly an artefact (the GPU stayed fast);
+- `cold` labels reflect a partly warm device after a heat phase thinned by host delays.

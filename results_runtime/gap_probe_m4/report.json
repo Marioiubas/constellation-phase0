@@ -1,0 +1,111 @@
+{
+  "thresholds": {
+    "metal/matmul_512": {
+      "C_ms": 3.578,
+      "W_ms": 1.30802,
+      "T_ms": 2.163352851478464
+    },
+    "metal/add_1m": {
+      "C_ms": 0.159065,
+      "W_ms": 0.13952,
+      "T_ms": 0.14897230883623977
+    },
+    "cpu/matmul_512": {
+      "C_ms": 2.17727,
+      "W_ms": 2.0081249999999997,
+      "T_ms": 2.090987881062442
+    },
+    "cpu/add_1m": {
+      "C_ms": 0.312355,
+      "W_ms": 0.191165,
+      "T_ms": 0.24435904643577244
+    }
+  },
+  "metrics": {
+    "metal/A": {
+      "samples": 600,
+      "R_nonwarm_fraction": 0.065,
+      "labels": {
+        "warm": 561,
+        "cooling": 21,
+        "cold": 18
+      },
+      "F_fast_among_nonwarm": 0.5128205128205128,
+      "S_slow_among_warm": 0.1657754010695187,
+      "gap_ms": {
+        "p50": 0.3073,
+        "p90": 0.5965,
+        "p99": 6.7918,
+        "frac_ge_3ms": 0.05
+      },
+      "per_round_R": {
+        "1": 0.016666666666666666,
+        "2": 0.11333333333333333
+      }
+    },
+    "metal/B": {
+      "samples": 600,
+      "R_nonwarm_fraction": 0.325,
+      "labels": {
+        "warm": 405,
+        "cooling": 77,
+        "cold": 118
+      },
+      "F_fast_among_nonwarm": 0.8615384615384616,
+      "S_slow_among_warm": 0.0049382716049382715,
+      "gap_ms": {
+        "p50": 0.2627,
+        "p90": 5.5197,
+        "p99": 10.1566,
+        "frac_ge_3ms": 0.20666666666666667
+      },
+      "per_round_R": {
+        "1": 0.3433333333333333,
+        "2": 0.30666666666666664
+      }
+    },
+    "cpu/A": {
+      "samples": 600,
+      "R_nonwarm_fraction": 0.0,
+      "labels": {
+        "warm": 600,
+        "cooling": 0,
+        "cold": 0
+      },
+      "F_fast_among_nonwarm": null,
+      "S_slow_among_warm": 0.17666666666666667,
+      "gap_ms": {
+        "p50": 0.023,
+        "p90": 0.0521,
+        "p99": 0.1155,
+        "frac_ge_3ms": 0.0
+      },
+      "per_round_R": {
+        "1": 0.0,
+        "2": 0.0
+      }
+    },
+    "cpu/B": {
+      "samples": 600,
+      "R_nonwarm_fraction": 0.005,
+      "labels": {
+        "warm": 597,
+        "cooling": 3,
+        "cold": 0
+      },
+      "F_fast_among_nonwarm": 0.0,
+      "S_slow_among_warm": 0.9765494137353434,
+      "gap_ms": {
+        "p50": 0.0465,
+        "p90": 0.0619,
+        "p99": 1.0225,
+        "frac_ge_3ms": 0.005
+      },
+      "per_round_R": {
+        "1": 0.0033333333333333335,
+        "2": 0.006666666666666667
+      }
+    }
+  },
+  "verdict_metal": "mixed"
+}

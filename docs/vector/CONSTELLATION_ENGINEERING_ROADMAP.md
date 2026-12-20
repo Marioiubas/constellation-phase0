@@ -165,8 +165,13 @@ lifted.
     labelled `cooling`.
   - Cold labels held in every condition.
 - **Still needed before ADR-03 is final:**
-  - whether `cooling` under host saturation is a correct label for a GPU that really idled, or a
-    tracker artefact (needs submission-gap timing);
+  - **Gap probe result** (`results_runtime/gap_probe_m4/`; pre-registered verdict "mixed"):
+    - `cooling` under host saturation is mostly an artefact. 91–98% of those samples were fast,
+      and host delays exceed the 3 ms GPU `settle`.
+    - `cold` reflects a heat phase thinned by host delays, so the device really is only partly
+      warm.
+    - Candidate tracker changes for ADR-03: a longer GPU `settle`, idle measured from device
+      timestamps, and heating to a busy-time target. Each needs its own pre-registered test.
   - the CPU-load level at which labels fail.
   - Until then, state-conditional placement should be considered valid only on an unsaturated
     host.
