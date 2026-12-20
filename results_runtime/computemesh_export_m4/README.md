@@ -93,8 +93,9 @@ The figures below were transcribed from that session's console output; they are 
 **Labels:**
 - Both exports have all 160 groups: every device and state has 40, and there is no `cooling`
   group.
-- Every group has the default sample count (9 warm, 5 cold), so every sample landed in the
-  state its pass intended.
+- Every group has the default sample count: 9 per cold group (cold pass) and 5 per warm group
+  (warm pass). So, net of any swaps that would cancel out, every sample landed in the state its
+  pass intended. *(Corrected: the first version of this note said "9 warm, 5 cold".)*
 - The group sets are identical.
 
 **Spread between the two (ratio of medians, 160 groups):**
