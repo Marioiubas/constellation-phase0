@@ -8,7 +8,7 @@
 
 Last full run: 2026-12-14 on the development Mac (Apple M4, 10 CPU threads,
 macOS 26.5.2, Metal 4, Rust 1.100.1 stable), on the working tree on top of
-commit `c00b8f1` (round-4 fixes, uncommitted at the time):
+commit `63b902c` (round-4 fixes, uncommitted at the time):
 `sh scripts/check_all.sh` exited 0 on that tree, then the workspace tests
 were re-run after adding `constellation-cpu/tests/raw_launch.rs`
 (203 passed, 0 failed, 8 ignored). Nothing else was available: no

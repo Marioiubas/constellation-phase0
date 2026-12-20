@@ -3,9 +3,9 @@
 **Result: NEGATIVE / inconclusive. The new bundle did not reduce cold/cold regret.**
 
 ## Builds
-- **old**: commit `29e0609` (pass-6 baseline: log-median size-table buckets, static CPU work
+- **old**: commit `46c73cc` (pass-6 baseline: log-median size-table buckets, static CPU work
   split) plus `old_build_patch.diff`. The patch only lets the probe read `COLD_REPEATS`.
-- **new**: commit `41f604e` (dynamic CPU work split) plus the size-table estimator change (bucket
+- **new**: commit `ba026c5` (dynamic CPU work split) plus the size-table estimator change (bucket
   value = 20%-trimmed linear mean; spread = max(log-MAD, trimmed CV)) and the same
   `COLD_REPEATS` probe line. This is the tree of the commit that adds this file. It was built
   before that commit, from an identical working tree.

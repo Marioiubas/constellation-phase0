@@ -13,9 +13,9 @@ branch `runtime-rust`, which has 9 commits on top of `e17169a` and **has never b
 
 | Commit | Content |
 |---|---|
-| `c00b8f1`, `143bb86` | Rust runtime v0.1: graph IR, cost model, HEFT scheduler, net-margin admission, memory planner, generation-safe executor, C ABI, Python bindings, ComputeMesh adapter; backends CPU and Metal hardware-validated on the M4, CUDA/HIP/Level Zero/Vulkan/D3D12 compile-only |
-| `8bce61e` | Phase C: single-device LLM baseline on M4 (llama.cpp, Metal vs CPU, 0.5B and 3B) |
-| `d041ad8` … `29e0609` | Cost-model calibration passes 1–6 on M4, ending with a multi-op admission probe |
+| `63b902c`, `b621e10` | Rust runtime v0.1: graph IR, cost model, HEFT scheduler, net-margin admission, memory planner, generation-safe executor, C ABI, Python bindings, ComputeMesh adapter; backends CPU and Metal hardware-validated on the M4, CUDA/HIP/Level Zero/Vulkan/D3D12 compile-only |
+| `420cba3` | Phase C: single-device LLM baseline on M4 (llama.cpp, Metal vs CPU, 0.5B and 3B) |
+| `76ee074` … `46c73cc` | Cost-model calibration passes 1–6 on M4, ending with a multi-op admission probe |
 
 Two of the review's statements therefore describe `main` only:
 

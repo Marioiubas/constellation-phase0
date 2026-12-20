@@ -26,7 +26,7 @@ says little about the fitted model the scheduler uses. Three real defects were b
 
 ## Evidence: mean per-op bench MAPE (10 ops, 20 timed runs each, 1M elems / 256^2)
 
-A/B, same binary flags, interleaved, old = commit 8bce61e:
+A/B, same binary flags, interleaved, old = commit 420cba3:
 
 | run | OLD Metal | NEW Metal | OLD CPU | NEW CPU |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@ Interpolation method, same binary, interleaved (temporary switch, since removed)
 Final code (linear + row-softmax calibration): CPU unseen-size error 13.2 / 13.2 / 13.7%;
 softmax_rows +8 / +1 / -1% (was +18..+43%).
 
-Final A/B vs previous commit d041ad8 (interleaved, 4 rounds):
+Final A/B vs previous commit 76ee074 (interleaved, 4 rounds):
 
 | | OLD Metal | NEW Metal | OLD CPU | NEW CPU |
 |---|---|---|---|---|
