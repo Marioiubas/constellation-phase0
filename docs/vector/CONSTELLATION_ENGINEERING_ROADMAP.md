@@ -162,8 +162,9 @@ lifted.
 - **Pre-registered load experiment** (`results_runtime/label_load_m4/`):
   - Metal warm labels were reliable under GPU-only load.
   - They were unreliable when the host CPU was saturated: 26–50% of warm-pass samples were
-    labelled `cooling`.
-  - Cold labels held in every condition.
+    labelled `cooling` or `cold` (mostly `cold` in three of the four loaded exports).
+  - Cold-pass samples kept their label in every condition, but under CPU load `cold` groups
+    also contain warm-pass samples.
 - **Still needed before ADR-03 is final:**
   - **Gap probe result** (`results_runtime/gap_probe_m4/`; pre-registered verdict "mixed"):
     - `cooling` under host saturation is mostly an artefact. 91–98% of those samples were fast,

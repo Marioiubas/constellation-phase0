@@ -19,9 +19,20 @@ M1 is the fraction of warm-pass samples not labelled warm. M1c is the same for t
 | C, GPU load (~56% duty Metal matmul) | reliable (0, 0) | reliable (0, 0) |
 | D, CPU + GPU load | reliable (0, 0.010) | **unreliable (M1 0.350, 0.260)** |
 
-- **Cold labels:** M1c was 0 in every export and every condition.
-- **Where the warm labels went:** the warm-pass Metal samples not labelled warm were labelled
-  `cooling`: 25 and 8 samples under B, 32 and 32 under D.
+- **Cold labels:** M1c was 0 in every export and every condition: no cold-pass sample lost its
+  label. M1c is a deficit, so it does not show warm-pass samples labelled `cold`.
+- **Where the warm labels went** (corrected 2026-12-22, see the note at the end): the warm-pass
+  Metal samples not labelled warm were labelled `cooling` or `cold`.
+
+  | Export | Warm-pass samples not labelled warm | labelled `cooling` | labelled `cold` |
+  |---|---|---|---|
+  | B1 | 99 of 200 | 25 | 74 |
+  | B2 | 75 of 200 | 8 | 67 |
+  | D1 | 70 of 200 | 32 | 38 |
+  | D2 | 52 of 200 | 32 | 20 |
+
+  Cold groups in those exports therefore mix cold-pass and warm-pass samples (4–17 of 40 Metal
+  cold groups).
 
 ## Against the pre-stated expectations
 - **E1 (A reliable): confirmed.**
@@ -39,7 +50,7 @@ there was mostly CPU, and its Metal M1 was 0.38.
 Metal work is submitted from host threads. When every core is busy:
 - the gaps between submissions inside a warm batch grow;
 - the heat tracker, which decays the device's heat during idle time, moves the device to
-  `cooling`.
+  `cooling`, or to `cold` once the heat falls below the threshold.
 
 This was not measured directly. The export does not record submission gaps. Two readings are
 possible:
@@ -68,7 +79,8 @@ consistent with the cross-session finding in `computemesh_export_m4/README.md`. 
 - **What this establishes:**
   - On the M4, Metal warm labels are reliable under GPU-only load.
   - They are not reliable when the host CPU is saturated.
-  - Cold labels held in every condition.
+  - Cold-pass samples kept their `cold` label in every condition. The converse fails under B
+    and D: a `cold` label there does not mean a cold-pass sample.
 - **What it does not establish:**
   - which of the two readings is right;
   - the load level at which labels start to fail (only "none" and "10 busy processes" were tried).
@@ -78,3 +90,11 @@ consistent with the cross-session finding in `computemesh_export_m4/README.md`. 
 data. The pre-registered verdict is "mixed":
 - `cooling` labels under host saturation are mostly an artefact (the GPU stayed fast);
 - `cold` labels reflect a partly warm device after a heat phase thinned by host delays.
+
+## Correction (2026-12-22)
+The first version said that all the missing warm labels became `cooling`. The evaluator printed
+only the `cooling` count, and M1c cannot show a surplus of cold labels. Most of them became `cold`
+in B1, B2 and D1. `label_load_eval.py` now also reports `cold_surplus`, and `report.json` was
+regenerated: only that field was added. M1, M1c, M2 and every decision are unchanged, and so are
+the raw exports and the protocol. `gap_probe_m4/PROTOCOL.md` repeats the old wording and is kept
+as registered; its F metric already counts both labels.

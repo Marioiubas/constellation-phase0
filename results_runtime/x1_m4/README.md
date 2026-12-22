@@ -41,8 +41,8 @@ no confidence bound.
   - About half of that is plain concurrency: two Metal workers also gain +7–50%.
   - Against that control, Metal + CPU is +10–35%.
 - **3B: NEGATIVE.** The CPU is 1.4–4.6× slower than Metal. With a naive shared queue the slow
-  worker takes the last requests and sets the makespan (MC p95 latency 10.8–11.9 s, against
-  ~2 s on Metal). MC loses to Metal alone in all 3 repetitions.
+  worker takes the last requests and sets the makespan (MC p95 latency 11.9, 10.8 and 3.3 s, against
+  ~2 s on Metal; corrected 2026-12-22, the third repetition was left out). MC loses to Metal alone in all 3 repetitions.
   - This is the case where a placement rule must decline the second device, or weight the
     queue by measured speed.
   - No such rule was in the loop: the shared queue is the naive baseline.

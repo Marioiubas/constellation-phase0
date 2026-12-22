@@ -391,3 +391,17 @@ worse. `--heat-model v1` remains for comparison. No claim that it improves place
   changed decision was correct, cutting mean regret from ~14.5% to ~2%.
 - The gain comes from choosing the right **single** device, not from admitting splits.
 - No claim beyond M4 / Metal+CPU; no claim about G1/G2.
+
+# Correction to the raw `interp%` columns of passes 4 and 5 (2026-12-22)
+- `interp%` is meant to be the error of calibration alone, before that size has run. From commit
+  `17ad46c` (pass 4) `bench` took it after its own warm-up run, which had already taught the model
+  that size.
+- **Affected:** the first regime (`cold`) of every row in `clock_state_m4/both_r1.{json,txt}`
+  (checked: one prior sample of that size in all 20 cold rows, none in the warm rows), and by the
+  same code the `cold` rows of `heat_model_m4/*.txt`. Do not use those values.
+- **Not affected:** the unseen-size errors quoted above for passes 2 and 3 (older code), and every
+  MAPE, bias, ranking and decision figure. No conclusion on this page uses the affected column.
+- `bench` also took the upper middle value as the median for an even number of runs. That shifts
+  `noise%` slightly, and with it the pass 5 "excess error" table (12 runs per cell), which cannot
+  be recomputed from the text files. Its verdict was "no measurable gain".
+- Both are fixed in `cmd_bench.rs`.

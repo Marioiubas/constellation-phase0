@@ -12,6 +12,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 1
         },
         {
@@ -21,6 +22,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 2
         }
       ],
@@ -38,6 +40,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 1
         },
         {
@@ -47,6 +50,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 2
         }
       ],
@@ -64,6 +68,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 1
         },
         {
@@ -73,6 +78,7 @@
           "warm_groups": 40,
           "cooling_samples": 3,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 2
         }
       ],
@@ -90,6 +96,7 @@
           "warm_groups": 25,
           "cooling_samples": 25,
           "unlabelled_samples": 0,
+          "cold_surplus": 74,
           "round": 1
         },
         {
@@ -99,6 +106,7 @@
           "warm_groups": 27,
           "cooling_samples": 8,
           "unlabelled_samples": 0,
+          "cold_surplus": 67,
           "round": 2
         }
       ],
@@ -116,6 +124,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 1
         },
         {
@@ -125,6 +134,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 2
         }
       ],
@@ -142,6 +152,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 1
         },
         {
@@ -151,6 +162,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 2
         }
       ],
@@ -168,6 +180,7 @@
           "warm_groups": 40,
           "cooling_samples": 0,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 1
         },
         {
@@ -177,6 +190,7 @@
           "warm_groups": 40,
           "cooling_samples": 2,
           "unlabelled_samples": 0,
+          "cold_surplus": 0,
           "round": 2
         }
       ],
@@ -194,6 +208,7 @@
           "warm_groups": 30,
           "cooling_samples": 32,
           "unlabelled_samples": 0,
+          "cold_surplus": 38,
           "round": 1
         },
         {
@@ -203,6 +218,7 @@
           "warm_groups": 34,
           "cooling_samples": 32,
           "unlabelled_samples": 0,
+          "cold_surplus": 20,
           "round": 2
         }
       ],
