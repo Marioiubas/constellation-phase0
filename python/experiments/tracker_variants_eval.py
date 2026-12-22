@@ -5,8 +5,10 @@ Q1: offline relabel of warm-pass matmul samples for settle s in SETTLES;
     spurious-cooling rate = fraction of FAST samples relabelled cooling.
 Q2: per run, fast fraction / median duration of warm-pass matmul samples,
     idx-0 heat >= threshold fraction, median heat-phase wall time.
+AMENDMENT_1.md adds --data for a rerun directory (complete, VALID attempts
+only) and two control flags. The flags do not enter either decision.
 Standard library only.
-Usage: python3 python/experiments/tracker_variants_eval.py [--json out.json]
+Usage: python3 python/experiments/tracker_variants_eval.py [--data DIR] [--json out.json]
 """
 
 import json
@@ -31,9 +33,16 @@ def relabel(x, settle_ms):
 
 
 def main(argv):
+    data = DATA
+    if "--data" in argv:
+        data = Path(argv[argv.index("--data") + 1])
+        status = data / "status.txt"
+        if not status.exists() or status.read_text().split() != ["VALID"]:
+            print(f"error: {data} is not a complete, valid attempt", file=sys.stderr)
+            return 2
     runs = {}
     for tag in RUNS:
-        p = DATA / f"raw_{tag}.jsonl"
+        p = data / f"raw_{tag}.jsonl"
         if p.exists():
             runs[tag] = [json.loads(l) for l in p.read_text().splitlines()]
     aw = [x for t, rs in runs.items() if t.startswith("Aw") for x in rs if x["op"] == OP]
@@ -80,6 +89,13 @@ def main(argv):
     else:
         verdict = "no effect"
     out["q2_verdict"] = verdict
+    if "--data" in argv:
+        nonwarm = {k: 1 - q[k]["labels"]["warm"] / sum(q[k]["labels"].values()) for k in bwk}
+        out["control"] = {
+            "Bw_nonwarm_fraction": nonwarm,
+            "shift_reproduced": all(v >= 0.05 for v in nonwarm.values()),
+            "partial_reachable": all(q[k]["fast_fraction"] <= 0.90 for k in bwk),
+        }
     print(json.dumps(out, indent=1))
     if "--json" in argv:
         Path(argv[argv.index("--json") + 1]).write_text(json.dumps(out, indent=2) + "\n")
