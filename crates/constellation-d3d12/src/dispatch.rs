@@ -189,6 +189,26 @@ pub fn ticks_to_seconds(begin: u64, end: u64, frequency: u64) -> Option<f64> {
     Some((end - begin) as f64 / frequency as f64)
 }
 
+/// Submit-to-completion time of work collected `collected` seconds after
+/// its submission. `idle` is the time between the end of the work and its
+/// collection (read off the GPU clock); unknown means "just finished".
+pub fn completion_host_time(collected: f64, idle: Option<f64>, device_time: Option<f64>) -> f64 {
+    let least = device_time.unwrap_or(0.0).min(collected);
+    (collected - idle.unwrap_or(0.0)).clamp(least, collected)
+}
+
+/// Memory reported for an adapter. An integrated GPU allocates from the
+/// shared pool, so its small dedicated carve-out must not cap it.
+pub fn adapter_memory_bytes(dedicated: u64, shared: u64, uma: bool) -> u64 {
+    if uma {
+        dedicated.saturating_add(shared)
+    } else if dedicated > 0 {
+        dedicated
+    } else {
+        shared
+    }
+}
+
 /// Allocation size actually requested from D3D12 for a logical size:
 /// at least 256 bytes and a multiple of 256 (root-UAV and copy alignment
 /// headroom; the logical size is what bounds checks use).

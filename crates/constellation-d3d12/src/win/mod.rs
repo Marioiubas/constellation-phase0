@@ -159,11 +159,11 @@ fn describe(
         .ok()
         .map(dispatch::driver_version);
     info.compute_capability = Some(dispatch::feature_level_name(max_feature_level(device).0));
-    info.memory_bytes = if desc.DedicatedVideoMemory > 0 {
-        desc.DedicatedVideoMemory as u64
-    } else {
-        desc.SharedSystemMemory as u64
-    };
+    info.memory_bytes = dispatch::adapter_memory_bytes(
+        desc.DedicatedVideoMemory as u64,
+        desc.SharedSystemMemory as u64,
+        uma,
+    );
     info.unified_memory = uma;
     let mut caps = DeviceCaps::default();
     caps.ops = OpSet::all();

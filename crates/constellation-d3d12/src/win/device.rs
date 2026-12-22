@@ -164,13 +164,27 @@ impl D3d12Device {
         }
     }
 
+    /// Current value of the compute queue's timestamp counter.
+    fn gpu_now(&self) -> Option<u64> {
+        let (mut gpu, mut cpu) = (0u64, 0u64);
+        // SAFETY: two valid out-params on a live queue.
+        unsafe { self.queue.GetClockCalibration(&mut gpu, &mut cpu) }.ok()?;
+        Some(gpu)
+    }
+
     /// Turn a finished submission into its completion.
     fn finish(&self, ticket: u64, p: Pending) -> Completion {
-        let host_time = p.started.elapsed().as_secs_f64();
-        let device_time = match (&p.timestamps, self.ts_freq) {
-            (Some((_, readback)), Some(freq)) => read_timestamps(readback, freq),
-            _ => None,
-        };
+        let collected = p.started.elapsed().as_secs_f64();
+        let (mut device_time, mut idle) = (None, None);
+        if let (Some((_, readback)), Some(freq)) = (&p.timestamps, self.ts_freq)
+            && let Some([begin, end]) = read_timestamps(readback)
+        {
+            device_time = dispatch::ticks_to_seconds(begin, end, freq);
+            idle = self
+                .gpu_now()
+                .and_then(|now| dispatch::ticks_to_seconds(end, now, freq));
+        }
+        let host_time = dispatch::completion_host_time(collected, idle, device_time);
         let status = match self.removed() {
             Some(e) => CompletionStatus::Failed(e),
             None => CompletionStatus::Ok,
@@ -283,7 +297,7 @@ impl D3d12Device {
     }
 }
 
-fn read_timestamps(readback: &ID3D12Resource, freq: u64) -> Option<f64> {
+fn read_timestamps(readback: &ID3D12Resource) -> Option<[u64; 2]> {
     let mut ptr: *mut core::ffi::c_void = std::ptr::null_mut();
     let range = D3D12_RANGE { Begin: 0, End: 16 };
     let none = D3D12_RANGE { Begin: 0, End: 0 };
@@ -293,7 +307,7 @@ fn read_timestamps(readback: &ID3D12Resource, freq: u64) -> Option<f64> {
         readback.Map(0, Some(&range), Some(&mut ptr)).ok()?;
         let ts = std::ptr::read_unaligned(ptr.cast::<[u64; 2]>());
         readback.Unmap(0, Some(&none));
-        dispatch::ticks_to_seconds(ts[0], ts[1], freq)
+        Some(ts)
     }
 }
 
@@ -318,7 +332,8 @@ impl Device for D3d12Device {
             D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
             D3D12_RESOURCE_STATE_COMMON,
         )
-        .map_err(|_| oom())?;
+        // A removed device fails every allocation; that is sticky, not OOM.
+        .map_err(|_| self.removed().unwrap_or_else(oom))?;
         // SAFETY: buffer resources always have a GPU virtual address.
         let va = unsafe { res.GetGPUVirtualAddress() };
         let mut st = self.lock()?;
@@ -469,6 +484,11 @@ impl Drop for D3d12Device {
             for (_, p) in st.pending.drain() {
                 std::mem::forget(p);
             }
+            // Command lists do not keep these alive.
+            std::mem::forget(self.queue.clone());
+            std::mem::forget(self.fence.clone());
+            std::mem::forget(self.root.clone());
+            std::mem::forget(self.psos.clone());
         }
     }
 }

@@ -182,3 +182,18 @@ fn f64_timings_round_trip_exactly_through_json() {
         assert_eq!(back.to_bits(), v.to_bits(), "{v:e} -> {s} -> {back:e}");
     }
 }
+
+#[test]
+fn outputs_sharing_a_name_are_refused() {
+    use constellation_computemesh::task::check_output_names;
+    let mut b = GraphBuilder::new();
+    let a = b.input("a", Shape::vector(4)).unwrap();
+    let x = b.relu(a).unwrap();
+    let y = b.scale(a, 2.0).unwrap();
+    for t in [x, y] {
+        b.name(t, "out").unwrap();
+        b.output(t).unwrap();
+    }
+    assert!(check_output_names(&b.build().unwrap()).is_err());
+    assert!(check_output_names(&graph()).is_ok());
+}

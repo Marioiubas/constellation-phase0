@@ -191,7 +191,9 @@ size_t cst_device_count(const cst_context *ctx);
 cst_status cst_device_info_get(const cst_context *ctx, size_t index, cst_device_info *out);
 size_t cst_backend_count(const cst_context *ctx);
 cst_status cst_backend_status_get(const cst_context *ctx, size_t index, cst_backend_status *out);
-/* Run quick calibration of every device (cost model + links). */
+/* Run quick calibration of every device (cost model + links). Returns
+ * CST_ERR_DEVICE if it failed on any device (see cst_last_error); the
+ * others are calibrated and the context stays usable. */
 cst_status cst_calibrate(cst_context *ctx);
 /* Lift the quarantine of a device (its generation is not rolled back). */
 cst_status cst_device_restore(cst_context *ctx, uint32_t device);

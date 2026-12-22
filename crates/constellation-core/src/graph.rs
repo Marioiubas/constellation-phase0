@@ -123,6 +123,13 @@ impl Graph {
                 (TensorRole::Intermediate, None) => {
                     return bad(format!("intermediate {} has no producer", t.id));
                 }
+                // The producer must own it: otherwise nothing ever computes
+                // the tensor, and an out-of-range id would index past `nodes`.
+                (TensorRole::Intermediate, Some(p))
+                    if self.nodes.get(p.0 as usize).map(|n| n.output) != Some(t.id) =>
+                {
+                    return bad(format!("{} is not the output of its producer {p}", t.id));
+                }
                 _ => {}
             }
             if t.role == TensorRole::Input

@@ -216,6 +216,19 @@ fn identity_and_version_formatting() {
     assert_eq!(dispatch::vendor_name(0x8086), "Intel");
     assert_eq!(dispatch::ticks_to_seconds(10, 1010, 1000), Some(1.0));
     assert_eq!(dispatch::ticks_to_seconds(10, 5, 1000), None);
+    // Collected 1 s after submission, finished 0.75 s before that.
+    let host = dispatch::completion_host_time;
+    assert_eq!(host(1.0, Some(0.75), Some(0.125)), 0.25);
+    assert_eq!(host(1.0, None, Some(0.125)), 1.0);
+    // Clock noise never yields less than the GPU time or a negative value.
+    assert_eq!(host(1.0, Some(0.95), Some(0.125)), 0.125);
+    assert_eq!(host(1.0, Some(2.0), None), 0.0);
+    assert_eq!(host(0.1, Some(0.0), Some(0.2)), 0.1);
+    // Integrated: the shared pool counts; discrete: dedicated memory only.
+    let mem = dispatch::adapter_memory_bytes;
+    assert_eq!(mem(128, 8192, true), 8320);
+    assert_eq!(mem(8192, 16384, false), 8192);
+    assert_eq!(mem(0, 4096, false), 4096);
     assert_eq!(dispatch::physical_alloc_bytes(0), Some(256));
     assert_eq!(dispatch::physical_alloc_bytes(257), Some(512));
     assert_eq!(dispatch::physical_alloc_bytes(u64::MAX), None);

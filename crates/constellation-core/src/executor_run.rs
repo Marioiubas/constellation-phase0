@@ -384,8 +384,6 @@ fn run_loop(
     }
 }
 
-/// Quarantine (sticky) or exclude (OOM) every faulted device not yet
-/// excluded and record a [`FaultEvent`]. Returns the first new error.
 /// Separate device faults from the first fatal error in `stops`.
 fn split_fatal(stops: Vec<Stop>) -> (Vec<Stop>, Option<Error>) {
     let mut fatal = None;
@@ -402,6 +400,8 @@ fn split_fatal(stops: Vec<Stop>) -> (Vec<Stop>, Option<Error>) {
     (faults, fatal)
 }
 
+/// Quarantine (sticky) or exclude (OOM) every faulted device not yet
+/// excluded and record a [`FaultEvent`]. Returns the first new error.
 fn record_faults(
     ctx: &mut Ctx,
     report: &mut ExecutionReport,

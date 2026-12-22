@@ -244,6 +244,16 @@ fn bench_and_calibrate_report_prediction_error() {
 }
 
 #[test]
+fn calibrate_reports_a_failed_device() {
+    let base = ["--backends", "cpu", "--virtual-cpus", "2"];
+    let args = [&base[..], &["--inject-fault", "1:0:fail", "calibrate"]].concat();
+    let o = run(&args);
+    let err = String::from_utf8_lossy(&o.stderr);
+    assert!(!o.status.success(), "{err}");
+    assert!(err.contains("calibration failed on dev1"), "{err}");
+}
+
+#[test]
 fn mesh_run_is_a_computemesh_task_entry_point() {
     let d = scratch("mesh");
     ok(&[

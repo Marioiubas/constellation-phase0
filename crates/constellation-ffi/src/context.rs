@@ -6,7 +6,7 @@ use crate::abi::{
 };
 use crate::status::{CstStatus, guard, guard_value, invalid};
 use constellation_core::{
-    BackendKind, CalibrationOptions, DEFAULT_PREFERENCE, DeviceId, FaultMode, FaultSpec,
+    BackendKind, CalibrationOptions, DEFAULT_PREFERENCE, DeviceId, Error, FaultMode, FaultSpec,
     FaultyDevice, OpKind, Result, Runtime, RuntimeConfig,
 };
 use constellation_cpu::CpuConfig;
@@ -287,9 +287,18 @@ pub unsafe extern "C" fn cst_calibrate(ctx: *mut CstContext) -> CstStatus {
     guard(|| {
         // SAFETY: caller contract.
         let c = unsafe { ctx_ref(ctx)? };
-        c.runtime
-            .calibrate(&CalibrationOptions::quick())
-            .map(|_| ())
+        let r = c.runtime.calibrate(&CalibrationOptions::quick())?;
+        // Failed devices are only listed in the report, which C cannot see.
+        match r.failures.as_slice() {
+            [] => Ok(()),
+            fs => Err(Error::device(
+                fs.iter()
+                    .map(|f| f.device.to_string())
+                    .collect::<Vec<_>>()
+                    .join(","),
+                format!("calibration failed: {}", fs[0].error),
+            )),
+        }
     })
 }
 

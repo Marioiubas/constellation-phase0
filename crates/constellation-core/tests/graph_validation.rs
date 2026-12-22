@@ -79,3 +79,25 @@ fn overflowing_shapes_are_rejected_not_wrapped() {
     let j = g.to_json().unwrap();
     assert!(constellation_core::Graph::from_json(&j).is_err());
 }
+
+/// A tensor that names a producer which does not produce it ("phantom").
+fn phantom(producer: u32) -> constellation_core::Graph {
+    let mut g = small();
+    let mut t = g.tensors[1].clone();
+    t.id = TensorId(g.tensors.len() as u32);
+    t.producer = Some(NodeId(producer));
+    g.outputs.push(t.id);
+    g.tensors.push(t);
+    g
+}
+
+#[test]
+fn a_tensor_its_producer_does_not_own_is_rejected() {
+    // Claims n0, which produces another tensor.
+    assert!(
+        phantom(0).validate().is_err(),
+        "producer owns another tensor"
+    );
+    // Claims a node that does not exist (as a graph output nothing reads).
+    assert!(phantom(99).validate().is_err(), "producer does not exist");
+}

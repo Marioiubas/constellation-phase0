@@ -11,7 +11,7 @@ use crate::error::Error;
 use crate::graph::Graph;
 use crate::memory::{MemoryPlan, SlotId};
 use crate::scheduler::{Location, Plan};
-use crate::types::{BufferHandle, DeviceId, NodeId, TensorId, Ticket};
+use crate::types::{BufferHandle, DeviceId, NodeId, Seconds, TensorId, Ticket};
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::time::Instant;
 
@@ -25,6 +25,8 @@ struct Pending {
     /// Nothing was queued ahead of it at submit time (host time is then
     /// attributable to this launch alone).
     alone: bool,
+    /// Submit time on the [`crate::clock_state::now`] clock.
+    submitted: Seconds,
 }
 
 pub(crate) struct Attempt<'g> {
@@ -124,6 +126,7 @@ impl<'g> Attempt<'g> {
             return Ok(());
         };
         let (ticket, node, predicted, alone) = (p.ticket, p.node, p.predicted, p.alone);
+        let submitted = p.submitted;
         let dev = ctx.dev(d).map_err(fatal)?;
         // A timeout leaves the ticket queued so it is abandoned later.
         let c = dev
@@ -166,14 +169,12 @@ impl<'g> Attempt<'g> {
         // Learn only from isolated timings; every launch counts as busy
         // time for the device's clock state.
         let learn = c.device_time.is_some() || alone;
-        ctx.cost.record_compute(
-            d,
-            &n.op,
-            self.graph.dims(node),
-            actual,
-            crate::clock_state::now(),
-            learn,
-        );
+        // When the launch finished, not when it was collected: completions
+        // collected in a burst (the host was waiting on another device)
+        // would otherwise overlap and lose most of their busy time.
+        let end = (submitted + c.host_time).min(crate::clock_state::now());
+        ctx.cost
+            .record_compute(d, &n.op, self.graph.dims(node), actual, end, learn);
         ctx.record_node(orig, d, c.generation, predicted, actual, self.number);
         Ok(())
     }
@@ -298,6 +299,7 @@ impl<'g> Attempt<'g> {
             output,
         };
         let dev = ctx.dev(d).map_err(fatal)?;
+        let submitted = crate::clock_state::now();
         let ticket = dev
             .submit(Submission {
                 generation,
@@ -312,6 +314,7 @@ impl<'g> Attempt<'g> {
             node: n,
             predicted,
             alone,
+            submitted,
         });
         for (s, _) in inputs {
             self.fence.entry((d, s)).or_default().push(ticket);

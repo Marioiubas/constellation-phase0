@@ -105,3 +105,23 @@ def test_bad_runtime_options():
     with pytest.raises(cst.ConstellationError):
         cst.Runtime(mode="sideways")
     assert _native.ConstellationError is cst.ConstellationError
+
+
+def test_impossible_size_is_an_ordinary_error():
+    with pytest.raises(cst.ConstellationError):
+        cst.test_data((2**62,))
+    with pytest.raises(cst.ConstellationError):
+        # matmul output is m * n: 2**64 elements' worth of address space.
+        cst.reference_op("matmul", (2**32 - 1, 2**32 - 1, 1), [[0.0], [0.0]])
+
+
+def test_outputs_sharing_a_name_are_refused(rt):
+    g = cst.Graph()
+    a = g.input("a", (4,))
+    g.output(g.relu(a), "y")
+    g.output(g.scale(a, 2.0), "y")
+    data = {"a": cst.test_data((4,))}
+    with pytest.raises(cst.ConstellationError):
+        cst.reference_run(g, data)
+    with pytest.raises(cst.ConstellationError):
+        rt.run(g, data)

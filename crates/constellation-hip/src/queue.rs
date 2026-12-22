@@ -63,11 +63,14 @@ impl TicketTable {
     pub fn complete(&self, c: Completion) {
         let mut s = self.lock();
         s.pending.remove(&c.ticket);
-        if s.abandoned.contains(&c.ticket) && s.done.len() >= MAX_ABANDONED_DONE {
-            s.abandoned.remove(&c.ticket);
-        } else {
-            s.done.insert(c.ticket, c);
+        if s.done.len() >= MAX_ABANDONED_DONE {
+            let oldest = s.done.keys().find(|t| s.abandoned.contains(t)).copied();
+            if let Some(t) = oldest {
+                s.done.remove(&t);
+                s.abandoned.remove(&t);
+            }
         }
+        s.done.insert(c.ticket, c);
         drop(s);
         self.cv.notify_all();
     }
@@ -157,6 +160,20 @@ mod tests {
         assert_eq!(c.generation, Generation(3));
         assert!(table.wait(t, Duration::from_millis(1), "dev").is_err());
         table.wait_idle(Duration::from_millis(1), "dev").unwrap();
+    }
+
+    #[test]
+    fn overflow_drops_the_oldest_abandoned_completion() {
+        let table = TicketTable::new();
+        let tickets: Vec<Ticket> = (0..=MAX_ABANDONED_DONE).map(|_| table.issue()).collect();
+        for &t in &tickets {
+            table.abandon(t);
+            table.complete(done(t));
+        }
+        let ms = Duration::from_millis(1);
+        assert!(table.wait(tickets[0], ms, "dev").is_err());
+        assert!(table.wait(tickets[1], ms, "dev").is_ok());
+        assert!(table.wait(tickets[MAX_ABANDONED_DONE], ms, "dev").is_ok());
     }
 
     #[test]

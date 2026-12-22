@@ -66,6 +66,19 @@ fn io(what: &str, p: &Path, e: std::io::Error) -> Error {
     Error::Io(format!("{what} {}: {e}", p.display()))
 }
 
+/// Outputs are returned keyed by name, so two outputs sharing one would
+/// silently lose a result.
+pub fn check_output_names(graph: &Graph) -> Result<()> {
+    let mut seen = std::collections::BTreeSet::new();
+    for &t in &graph.outputs {
+        let name = &graph.tensor(t).name;
+        if !seen.insert(name) {
+            return Err(Error::InvalidGraph(format!("two outputs named {name:?}")));
+        }
+    }
+    Ok(())
+}
+
 /// Write via a temp file + rename so a retried attempt never sees a torn file.
 fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
     let tmp = path.with_extension("tmp");
@@ -84,6 +97,7 @@ pub(crate) fn run(
     let graph = Graph::from_json(&gtext)?;
     let itext = std::fs::read_to_string(inputs_path).map_err(|e| io("read", inputs_path, e))?;
     let inputs = parse_inputs(&graph, &itext)?;
+    check_output_names(&graph)?;
     std::fs::create_dir_all(out_dir).map_err(|e| io("create", out_dir, e))?;
 
     let topo = runtime.topology();

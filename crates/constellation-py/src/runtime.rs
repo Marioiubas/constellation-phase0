@@ -142,8 +142,10 @@ impl PyRuntime {
     }
 
     /// JSON list of devices: `DeviceInfo` fields plus `id` and `quarantined`.
-    fn devices_json(&self) -> PyResult<String> {
-        let q = self.inner.quarantined();
+    fn devices_json(&self, py: Python<'_>) -> PyResult<String> {
+        // Like every call that takes a runtime lock: a run in another thread
+        // may hold it for seconds, so wait without the GIL.
+        let q = guarded(py, || Ok(self.inner.quarantined()))?;
         let mut v = Vec::new();
         for s in self.inner.devices() {
             let mut info = serde_json::to_value(s.device.info())
@@ -190,13 +192,13 @@ impl PyRuntime {
     }
 
     /// JSON `Topology` snapshot (links are measured after calibration).
-    fn topology_json(&self) -> PyResult<String> {
-        json(&self.inner.topology())
+    fn topology_json(&self, py: Python<'_>) -> PyResult<String> {
+        json(&guarded(py, || Ok(self.inner.topology()))?)
     }
 
     /// JSON `PredictionErrorReport` (cost model judged on prediction error).
-    fn cost_report_json(&self) -> PyResult<String> {
-        json(&self.inner.cost_report())
+    fn cost_report_json(&self, py: Python<'_>) -> PyResult<String> {
+        json(&guarded(py, || Ok(self.inner.cost_report()))?)
     }
 
     /// Calibrate every non-quarantined device; returns `CalibrationReport` JSON.
@@ -251,13 +253,14 @@ impl PyRuntime {
     }
 
     /// Device ids currently quarantined after a fault.
-    fn quarantined(&self) -> Vec<u32> {
-        self.inner.quarantined().into_iter().map(|d| d.0).collect()
+    fn quarantined(&self, py: Python<'_>) -> PyResult<Vec<u32>> {
+        let q = guarded(py, || Ok(self.inner.quarantined()))?;
+        Ok(q.into_iter().map(|d| d.0).collect())
     }
 
     /// Lift a device's quarantine (its generation is not rolled back).
-    fn restore(&self, device: u32) -> PyResult<()> {
-        self.inner.restore(DeviceId(device)).map_err(to_py)
+    fn restore(&self, py: Python<'_>, device: u32) -> PyResult<()> {
+        guarded(py, || self.inner.restore(DeviceId(device)))
     }
 
     fn __repr__(&self) -> String {

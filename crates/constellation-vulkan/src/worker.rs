@@ -370,15 +370,21 @@ fn execute(
             );
             d.cmd_dispatch(cb, groups[0], groups[1], groups[2]);
         }
-        let to_host = vk::MemoryBarrier::default()
+        // Visible to the host and to later submissions: a fence wait alone
+        // does not make these writes visible to the next command buffer.
+        let after = vk::MemoryBarrier::default()
             .src_access_mask(vk::AccessFlags::SHADER_WRITE)
-            .dst_access_mask(vk::AccessFlags::HOST_READ);
+            .dst_access_mask(
+                vk::AccessFlags::HOST_READ
+                    | vk::AccessFlags::SHADER_READ
+                    | vk::AccessFlags::SHADER_WRITE,
+            );
         d.cmd_pipeline_barrier(
             cb,
             compute,
-            vk::PipelineStageFlags::HOST,
+            vk::PipelineStageFlags::HOST | compute,
             vk::DependencyFlags::empty(),
-            &[to_host],
+            &[after],
             &[],
             &[],
         );

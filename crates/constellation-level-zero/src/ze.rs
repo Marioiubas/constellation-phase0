@@ -74,6 +74,8 @@ pub struct DeviceProperties {
     pub _reserved: [u8; RESERVED],
 }
 
+/// Passed to the driver as an array, so its size is the stride: no
+/// `_reserved` tail here.
 #[repr(C)]
 pub struct MemoryProperties {
     pub stype: u32,
@@ -83,9 +85,10 @@ pub struct MemoryProperties {
     pub max_bus_width: u32,
     pub total_size: u64,
     pub name: [c_char; 256],
-    pub _reserved: [u8; RESERVED],
 }
 
+/// Passed to the driver as an array, so its size is the stride: no
+/// `_reserved` tail here.
 #[repr(C)]
 pub struct QueueGroupProperties {
     pub stype: u32,
@@ -93,7 +96,6 @@ pub struct QueueGroupProperties {
     pub flags: u32,
     pub max_memory_fill_pattern_size: usize,
     pub num_queues: u32,
-    pub _reserved: [u8; RESERVED],
 }
 
 #[repr(C)]
@@ -330,6 +332,9 @@ mod tests {
         assert_eq!(std::mem::size_of::<ModuleDesc>(), 56);
         assert_eq!(std::mem::size_of::<CommandQueueDesc>(), 40);
         assert_eq!(std::mem::size_of::<GroupCount>(), 12);
+        // Array elements: a wrong stride hides every element after the first.
+        assert_eq!(std::mem::size_of::<QueueGroupProperties>(), 40);
+        assert_eq!(std::mem::size_of::<MemoryProperties>(), 296);
     }
 
     #[test]

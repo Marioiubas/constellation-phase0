@@ -65,17 +65,34 @@ fn reference_op<'py>(
         .iter()
         .map(convert::f32_vec)
         .collect::<PyResult<_>>()?;
-    let ins: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
-    let mut out = vec![0.0f32; reference::output_len(&op, d)];
-    reference::execute(&op, d, &ins, &mut out).map_err(convert::to_py)?;
-    let (rtol, atol) = reference::tolerance(&op, d, &ins);
+    let (out, rtol, atol) = convert::guarded(py, move || {
+        let ins: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+        let len = reference::output_len(&op, d);
+        check_len(len)?;
+        let mut out = vec![0.0f32; len];
+        reference::execute(&op, d, &ins, &mut out)?;
+        let (rtol, atol) = reference::tolerance(&op, d, &ins);
+        Ok((out, rtol, atol))
+    })?;
     Ok((convert::f32_pybytes(py, &out), rtol, atol))
 }
 
 /// Deterministic test data in [-1, 1) (`reference::test_data`) as LE f32 bytes.
 #[pyfunction]
-fn test_data(py: Python<'_>, len: usize, seed: u64) -> Bound<'_, pyo3::types::PyBytes> {
-    convert::f32_pybytes(py, &constellation_core::reference::test_data(len, seed))
+fn test_data(py: Python<'_>, len: usize, seed: u64) -> PyResult<Bound<'_, pyo3::types::PyBytes>> {
+    let v = convert::guarded(py, || {
+        check_len(len)?;
+        Ok(constellation_core::reference::test_data(len, seed))
+    })?;
+    Ok(convert::f32_pybytes(py, &v))
+}
+
+/// Refuse a length no allocation can satisfy, instead of panicking or
+/// aborting inside `Vec`.
+fn check_len(len: usize) -> constellation_core::Result<()> {
+    Vec::<f32>::new()
+        .try_reserve_exact(len)
+        .map_err(|e| constellation_core::Error::InvalidArgument(format!("{len} f32 elements: {e}")))
 }
 
 /// Names of the portable op set, in `OpKind::ALL` order.

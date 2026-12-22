@@ -16,6 +16,8 @@ pub struct ErrorSummary {
     pub mape: f64,
     /// Mean signed relative error `(pred - actual) / actual`.
     pub bias: f64,
+    /// Samples behind `mape` and `bias` (`actual > 0`).
+    measurable: u32,
 }
 
 impl ErrorSummary {
@@ -25,7 +27,8 @@ impl ErrorSummary {
         self.actual += actual;
         if actual > 0.0 {
             let rel = (predicted - actual) / actual;
-            let n = self.count as f64;
+            self.measurable += 1;
+            let n = self.measurable as f64;
             self.mape += (rel.abs() - self.mape) / n;
             self.bias += (rel - self.bias) / n;
         }

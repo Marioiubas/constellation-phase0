@@ -111,6 +111,14 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// `luid:<high><low>`, the format the D3D12 backend uses. Vulkan reports
+/// the bytes of a Windows `LUID { LowPart: u32, HighPart: i32 }`.
+fn luid_physical_id(l: &[u8; 8]) -> String {
+    let low = u32::from_ne_bytes([l[0], l[1], l[2], l[3]]);
+    let high = u32::from_ne_bytes([l[4], l[5], l[6], l[7]]);
+    format!("luid:{high:08x}{low:08x}")
+}
+
 fn uuid_string(u: &[u8; 16]) -> String {
     let h = hex(u);
     format!(
@@ -137,6 +145,9 @@ fn compute_family(families: &[vk::QueueFamilyProperties]) -> Option<(u32, u32)> 
         .map(|(i, f)| (i as u32, f.timestamp_valid_bits))
 }
 
+/// Largest `@workgroup_size` in `ops.wgsl`, in total and along x.
+const WORKGROUP_INVOCATIONS: u32 = 256;
+
 /// Enumerate compute-capable physical devices with their `DeviceInfo`.
 pub fn enumerate(holder: &InstanceHolder) -> Result<Vec<PhysicalDesc>> {
     let inst = &holder.instance;
@@ -158,6 +169,12 @@ pub fn enumerate(holder: &InstanceHolder) -> Result<Vec<PhysicalDesc>> {
         let Some((queue_family, timestamp_bits)) = compute_family(&families) else {
             continue;
         };
+        // Vulkan only guarantees 128; the pipelines would be invalid.
+        if props.limits.max_compute_work_group_invocations < WORKGROUP_INVOCATIONS
+            || props.limits.max_compute_work_group_size[0] < WORKGROUP_INVOCATIONS
+        {
+            continue;
+        }
         let name = props
             .device_name_as_c_str()
             .map(|c| c.to_string_lossy().into_owned())
@@ -241,7 +258,7 @@ fn identify(
             pci.pci_domain, pci.pci_bus, pci.pci_device, pci.pci_function
         )
     } else if id_props.device_luid_valid == vk::TRUE {
-        format!("luid:{}", hex(&id_props.device_luid))
+        luid_physical_id(&id_props.device_luid)
     } else {
         format!("uuid:{uuid}")
     });
@@ -266,6 +283,15 @@ mod tests {
             assert!(lim.max(16).next_multiple_of(16) <= u64::from(range).max(16));
         }
         assert_eq!(storage_alloc_limit(u32::MAX), 4_294_967_280);
+    }
+
+    #[test]
+    fn luid_matches_the_d3d12_format() {
+        // LowPart 0x0000d3b5, HighPart 1 -> dispatch::luid_physical_id(1, 0xd3b5).
+        let mut l = [0u8; 8];
+        l[..4].copy_from_slice(&0xd3b5u32.to_ne_bytes());
+        l[4..].copy_from_slice(&1i32.to_ne_bytes());
+        assert_eq!(luid_physical_id(&l), "luid:000000010000d3b5");
     }
 
     #[test]

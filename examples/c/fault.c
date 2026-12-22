@@ -96,11 +96,26 @@ static void scenario(const char *fault, int expect_stale) {
     cst_context_destroy(ctx);
 }
 
+/* A device that fails during calibration must not be reported as success. */
+static void calibration_failure(void) {
+    cst_context_options o;
+    CST_INIT(cst_context_options, o);
+    o.only_backends = "cpu";
+    o.virtual_cpus = "spare:2";
+    o.inject_fault = "1:0:fail";
+    cst_context *ctx = NULL;
+    MUST(cst_context_create_ex(&o, &ctx));
+    CHECK(cst_calibrate(ctx) == CST_ERR_DEVICE, "calibrate with a failing device");
+    CHECK(strstr(cst_last_error(), "calibration failed") != NULL, "%s", cst_last_error());
+    cst_context_destroy(ctx);
+}
+
 int main(void) {
     test_data(a, L, 11);
     test_data(b, L, 12);
     scenario("0:1:hang", 1);
     scenario("0:1:fail", 0);
+    calibration_failure();
     if (g_failures) {
         fprintf(stderr, "%d check(s) failed\n", g_failures);
         return 1;

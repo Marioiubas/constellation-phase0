@@ -46,7 +46,8 @@ class RunResult:
 
     @property
     def devices_used(self) -> list[int]:
-        return sorted({p["device"] for p in self.plan["placements"]})
+        """Devices that executed a node (after a fault: not the plan's)."""
+        return sorted({n["device"] for n in self.report["nodes"]})
 
     @property
     def heterogeneous(self) -> bool:
@@ -214,7 +215,7 @@ class Runtime:
             timeout_s: float | None = None, as_numpy: bool | None = None) -> RunResult:
         """Plan and execute. ``inputs`` maps input name -> data (NumPy array,
         ``array('f')``, nested lists, bytes...)."""
-        g = as_native(graph)
+        g = _named_outputs(graph)
         data = {k: to_f32_bytes(v) for k, v in inputs.items()}
         outs, report = self._rt.run(g, data, mode,
                                     None if devices is None else list(devices),
@@ -224,10 +225,21 @@ class Runtime:
         return RunResult(outputs, json.loads(report), ids)
 
 
+def _named_outputs(graph: Graph | Any) -> Any:
+    """Native graph, refusing outputs that share a name: results are keyed
+    by name, so one of them would silently be lost."""
+    g = as_native(graph)
+    names = [name for _, name, _ in g.outputs]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        raise ConstellationError(f"several outputs share a name: {dup}", 3, "invalid_graph")
+    return g
+
+
 def reference_run(graph: Graph | Any, inputs: Mapping[str | int, Any],
                   as_numpy: bool | None = None) -> dict[str, Any]:
     """Run a graph on the CPU reference oracle (``core::reference``)."""
-    g = as_native(graph)
+    g = _named_outputs(graph)
     data = {k: to_f32_bytes(v) for k, v in inputs.items()}
     return {name: from_f32_bytes(buf, shape, as_numpy) for (_, name, shape, buf) in _native.reference_run(g, data)}
 

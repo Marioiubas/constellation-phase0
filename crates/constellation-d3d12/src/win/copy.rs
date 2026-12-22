@@ -85,6 +85,21 @@ impl CopyEngine {
         }
     }
 
+    fn removed(&self) -> Option<Error> {
+        // SAFETY: plain query on a live device.
+        unsafe { self.device.GetDeviceRemovedReason() }
+            .err()
+            .map(|e| dev_err(&self.name, "device removed", e))
+    }
+
+    /// Staging allocation failure: device loss is sticky, not OOM.
+    fn staging_err(&self, what: &str, bytes: u64, e: windows::core::Error) -> Error {
+        self.removed().unwrap_or_else(|| Error::OutOfMemory {
+            device: format!("{} ({what} staging: {e})", self.name),
+            requested: bytes,
+        })
+    }
+
     /// Record one copy with `record`, execute it and wait (bounded). `keep`
     /// are the resources the copy touches (staging and device buffer): on a
     /// timeout they are retained until the copy fence passes, so neither a
@@ -134,7 +149,9 @@ impl CopyEngine {
             inner.graveyard.extend(keep.iter().map(|r| (*r).clone()));
             return Err(self.timeout_err());
         }
-        Ok(())
+        // Removal signals every fence to u64::MAX: "reached" does not mean
+        // the copy ran, and a `read` would hand back garbage.
+        self.removed().map_or(Ok(()), Err)
     }
 
     /// Upload `data` into `dst` at byte `offset`.
@@ -150,10 +167,7 @@ impl CopyEngine {
             D3D12_RESOURCE_FLAG_NONE,
             D3D12_RESOURCE_STATE_GENERIC_READ,
         )
-        .map_err(|e| Error::OutOfMemory {
-            device: format!("{} (upload staging: {e})", self.name),
-            requested: len,
-        })?;
+        .map_err(|e| self.staging_err("upload", len, e))?;
         let mut ptr: *mut core::ffi::c_void = std::ptr::null_mut();
         let no_read = D3D12_RANGE { Begin: 0, End: 0 };
         // SAFETY: upload heaps are CPU-mappable; ptr covers `len` bytes.
@@ -183,10 +197,7 @@ impl CopyEngine {
             D3D12_RESOURCE_FLAG_NONE,
             D3D12_RESOURCE_STATE_COPY_DEST,
         )
-        .map_err(|e| Error::OutOfMemory {
-            device: format!("{} (readback staging: {e})", self.name),
-            requested: len,
-        })?;
+        .map_err(|e| self.staging_err("readback", len, e))?;
         self.run([&readback, src], |list| {
             // SAFETY: both resources live; range checked by the caller.
             unsafe { list.CopyBufferRegion(&readback, 0, src, offset, len) }

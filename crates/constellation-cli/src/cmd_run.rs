@@ -5,6 +5,7 @@ use crate::RunArgs;
 use crate::ctx::{Global, parse_mode};
 use crate::demo::{self, DemoShape};
 use clap::Args;
+use constellation_computemesh::task::check_output_names;
 use constellation_core::{
     CalibrationOptions, DeviceId, Error, Graph, HostTensors, Result, RunOptions, Runtime,
     ScheduleMode,
@@ -96,9 +97,11 @@ fn execute(
     exec: &ExecArgs,
     is_demo: bool,
 ) -> Result<ExitCode> {
+    check_output_names(graph)?;
     let rt = g.runtime()?;
     if exec.calibrate {
         let r = rt.calibrate(&CalibrationOptions::quick())?;
+        crate::cmd_bench::warn_failures(&r);
         if !exec.json {
             println!(
                 "calibrated {} device(s) in {:.1} ms",

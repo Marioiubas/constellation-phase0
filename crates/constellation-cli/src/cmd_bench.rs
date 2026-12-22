@@ -5,8 +5,8 @@
 use crate::ctx::Global;
 use clap::Args;
 use constellation_core::{
-    CalibrationOptions, ClockState, DeviceId, Error, Graph, GraphBuilder, OpKind, Result,
-    RunOptions, ScheduleMode, Shape, reference,
+    CalibrationOptions, CalibrationReport, ClockState, DeviceId, Error, Graph, GraphBuilder,
+    OpKind, Result, RunOptions, ScheduleMode, Shape, reference,
 };
 use std::process::ExitCode;
 
@@ -18,10 +18,15 @@ pub fn calibrate(g: &Global, full: bool, json: bool) -> Result<ExitCode> {
         CalibrationOptions::quick()
     };
     let r = rt.calibrate(&opts)?;
+    let code = if warn_failures(&r) {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    };
     if json {
         let v = serde_json::json!({"calibration": r, "topology": rt.topology()});
         println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
-        return Ok(ExitCode::SUCCESS);
+        return Ok(code);
     }
     let topo = rt.topology();
     println!(
@@ -54,7 +59,17 @@ pub fn calibrate(g: &Global, full: bool, json: bool) -> Result<ExitCode> {
             );
         }
     }
-    Ok(ExitCode::SUCCESS)
+    Ok(code)
+}
+
+/// Report devices whose calibration failed on stderr (`Runtime::calibrate`
+/// returns `Ok` for them). True if there were any.
+pub fn warn_failures(r: &CalibrationReport) -> bool {
+    for f in &r.failures {
+        let q = if f.quarantined { " (quarantined)" } else { "" };
+        eprintln!("calibration failed on {}{q}: {}", f.device, f.error);
+    }
+    !r.failures.is_empty()
 }
 
 #[derive(Args, Debug, Clone)]
@@ -280,7 +295,7 @@ pub fn bench(g: &Global, a: &BenchArgs) -> Result<ExitCode> {
             } else {
                 bracketing_calibration(a)
             };
-            rt.calibrate(&regime_calibration(base, a, st))?;
+            warn_failures(&rt.calibrate(&regime_calibration(base, a, st))?);
         }
     }
     let ops: Vec<OpKind> = match &a.ops {
@@ -533,7 +548,8 @@ struct Acc {
     blind_mape: f64,
     blind_bias: f64,
     hits: u32,
-    pred0: Option<f64>,
+    /// Predicted before the warm-up: calibration alone, no run of this size.
+    pred0: f64,
     actuals: Vec<f64>,
     per_run: Vec<(f64, f64)>,
 }
@@ -578,6 +594,14 @@ fn bench_one(
     };
     let node0 = &graph.nodes[0];
     let dims0 = graph.dims(node0.id);
+    // Before the warm-up, which already teaches the model this exact size.
+    let mut acc: Vec<Acc> = regs
+        .iter()
+        .map(|&st| Acc {
+            pred0: rt.predict_compute(dev, &node0.op, dims0, Some(st)).mean,
+            ..Acc::default()
+        })
+        .collect();
     // Warm-up (kernel compile / pipeline creation): verify only.
     prep(regs[0])?;
     let res = rt.run_with(&graph, &inputs, &opts)?;
@@ -587,7 +611,6 @@ fn bench_one(
         reference::tolerance_for(&node0.op, dims0, &ins, reference::Accumulation::Strided256);
     let t = graph.outputs[0];
     let correct = reference::allclose(&res.outputs[&t], &want[&t], rtol, atol);
-    let mut acc: Vec<Acc> = regs.iter().map(|_| Acc::default()).collect();
     for _ in 0..repeats {
         for (k, &st) in regs.iter().enumerate() {
             prep(st)?;
@@ -599,9 +622,6 @@ fn bench_one(
                 .first()
                 .ok_or_else(|| Error::Internal("no node timing".into()))?;
             let c = &mut acc[k];
-            // The first timed prediction in each regime was made at plan
-            // time before any run in that state: calibration alone.
-            c.pred0.get_or_insert(n.predicted.mean);
             c.pred += n.predicted.mean;
             c.act += n.actual;
             c.actuals.push(n.actual);
@@ -632,8 +652,7 @@ fn bench_one(
             let interp_err_pct = {
                 let mut v: Vec<f64> = c.actuals.iter().copied().filter(|x| *x > 0.0).collect();
                 v.sort_by(f64::total_cmp);
-                v.get(v.len() / 2)
-                    .map_or(0.0, |&med| (c.pred0.unwrap_or(0.0) - med) / med * 100.0)
+                median_sorted(&v).map_or(0.0, |med| (c.pred0 - med) / med * 100.0)
             };
             Row {
                 device: dev.0,
@@ -659,17 +678,37 @@ fn bench_one(
         .collect())
 }
 
+fn median_sorted(v: &[f64]) -> Option<f64> {
+    let hi = *v.get(v.len() / 2)?;
+    Some(if v.len().is_multiple_of(2) {
+        (v[v.len() / 2 - 1] + hi) / 2.0
+    } else {
+        hi
+    })
+}
+
 /// (CV %, MAPE % of the median predictor) over positive samples.
 fn noise_floor(xs: &[f64]) -> (f64, f64) {
     let mut v: Vec<f64> = xs.iter().copied().filter(|x| *x > 0.0).collect();
-    if v.is_empty() {
-        return (0.0, 0.0);
-    }
     v.sort_by(f64::total_cmp);
-    let med = v[v.len() / 2];
+    let Some(med) = median_sorted(&v) else {
+        return (0.0, 0.0);
+    };
     let n = v.len() as f64;
     let mean = v.iter().sum::<f64>() / n;
     let var = v.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / n;
     let floor = v.iter().map(|x| ((med - x) / x).abs()).sum::<f64>() / n;
     (var.sqrt() / mean * 100.0, floor * 100.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::median_sorted;
+
+    #[test]
+    fn median_of_even_and_odd_counts() {
+        assert_eq!(median_sorted(&[]), None);
+        assert_eq!(median_sorted(&[1.0, 2.0, 9.0]), Some(2.0));
+        assert_eq!(median_sorted(&[1.0, 2.0, 4.0, 9.0]), Some(3.0));
+    }
 }
