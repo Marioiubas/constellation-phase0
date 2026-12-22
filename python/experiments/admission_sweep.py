@@ -77,6 +77,10 @@ def _median_run(rt: cst.Runtime, g: cst.Graph, inputs: dict, ref: Any, mode: str
     }
 
 
+#: Largest accepted |output - reference|; the pytest run uses the same bound.
+MAX_ABS_ERR = 1e-3
+
+
 def sweep_size(rt: cst.Runtime, n: int, repeats: int, seed: int = 7) -> dict[str, Any]:
     g = two_branch(n)
     inputs = {k: cst.test_data((n, n), seed + i, as_numpy=False) for i, k in enumerate("abcd")}
@@ -162,6 +166,9 @@ def main(argv: list[str] | None = None) -> int:
               f"{str(r['consistent']):>10}")
     s = result["summary"]
     print(f"consistent {s['consistent']}/{s['sizes']}; max abs err {s['max_abs_err']:.3g}; wrote {args.out}")
+    if not s["max_abs_err"] < MAX_ABS_ERR:  # NaN fails too
+        print(f"WRONG RESULT: max abs err {s['max_abs_err']:.3g} >= {MAX_ABS_ERR}", file=sys.stderr)
+        return 1
     return 0
 
 

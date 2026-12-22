@@ -28,6 +28,7 @@ import datetime as _dt
 import hashlib
 import io
 import json
+import math
 import os
 import sys
 from typing import Any
@@ -59,11 +60,34 @@ class InterfaceError(ValueError):
 def load_export(path: str) -> tuple[dict[str, Any], str]:
     """Read a capability export; return it with the sha256 of its bytes."""
     raw = open(path, "rb").read()
-    doc = json.loads(raw, parse_constant=_reject_constant)
+    doc = _parse(path, raw)
     if doc.get("schema") != CAPABILITY_SCHEMA:
         raise InterfaceError(
             f"{path}: schema {doc.get('schema')!r}, expected {CAPABILITY_SCHEMA!r}")
     return doc, "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+def _parse(path: str, raw: bytes) -> dict[str, Any]:
+    """Strict JSON object: finite numbers only (``1e999`` parses to inf)."""
+    try:
+        doc = json.loads(raw, parse_constant=_reject_constant, parse_float=_finite)
+    except InterfaceError as err:
+        raise InterfaceError(f"{path}: {err}") from None
+    except ValueError as err:
+        raise InterfaceError(f"{path}: not valid JSON: {err}") from None
+    if not isinstance(doc, dict):
+        raise InterfaceError(f"{path}: expected a JSON object")
+    return doc
+
+
+def _finite(text: str) -> float:
+    v = float(text)
+    return v if math.isfinite(v) else _reject_constant(text)
+
+
+def calibration_failures(export: dict[str, Any]) -> list[str]:
+    """Devices the export could not calibrate; their data is absent."""
+    return [str(f) for f in export["calibration"].get("failures") or []]
 
 
 def _reject_constant(name: str) -> Any:
@@ -174,6 +198,10 @@ def to_codeproof(exports: list[tuple[str, dict[str, Any], str]],
         f"Built from {n_exp} export(s). One export is one draw; spreads need at least two.",
         "Unsealed: integrity grade is unverified until the report is sealed.",
     ]
+    limitations += [
+        f"Calibration failed in {os.path.basename(p)}, so its checks are missing: {f}"
+        for p, e, _ in exports for f in calibration_failures(e)
+    ]
     return {
         "schema_version": ACCEPTANCE_SCHEMA_VERSION,
         "tool_version": f"constellation-interfaces {first['producer'].get('version', '?')}",
@@ -236,6 +264,8 @@ def to_sim_table(export: dict[str, Any], digest: str) -> str:
     buf.write(f"# source_commit: {export['producer'].get('source_commit') or 'unknown'}\n")
     for key, label in labels.items():
         buf.write(f"# device {label} = {key}\n")
+    for f in calibration_failures(export):
+        buf.write(f"# calibration failed, rows missing: {' '.join(f.split())}\n")
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(SIM_TABLE_COLUMNS)
     w.writerows(rows)
@@ -272,6 +302,8 @@ def coverage(profile: dict[str, Any], export: dict[str, Any], digest: str) -> di
       range; the runtime would interpolate, which is a prediction, not a
       measurement.
     * ``outside_range``: same op, volume outside the measured range.
+    * ``unmeasured``: implemented, but the export has no measurement of the op
+      on this device (for example, its calibration failed).
     * ``unsupported``: an op or dtype the runtime does not implement.
 
     Shares are by self time when every entry has ``self_time_s`` (with
@@ -290,13 +322,15 @@ def coverage(profile: dict[str, Any], export: dict[str, Any], digest: str) -> di
     devices = []
     for label in sorted(set(labels.values())):
         shares = {"measured": 0.0, "within_range": 0.0, "outside_range": 0.0,
-                  "unsupported": 0.0, "unmapped": unmapped}
+                  "unmeasured": 0.0, "unsupported": 0.0, "unmapped": unmapped}
         entries = []
         for o in profile["ops"]:
             dims = (o["m"], o["n"], o["k"])
             have = measured.get((label, o["op"]), set())
-            if o["op"] not in OPS or o["dtype"] not in DTYPES or not have:
+            if o["op"] not in OPS or o["dtype"] not in DTYPES:
                 cls = "unsupported"
+            elif not have:
+                cls = "unmeasured"
             elif dims in have:
                 cls = "measured"
             else:
@@ -358,11 +392,14 @@ def main(argv: list[str] | None = None) -> int:
             e, d = load_export(args.export)
             _write(args.out, to_sim_table(e, d))
         else:
-            prof = json.load(open(args.profile), parse_constant=_reject_constant)
+            prof = _parse(args.profile, open(args.profile, "rb").read())
             e, d = load_export(args.export)
             _write(args.out, json.dumps(coverage(prof, e, d), indent=2, allow_nan=False) + "\n")
     except InterfaceError as err:
         print(f"error: {err}", file=sys.stderr)
+        return 2
+    except KeyError as err:
+        print(f"error: missing field {err}", file=sys.stderr)
         return 2
     return 0
 

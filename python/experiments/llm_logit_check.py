@@ -9,8 +9,7 @@ generated position:
   * max / mean |logit_a - logit_b|
   * KL(p_ref || p_other) of the softmax distributions
   * top-1 agreement, and for each disagreement the top-1/top-2 margin on both
-    sides (a disagreement whose margin is below the observed logit noise is a
-    near-tie, not a kernel bug)
+    sides (reported raw; no threshold separates a near-tie from a kernel bug)
   * within-backend repeatability (same backend, two evals, exact compare)
 
 Reference sequence: the prompt plus a greedy continuation produced by the
@@ -92,10 +91,9 @@ def compare(ref: np.ndarray, oth: np.ndarray) -> dict:
                 "other_top1": int(a_oth[i]),
                 "ref_margin": float(margin_ref[i]),
                 "other_margin": float(margin_oth[i]),
+                # No "near-tie" flag against this: a flip implies
+                # ref_margin + other_margin <= 2 * max_abs_diff_at_pos.
                 "max_abs_diff_at_pos": float(d[i].max()),
-                "near_tie": bool(
-                    min(margin_ref[i], margin_oth[i]) <= 2 * d[i].max()
-                ),
             }
         )
     return {
@@ -148,7 +146,9 @@ def main() -> int:
         print(
             f"[{k}] max|dlogit| {v['max_abs_logit_diff']:.4f} mean {v['mean_abs_logit_diff']:.5f} "
             f"KL mean {v['kl_mean']:.2e} max {v['kl_max']:.2e} top1 agree {v['top1_agreement']:.4f} "
-            f"disagreements {len(v['disagreements'])} (near-tie {sum(d['near_tie'] for d in v['disagreements'])})"
+            f"disagreements {len(v['disagreements'])}"
+            + "".join(f" [pos {d['position']}: margins {d['ref_margin']:.3f}/{d['other_margin']:.3f}]"
+                      for d in v["disagreements"])
         )
 
     out = {

@@ -19,7 +19,10 @@ stop_load() {
   wait 2>/dev/null
   GEN_PIDS=""
 }
-trap 'stop_load' EXIT INT TERM
+trap stop_load EXIT
+# Stop the whole run: carrying on would record an unloaded slot as loaded.
+trap 'exit 130' INT TERM
+fail=0
 
 cond() {
   echo "== $1 $(date '+%H:%M:%S') load: $(sysctl -n vm.loadavg)"
@@ -55,9 +58,12 @@ for c in $ORDER; do
   [ "$c" != A ] && sleep 15
   cond start >> "$log"
   "$BIN" mesh-capabilities --out "$OUT/export_${tag}.json" --source-commit 54047c3 >> "$log" 2>&1
-  echo "exit $?" >> "$log"
+  rc=$?
+  echo "exit $rc" >> "$log"
+  [ $rc -eq 0 ] || fail=1
   cond end >> "$log"
   stop_load
   sleep 60
 done
+[ $fail -eq 0 ] || { echo "LABEL_LOAD_INCOMPLETE: a slot failed, see $OUT/run_*.log"; exit 1; }
 echo LABEL_LOAD_DONE

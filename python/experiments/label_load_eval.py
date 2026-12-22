@@ -47,6 +47,9 @@ def metrics(g, ref, dev):
         return c["samples"] if c else 0
     m1 = sum(max(0, WARM_N - count(x, "warm")) for x in cs) / (WARM_N * len(cs))
     m1c = sum(max(0, COLD_N - count(x, "cold")) for x in cs) / (COLD_N * len(cs))
+    # Warm-pass samples labelled cold land in the cold groups, where M1c
+    # (a deficit) cannot see them. Descriptive; not in the decision rule.
+    surplus = sum(max(0, count(x, "cold") - COLD_N) for x in cs)
     ratios = []
     for x in cs:
         k = (dev,) + x + ("warm",)
@@ -60,7 +63,7 @@ def metrics(g, ref, dev):
     return {"M1": round(m1, 4), "M1c": round(m1c, 4),
             "M2": None if m2 is None else round(m2, 4),
             "warm_groups": len(ratios), "cooling_samples": other["cooling"],
-            "unlabelled_samples": other["unlabelled"]}
+            "unlabelled_samples": other["unlabelled"], "cold_surplus": surplus}
 
 
 def decide(rounds):
@@ -92,7 +95,8 @@ def main(argv):
                 "decision": decide(rounds), "M2_interpretable": m2_interpretable})
     for row in report["results"]:
         rs = "  ".join(f"r{r['round']}: M1={r['M1']:.3f} M1c={r['M1c']:.3f} "
-                       f"M2={r['M2'] if r['M2'] is not None else '-'} cooling={r['cooling_samples']}"
+                       f"M2={r['M2'] if r['M2'] is not None else '-'} cooling={r['cooling_samples']} "
+                       f"cold_surplus={r['cold_surplus']}"
                        for r in row["rounds"])
         note = "" if row["M2_interpretable"] else " (M2: own resource loaded)"
         print(f"{row['condition']} {row['device']:5s} {row['decision']:12s} {rs}{note}")

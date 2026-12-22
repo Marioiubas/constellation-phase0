@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import platform
 import resource
 import statistics
@@ -51,7 +52,7 @@ def sha256(path: str) -> str:
 def pct(xs: list[float], q: float) -> float:
     """Nearest-rank percentile (no interpolation; honest for small N)."""
     s = sorted(xs)
-    k = max(0, min(len(s) - 1, int(round(q / 100 * len(s) + 0.5)) - 1))
+    k = max(0, math.ceil(q * len(s) / 100) - 1)
     return s[k]
 
 

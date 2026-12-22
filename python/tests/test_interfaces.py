@@ -139,3 +139,42 @@ def test_cli_rejects_wrong_schema(tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text(json.dumps({"schema": "something/v9"}))
     assert ci.main(["sim-table", str(bad), "-o", str(tmp_path / "t.csv")]) == 2
+
+
+def _without_metal():
+    e, d = _export()
+    e = copy.deepcopy(e)
+    metal = next(x["key"] for x in e["devices"] if x["backend"] == "metal")
+    cal = e["calibration"]
+    for part in ("compute", "links", "sync"):
+        cal[part] = [x for x in cal[part] if x["device"] != metal]
+    cal["failures"] = ["dev0: device lost"]
+    return e, d
+
+
+def test_calibration_failures_are_not_dropped():
+    e, d = _without_metal()
+    r = ci.to_codeproof([("dir/a.json", e, d)], "2026-12-20T00:00:00Z")
+    assert any("a.json" in x and "device lost" in x for x in r["limitations"])
+    assert "# calibration failed, rows missing: dev0: device lost" in ci.to_sim_table(e, d)
+
+
+def test_coverage_separates_unmeasured_from_unsupported():
+    e, d = _without_metal()
+    cov = ci.coverage(json.loads(PROFILE.read_text()), e, d)
+    metal = next(x for x in cov["devices"] if x["device"] == "metal0")
+    cls = {(x["op"], x["dtype"]): x["class"] for x in metal["entries"]}
+    assert cls[("matmul", "f32")] == "unmeasured"
+    assert cls[("matmul", "bf16")] == cls[("layer_norm", "f32")] == "unsupported"
+    assert abs(sum(metal["share"].values()) - 1.0) < 1e-9
+
+
+@pytest.mark.parametrize("text", [
+    '{"schema": ', "[1]", "\xff",
+    '{"schema": "constellation.capability_export/v1", "x": 1e999}',
+    '{"schema": "constellation.capability_export/v1"}',
+])
+def test_cli_rejects_malformed_json(tmp_path, text):
+    bad = tmp_path / "bad.json"
+    bad.write_bytes(text.encode("latin-1"))
+    assert ci.main(["sim-table", str(bad), "-o", str(tmp_path / "t.csv")]) == 2

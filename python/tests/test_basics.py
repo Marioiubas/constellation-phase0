@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import importlib.util
 from array import array
+from pathlib import Path
 
 import pytest
 
@@ -125,3 +127,13 @@ def test_outputs_sharing_a_name_are_refused(rt):
         cst.reference_run(g, data)
     with pytest.raises(cst.ConstellationError):
         rt.run(g, data)
+
+
+def test_nearest_rank_percentile():
+    path = Path(__file__).resolve().parents[1] / "experiments" / "llm_baseline.py"
+    spec = importlib.util.spec_from_file_location("llm_baseline", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    xs = list(range(1, 21))
+    assert [mod.pct(xs, q) for q in (0, 50, 95, 99, 100)] == [1, 10, 19, 20, 20]
+    assert mod.pct(range(1, 11), 50) == 5

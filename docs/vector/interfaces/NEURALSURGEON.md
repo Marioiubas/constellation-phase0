@@ -57,6 +57,7 @@ For each device in the export, every profile entry gets a class:
 | `measured` | This exact op and size was measured on this device |
 | `within_range` | Same op, element volume m·n·k inside the measured range. The runtime would interpolate; that is a prediction, not a measurement |
 | `outside_range` | Same op, outside the measured range |
+| `unmeasured` | Op implemented, but the export has no measurement of it on this device (for example, its calibration failed) |
 | `unsupported` | Op or dtype not implemented |
 | `unmapped` | `other_time_s` |
 
