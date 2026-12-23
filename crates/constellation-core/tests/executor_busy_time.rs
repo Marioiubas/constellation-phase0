@@ -11,11 +11,12 @@ use std::collections::BTreeMap;
 
 #[test]
 fn launches_collected_in_a_burst_keep_their_busy_time() {
-    // dev0 runs one 400 ms launch; dev1 runs five 30 ms launches meanwhile.
+    // dev0 runs one 2 s launch; dev1 runs five 30 ms launches meanwhile. The
+    // long gap leaves room for sleeps that overrun on a busy machine.
     // dev0 is drained first, so dev1's five completions are all collected
     // together, long after they happened.
     let devs = vec![
-        common::ref_dev("slow", DeviceKind::Cpu, 400),
+        common::ref_dev("slow", DeviceKind::Cpu, 2000),
         common::ref_dev("fast", DeviceKind::Cpu, 30),
     ];
     let rt = Runtime::from_devices(devs, Vec::new(), RuntimeConfig::default()).unwrap();
@@ -53,6 +54,6 @@ fn launches_collected_in_a_burst_keep_their_busy_time() {
     let idle = h.at - h.last_busy;
     assert!(
         idle > 0.150,
-        "dev1 finished ~250 ms before the run ended, tracker says {idle:.3} s"
+        "dev1 finished ~1.8 s before the run ended, tracker says {idle:.3} s"
     );
 }

@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
-      - run: python -m pip install numpy==2.5.5
+      - run: python -m pip install numpy==2.5.5 scipy==1.18.1
       - name: Simulator and manifest tests
         run: |
           pids=()
@@ -100,6 +100,9 @@ jobs:
         with:
           python-version: "3.14"
       - run: rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"
+      # The C ABI tests link the shared library, which only `cargo build` puts
+      # in target/debug.
+      - run: cargo build --locked --workspace
       - run: cargo test --locked --workspace --no-fail-fast
       - name: Portable kernels on the runner's Metal device
         if: ${{ !cancelled() && runner.os == 'macOS' }}

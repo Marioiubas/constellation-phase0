@@ -29,11 +29,15 @@ import hashlib
 import json
 import math
 import platform
-import resource
 import statistics
 import subprocess
 import sys
 import time
+
+try:
+    import resource
+except ImportError:  # Windows
+    resource = None
 
 PROMPT = (
     "<|im_start|>user\nExplain in three sentences why GPU memory is not "
@@ -153,9 +157,11 @@ def main() -> int:
         ).stdout.strip()
     except OSError:
         chip = None
-    # ru_maxrss is bytes on macOS, KiB on Linux.
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    rss_bytes = rss if sys.platform == "darwin" else rss * 1024
+    rss_bytes = None  # unmeasured on Windows
+    if resource is not None:
+        # ru_maxrss is bytes on macOS, KiB on Linux.
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        rss_bytes = rss if sys.platform == "darwin" else rss * 1024
     doc = {
         "schema": "constellation.llm_baseline/v1",
         "model": {"path": a.model, "sha256": sha256(a.model)},
