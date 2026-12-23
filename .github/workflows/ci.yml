@@ -1,0 +1,177 @@
+# Correctness checks on GitHub's standard runners. What this does NOT cover:
+#   - speed. Runners are shared virtual machines, so no timing from here is a
+#     result, and the experiments in results_runtime/ never run here;
+#   - real GPU drivers. The software-gpu jobs use CPU implementations of D3D12
+#     (WARP) and Vulkan (lavapipe). They can show wrong results or crashes,
+#     not that a backend works on hardware;
+#   - CUDA, HIP and Level Zero launches. Only their no-hardware tests run.
+name: CI
+
+on:
+  push:
+    branches: [main, runtime-rust]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: "1"
+  # The version the project is developed with, so a new lint cannot break CI.
+  RUST: "1.100.1"
+  PYTHONUTF8: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  phase0:
+    name: Phase 0 frozen files and simulators
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Frozen files match their digests and the Phase 0 commit
+        run: |
+          shasum -a 256 -c scripts/phase0_digests.sha256
+          git diff --exit-code e17169a -- docs/phase0 tools src results tests
+          diff <(git ls-files docs/phase0 tools src results tests | sort) \
+               <(awk '{print $2}' scripts/phase0_digests.sha256 | sort)
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install numpy==2.5.5
+      - name: Simulator and manifest tests
+        run: |
+          pids=()
+          for t in test_decline_sim test_observed_manifest test_sfr_sim raw_json_sweep; do
+            python -B "tests/$t.py" > "$RUNNER_TEMP/$t.log" 2>&1 & pids+=("$!:$t")
+          done
+          bad=0
+          for p in "${pids[@]}"; do
+            if wait "${p%%:*}"; then r=ok; else r=FAILED; bad=1; fi
+            echo "== ${p#*:}: $r"; tail -n 25 "$RUNNER_TEMP/${p#*:}.log"
+          done
+          exit $bad
+
+  lint:
+    name: Format and clippy (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: rustup toolchain install "$RUST" --profile minimal -c clippy -c rustfmt && rustup default "$RUST"
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  rust:
+    name: Rust tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"
+      - run: cargo test --locked --workspace --no-fail-fast
+      - name: Portable kernels on the runner's Metal device
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: cargo test --locked -p constellation-vulkan --features metal-check --test wgsl_on_metal
+      - name: C examples
+        if: ${{ !cancelled() && runner.os != 'Windows' }}
+        run: sh scripts/run_c_examples.sh
+      - name: Command line tool
+        if: ${{ !cancelled() }}
+        run: |
+          cargo build --locked -p constellation-cli
+          for c in "devices" "run --demo" "mesh-tags"; do
+            echo "== constellation $c"
+            ./target/debug/constellation $c
+          done
+
+  python:
+    name: Python tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"
+      - run: python -m pip install maturin==1.16.0 pytest==9.2.0 numpy==2.5.5
+      - name: Build and install the module
+        run: |
+          (cd python && python -m maturin build --release --locked --out "$RUNNER_TEMP/wheels")
+          python -m pip install --no-index --no-deps --find-links "$RUNNER_TEMP/wheels" constellation
+      - run: python -m pytest python/tests -q -rs -p no:cacheprovider
+
+  software-gpu:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: D3D12 kernels on WARP (software)
+            os: windows-2025
+            crate: constellation-d3d12
+          - name: Vulkan kernels on lavapipe (software)
+            os: ubuntu-24.04
+            crate: constellation-vulkan
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      CST_D3D12_WARP: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install lavapipe
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-tools
+          vulkaninfo --summary
+      - run: rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"
+      # Ignored tests are the ones that need a device. A missing device fails
+      # them, so this job cannot pass without running the kernels.
+      - run: cargo test --locked -p ${{ matrix.crate }} -- --ignored --nocapture
+      - name: Whole runtime with the software device
+        if: ${{ !cancelled() }}
+        run: |
+          cargo build --locked -p constellation-cli
+          ./target/debug/constellation devices
+          ./target/debug/constellation run --demo
