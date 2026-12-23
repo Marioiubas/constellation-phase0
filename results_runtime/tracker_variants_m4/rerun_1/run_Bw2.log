@@ -1,0 +1,41 @@
+slot 6 condition B heat_mode wall round 2
+gate passed after 0 s
+== start 08:25:52 load: { 3.89 4.01 3.95 }
+  23.5 mds_stores
+   3.9 WindowServer
+   2.4 other
+   1.0 other
+   0.7 other
+   0.6 other
+   0.5 other
+  34.6 sum
+metal rep 1/20
+metal rep 2/20
+metal rep 3/20
+metal rep 4/20
+metal rep 5/20
+metal rep 6/20
+metal rep 7/20
+metal rep 8/20
+metal rep 9/20
+metal rep 10/20
+metal rep 11/20
+metal rep 12/20
+metal rep 13/20
+metal rep 14/20
+metal rep 15/20
+metal rep 16/20
+metal rep 17/20
+metal rep 18/20
+metal rep 19/20
+metal rep 20/20
+exit 0
+== end 08:26:27 load: { 7.06 4.79 4.24 }
+   3.6 WindowServer
+   2.8 other
+   0.7 other
+   0.7 other
+   0.5 other
+   0.5 other
+   0.4 other
+   9.9 sum

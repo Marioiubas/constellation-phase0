@@ -1,0 +1,44 @@
+slot 1 condition A heat_mode wall round 1
+gate 08:06:03 not quiet: load 6.11;
+gate 08:06:18 not quiet: load 5.19;
+gate 08:06:33 not quiet: load 4.26;
+gate passed after 45 s
+== start 08:06:48 load: { 3.54 3.33 4.15 }
+   8.9 WindowServer
+   6.8 other
+   2.2 other
+   1.0 other
+   1.0 other
+   1.0 other
+   0.7 other
+  23.7 sum
+metal rep 1/20
+metal rep 2/20
+metal rep 3/20
+metal rep 4/20
+metal rep 5/20
+metal rep 6/20
+metal rep 7/20
+metal rep 8/20
+metal rep 9/20
+metal rep 10/20
+metal rep 11/20
+metal rep 12/20
+metal rep 13/20
+metal rep 14/20
+metal rep 15/20
+metal rep 16/20
+metal rep 17/20
+metal rep 18/20
+metal rep 19/20
+metal rep 20/20
+exit 0
+== end 08:07:24 load: { 6.21 4.20 4.45 }
+   8.9 other
+   8.6 WindowServer
+   2.6 other
+   1.9 other
+   1.9 other
+   1.4 other
+   1.2 mdworker_shared
+  32.3 sum

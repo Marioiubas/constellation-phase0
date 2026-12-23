@@ -1,0 +1,41 @@
+slot 4 condition B heat_mode busy round 1
+gate passed after 0 s
+== start 08:18:00 load: { 3.27 3.10 3.59 }
+   6.0 other
+   5.7 WindowServer
+   3.3 other
+   1.1 other
+   0.9 other
+   0.9 other
+   0.8 other
+  21.2 sum
+metal rep 1/20
+metal rep 2/20
+metal rep 3/20
+metal rep 4/20
+metal rep 5/20
+metal rep 6/20
+metal rep 7/20
+metal rep 8/20
+metal rep 9/20
+metal rep 10/20
+metal rep 11/20
+metal rep 12/20
+metal rep 13/20
+metal rep 14/20
+metal rep 15/20
+metal rep 16/20
+metal rep 17/20
+metal rep 18/20
+metal rep 19/20
+metal rep 20/20
+exit 0
+== end 08:18:46 load: { 7.50 4.25 3.98 }
+   3.9 WindowServer
+   3.7 other
+   1.0 other
+   0.8 other
+   0.4 other
+   0.3 other
+   0.3 other
+  10.4 sum
