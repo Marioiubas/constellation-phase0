@@ -19,6 +19,8 @@ throughput at bounded latency), never device utilization.
 - [SCALING_RESEARCH_PLAN.md](SCALING_RESEARCH_PLAN.md)
 - [COMPUTEMESH_EXPORT.md](COMPUTEMESH_EXPORT.md): capability export proposal (v1).
 - [REVIEWER_PACKAGE_V0_1.md](REVIEWER_PACKAGE_V0_1.md)
+- [ADAPTIVE_COMPUTE_PROPOSAL_MAPPING.md](ADAPTIVE_COMPUTE_PROPOSAL_MAPPING.md): how the proposal
+  of 2026-12-25 maps to this roadmap.
 
 ## 1. Current state, checked against the repository
 The supervisory assessment is accurate in outline. The table restates it with the
@@ -49,6 +51,9 @@ repository's own evidence and corrects or qualifies three points.
      cold).
    - The "~86% relative reduction" is arithmetic on those means, with no confidence interval.
      It is a strong pilot signal, not an established effect size.
+   - "Best" meant the fastest of at most four placements (all-GPU, all-CPU and the two planners'
+     choices), and the cost model kept learning during the run. True regret could be higher.
+     `results_runtime/placement_oracle_m4/PROTOCOL.md` registers a test against every placement.
 2. **The controlled estimator study supports the same direction under a pre-registered protocol.**
    - Source: `results_runtime/estimators_m4/`.
    - Pooled estimators had 22–39% placement regret; clock-state-conditional ones had 0.8–3%.
@@ -147,8 +152,8 @@ lifted.
 |---|---|---|
 | ADR-01 Hardware capability and calibration registry | How calibrations are persisted, versioned, bound to hardware identity and driver, invalidated and exported | `COMPUTEMESH_EXPORT.md`; the two M4 exports (group sets differ between runs) |
 | ADR-02 Topology-aware placement | How link topology (PCIe, NUMA, unified memory, peer access) enters placement | X4 (pending); D3D12 `luid:` fallback problem |
-| ADR-03 Confidence-aware cost prediction | Which estimator, conditional on what, with what uncertainty, and how the LCB is computed | `estimators_m4/` (no centre wins; under-rate >50% for all conditional estimators) |
-| ADR-04 Memory residency and transfers | Logical tensor identity, valid copies, staging, budgets; how to avoid implying pooled VRAM | A6; the Vulkan BAR finding |
+| [ADR-03 Confidence-aware cost prediction](adr/ADR-03-confidence-aware-cost-prediction.md) (draft) | Which estimator, conditional on what, with what uncertainty, and how the LCB is computed | `estimators_m4/` (no centre wins; under-rate >50% for all conditional estimators) |
+| [ADR-04 Memory residency and transfers](adr/ADR-04-memory-residency-and-transfers.md) (draft) | Logical tensor identity, valid copies, staging, budgets; how to avoid implying pooled VRAM | A6; the Vulkan BAR finding |
 | ADR-05 Concurrent graph execution | Ownership, synchronization and fault isolation when runs are no longer serialized | ARCHITECTURE §10 |
 | ADR-06 Workload compiler and graph optimization | Fusion and precision variants within the IR | `GRAPH_FORMAT.md` |
 | ADR-07 Native optimized kernels | When to call vendor libraries vs portable kernels; the benchmark gate | LLM baseline (`LLM_BASELINE_M4.md`) |
