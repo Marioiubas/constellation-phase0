@@ -2,14 +2,16 @@
 //! against `include/constellation.h` and the cdylib built by this cargo
 //! invocation, run them, and require exit status 0.
 //!
-//! The library is the one cargo uplifts to `target/<profile>/`
-//! (`libconstellation_ffi.{dylib,so}`), rebuilt with the crate before
-//! integration tests run.
+//! The library is the one cargo puts in `target/<profile>/`
+//! (`libconstellation_ffi.{dylib,so}`). `cargo test` does not update that
+//! file, so the tests run `cargo build` first; without it they would link a
+//! library from an earlier build, or none.
 
 #![cfg(unix)]
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 fn repo_root() -> PathBuf {
@@ -32,6 +34,18 @@ fn lib_dir() -> PathBuf {
     if let Ok(d) = std::env::var("CST_FFI_LIB_DIR") {
         return PathBuf::from(d);
     }
+    static BUILT: OnceLock<()> = OnceLock::new();
+    BUILT.get_or_init(|| {
+        let mut cargo = Command::new(env!("CARGO"));
+        cargo
+            .current_dir(repo_root())
+            .args(["build", "--locked", "-p", "constellation-ffi"]);
+        if !cfg!(debug_assertions) {
+            cargo.arg("--release");
+        }
+        let status = cargo.status().expect("run cargo build");
+        assert!(status.success(), "cargo build -p constellation-ffi failed");
+    });
     let exe = std::env::current_exe().expect("current_exe");
     exe.ancestors()
         .skip(1)

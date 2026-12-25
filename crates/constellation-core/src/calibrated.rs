@@ -67,8 +67,8 @@ pub struct LinearFit {
     relative: bool,
 }
 
-/// Floor for a relative-weight denominator (1 ns): keeps 1/y^2 finite for
-/// zero-duration samples (e.g. a coarse clock).
+/// Floor for a relative-weight denominator (1 ns): keeps the weight 1/y^2 of
+/// an extremely short sample bounded.
 const REL_FLOOR: f64 = 1e-9;
 
 impl LinearFit {
@@ -91,13 +91,18 @@ impl LinearFit {
         }
     }
     /// Relative-error sample: weight 1/y^2. Ignored if this fit already
-    /// holds unit-weight samples.
+    /// holds unit-weight samples. A zero duration (a coarse clock) is also
+    /// ignored: relative error to 0 is undefined, and any weight large enough
+    /// to stand in for it would outweigh every real sample.
     pub fn add_rel(&mut self, x: f64, y: f64) {
+        if y <= 0.0 {
+            return;
+        }
         if self.n == 0.0 {
             self.relative = true;
         }
         if self.relative {
-            let d = y.abs().max(REL_FLOOR);
+            let d = y.max(REL_FLOOR);
             self.add_w(x, y, 1.0 / (d * d));
         }
     }

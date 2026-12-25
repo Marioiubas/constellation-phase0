@@ -47,7 +47,7 @@ use crate::graph::Graph;
 use crate::topology::Topology;
 use crate::types::{DeviceId, NodeId, Seconds, TensorId};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashSet};
 
 #[path = "scheduler_heft.rs"]
 mod heft;
@@ -150,14 +150,16 @@ impl Plan {
 #[derive(Debug, Clone, Default)]
 pub struct Scheduler {
     pub config: SchedulerConfig,
-    admitted: HashMap<(u64, Vec<DeviceId>), bool>,
+    /// Graphs whose plan is currently admitted. Declined ones are not kept:
+    /// absent means declined, and a long-lived process may see many graphs.
+    admitted: HashSet<(u64, Vec<DeviceId>)>,
 }
 
 impl Scheduler {
     pub fn new(config: SchedulerConfig) -> Scheduler {
         Scheduler {
             config,
-            admitted: HashMap::new(),
+            admitted: HashSet::new(),
         }
     }
 
@@ -171,9 +173,7 @@ impl Scheduler {
     /// this usable device set (order-insensitive).
     pub fn is_admitted(&self, graph_fingerprint: u64, devices: &[DeviceId]) -> bool {
         self.admitted
-            .get(&Self::hysteresis_key(graph_fingerprint, devices))
-            .copied()
-            .unwrap_or(false)
+            .contains(&Self::hysteresis_key(graph_fingerprint, devices))
     }
 
     /// Hysteresis key: fingerprint plus the sorted, deduplicated device set.
@@ -230,10 +230,14 @@ impl Scheduler {
                 }
                 let mut hetero = Self::heft(graph, topo, cost, &usable, &pinned, &policy)?;
                 let key = Self::hysteresis_key(graph.fingerprint(), &usable);
-                let prev = self.admitted.get(&key).copied().unwrap_or(false);
+                let prev = self.admitted.contains(&key);
                 let c = Self::offload_candidate(graph, &hetero, &base, cost);
                 let decision = policy.evaluate(&c, prev);
-                self.admitted.insert(key, decision.admitted);
+                if decision.admitted {
+                    self.admitted.insert(key);
+                } else {
+                    self.admitted.remove(&key);
+                }
                 if decision.admitted {
                     hetero.baseline = base.baseline.clone();
                     hetero.decision = decision;

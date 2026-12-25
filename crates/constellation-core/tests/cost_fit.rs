@@ -224,3 +224,21 @@ mod size_table {
         assert!(rel_err(t.predict(1e6, None).unwrap().0, 1e-3) < 1e-9);
     }
 }
+
+#[test]
+fn a_zero_duration_sample_does_not_take_over_a_relative_fit() {
+    // A coarse clock can report 0 s. Relative error to 0 is undefined, and
+    // weighting it like a 1 ns sample outweighed all real ones by 10^6.
+    let (a, b) = (5e-6, 1e-9);
+    let mut f = LinearFit::default();
+    f.add_rel(1e3, 0.0);
+    for x in [1e3, 1e4, 1e5, 1e6] {
+        f.add_rel(x, a + b * x);
+    }
+    f.add_rel(1e4, 0.0);
+    let (fa, fb, _) = f.solve().unwrap();
+    assert!(rel_err(fa, a) < 1e-6, "a={fa}");
+    assert!(rel_err(fb, b) < 1e-6, "b={fb}");
+    assert_eq!(f.count(), 4);
+    assert!(f.is_relative());
+}

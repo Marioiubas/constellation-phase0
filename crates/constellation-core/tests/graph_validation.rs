@@ -1,6 +1,6 @@
 //! Graph IR validation: shapes, dtypes/roles, cycles, dangling ids.
 
-use constellation_core::{GraphBuilder, NodeId, Shape, TensorId, TensorRole};
+use constellation_core::{GraphBuilder, NodeId, Op, Shape, TensorId, TensorRole};
 
 fn small() -> constellation_core::Graph {
     let mut b = GraphBuilder::new();
@@ -100,4 +100,21 @@ fn a_tensor_its_producer_does_not_own_is_rejected() {
     );
     // Claims a node that does not exist (as a graph output nothing reads).
     assert!(phantom(99).validate().is_err(), "producer does not exist");
+}
+
+#[test]
+fn a_graph_json_cannot_hold_is_refused_not_written_wrong() {
+    // JSON has no inf or NaN; serde writes null, which cannot be read back.
+    for bad in [f32::INFINITY, f32::NEG_INFINITY, f32::NAN] {
+        for op in [
+            Op::Scale { alpha: bad },
+            Op::Saxpy { alpha: bad },
+            Op::Fill { value: bad },
+        ] {
+            let mut g = small();
+            g.nodes[0].op = op;
+            let e = g.to_json().expect_err("must not write null");
+            assert!(e.to_string().contains("n0"), "{e}");
+        }
+    }
 }

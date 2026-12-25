@@ -197,7 +197,22 @@ impl Graph {
         h
     }
 
+    /// JSON form, readable by [`Graph::from_json`]. An error if an op has an
+    /// infinite or NaN parameter: JSON cannot hold one.
     pub fn to_json(&self) -> Result<String> {
+        for n in &self.nodes {
+            let p = match n.op {
+                Op::Fill { value } => value,
+                Op::Scale { alpha } | Op::Saxpy { alpha } => alpha,
+                _ => 0.0,
+            };
+            if !p.is_finite() {
+                return Err(Error::InvalidGraph(format!(
+                    "{}: parameter {p} cannot be written as JSON",
+                    n.id
+                )));
+            }
+        }
         Ok(serde_json::to_string_pretty(self)?)
     }
     pub fn from_json(s: &str) -> Result<Graph> {

@@ -14,7 +14,7 @@ use objc2::rc::{Retained, autoreleasepool};
 use objc2::runtime::ProtocolObject;
 use objc2_metal::{
     MTLBuffer, MTLCommandBuffer, MTLCommandBufferStatus, MTLCommandEncoder, MTLCommandQueue,
-    MTLDevice, MTLGPUFamily, MTLResourceOptions,
+    MTLComputeCommandEncoder, MTLDevice, MTLGPUFamily, MTLResourceOptions,
 };
 use std::collections::HashMap;
 use std::ptr::NonNull;
@@ -240,14 +240,15 @@ impl MetalDevice {
             .0
             .commandBuffer()
             .ok_or_else(|| Error::device(&name, "commandBuffer returned nil"))?;
-        let enc = cb
-            .computeCommandEncoder()
-            .ok_or_else(|| Error::device(&name, "computeCommandEncoder returned nil"))?;
+        let enc = OpenEncoder(
+            cb.computeCommandEncoder()
+                .ok_or_else(|| Error::device(&name, "computeCommandEncoder returned nil"))?,
+        );
         for (l, b) in work.launches.iter().zip(bufs) {
             let p = &self.pipelines.by_op[l.kind().code() as usize];
-            pipelines::encode(&enc, p, &l.op, l.dims, [&b[0], &b[1], &b[2]]);
+            pipelines::encode(&enc.0, p, &l.op, l.dims, [&b[0], &b[1], &b[2]]);
         }
-        enc.endEncoding();
+        drop(enc); // endEncoding, before the commit
 
         let tracker = Arc::clone(&self.tracker);
         let handler = RcBlock::new(move |cb: NonNull<ProtocolObject<dyn MTLCommandBuffer>>| {
@@ -263,6 +264,17 @@ impl MetalDevice {
         unsafe { cb.addCompletedHandler(RcBlock::as_ptr(&handler)) };
         cb.commit();
         Ok(())
+    }
+}
+
+/// An encoder that is ended when dropped, also when an Objective-C exception
+/// or a panic unwinds past it: Metal aborts the process if an encoder is
+/// released without `endEncoding`.
+struct OpenEncoder(Retained<ProtocolObject<dyn MTLComputeCommandEncoder>>);
+
+impl Drop for OpenEncoder {
+    fn drop(&mut self) {
+        self.0.endEncoding();
     }
 }
 
@@ -410,5 +422,28 @@ impl std::fmt::Debug for MetalDevice {
             .field("info", &self.info)
             .field("props", &self.props)
             .finish_non_exhaustive()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use objc2_foundation::{NSArray, NSString};
+
+    /// Metal aborts the process when an encoder is released without
+    /// `endEncoding`, so an exception between the two must still end it.
+    #[test]
+    fn an_exception_while_encoding_is_an_error_not_an_abort() {
+        let dev = objc2_metal::MTLCreateSystemDefaultDevice().expect("Metal device");
+        let queue = dev.newCommandQueue().expect("queue");
+        let res = autoreleasepool(|_| {
+            catch_objc("metal", "encode", || {
+                let cb = queue.commandBuffer().expect("command buffer");
+                let _enc = OpenEncoder(cb.computeCommandEncoder().expect("encoder"));
+                // Raises NSRangeException.
+                NSArray::<NSString>::new().objectAtIndex(3);
+            })
+        });
+        assert!(matches!(res, Err(Error::Device { .. })), "{res:?}");
     }
 }
