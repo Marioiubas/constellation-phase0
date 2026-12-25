@@ -1,0 +1,12 @@
+== raw_json_sweep
+raw-JSON sweep: 576 cases, 0 violation(s)
+exit 0
+== test_decline_sim
+22 tests passed
+exit 0
+== test_observed_manifest
+155 tests passed
+exit 0
+== test_sfr_sim
+12 tests passed
+exit 0

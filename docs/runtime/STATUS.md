@@ -6,14 +6,15 @@
 > found by measurement remain in scope, each in its own commit. Nothing here counts toward
 > graphics gates G1/G2.
 
-Last full run: 2026-12-14 on the development Mac (Apple M4, 10 CPU threads,
-macOS 26.5.2, Metal 4, Rust 1.100.1 stable), on the working tree on top of
-commit `63b902c` (round-4 fixes, uncommitted at the time):
-`sh scripts/check_all.sh` exited 0 on that tree, then the workspace tests
-were re-run after adding `constellation-cpu/tests/raw_launch.rs`
-(203 passed, 0 failed, 8 ignored). Nothing else was available: no
-NVIDIA, AMD or Intel GPU, no CUDA/ROCm/Level Zero/Vulkan loader, no Windows
-or Linux machine.
+Last full run: 2026-12-25 on the development Mac (Apple M4, macOS 26.5.2,
+Rust 1.100.1), on a fresh clone of `0a79ab6` with no uncommitted changes.
+Workspace tests: 253 passed, 0 failed, 8 ignored. `scripts/check_all.sh`
+itself **exited 1** in A8, because a fresh `.venv` lacks `torch` and `pyarrow`;
+the remaining steps passed once both were installed, and the script now
+installs them. With that fix (`57825a7`) it exited 0. Results and logs: `results_runtime/check_runs/README.md`.
+Counts in section 2 with a date are from that date. No NVIDIA, AMD or Intel
+GPU was available, and no CUDA, ROCm, Level Zero or Vulkan loader. CI runs the
+tests on hosted Linux, Windows and macOS machines.
 
 **Honesty rule.** A backend is "hardware-validated" only when a test
 executed it on real hardware here. Everything else is "implemented, not

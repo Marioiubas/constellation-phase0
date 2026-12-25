@@ -1,0 +1,1250 @@
+
+=== A13 Phase 0 frozen digests (8 named in A13, all 39 frozen files) + no diff against e17169a
+tools/observed_manifest.py: OK
+tests/test_observed_manifest.py: OK
+tests/raw_json_sweep.py: OK
+tools/probe/constellation_probe.cpp: OK
+tools/probe/CMakeLists.txt: OK
+tools/probe/README.md: OK
+tools/probe/bench_acceptance.ps1: OK
+docs/phase0/source-freeze-round8-v3.yaml: OK
+docs/phase0/00-program-overview.md: OK
+docs/phase0/01-hardware-lab.md: OK
+docs/phase0/02-topology-probe.md: OK
+docs/phase0/03-transfer-benchmarks.md: OK
+docs/phase0/04-reference-renderer.md: OK
+docs/phase0/05-experiments.md: OK
+docs/phase0/06-measurement-accounting.md: OK
+docs/phase0/07-go-no-go.md: OK
+docs/phase0/ERRATA-v0.3.1.md: OK
+docs/phase0/adversarial-review.md: OK
+docs/phase0/lab-a-lab-b-topology-build-manifest-v1.yaml: OK
+docs/phase0/m2-m5-route-manifest-v1.md: OK
+docs/phase0/m2-studio-outreach.md: OK
+docs/phase0/m5-anticheat-inquiries.md: OK
+docs/phase0/m5-route-log.csv: OK
+docs/phase0/outreach-ledger.csv: OK
+docs/phase0/phase0-execution-authorization-v1.yaml: OK
+docs/phase0/source-freeze-round8-v1.yaml: OK
+docs/phase0/source-freeze-round8-v2.yaml: OK
+docs/phase0/source-freeze-round8-v3.yaml: OK
+results/decline-episodes.json: OK
+results/decline-sim.json: OK
+results/sfr-admission.json: OK
+results/sfr-sim.json: OK
+src/decline_episode.py: OK
+src/decline_policies.py: OK
+src/decline_probe.py: OK
+src/decline_sim.py: OK
+src/sfr_admission.py: OK
+src/sfr_sim.py: OK
+tests/raw_json_sweep.py: OK
+tests/test_decline_sim.py: OK
+tests/test_observed_manifest.py: OK
+tests/test_sfr_sim.py: OK
+tools/observed_manifest.py: OK
+tools/probe/CMakeLists.txt: OK
+tools/probe/README.md: OK
+tools/probe/bench_acceptance.ps1: OK
+tools/probe/constellation_probe.cpp: OK
+
+=== A1 build / fmt / clippy / test
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling bitflags v2.13.2
+   Compiling autocfg v1.5.2
+   Compiling cfg-if v1.0.5
+   Compiling libm v0.2.16
+   Compiling serde_core v1.0.230
+   Compiling foldhash v0.2.0
+   Compiling zerocopy v0.8.66
+   Compiling shlex v2.0.1
+   Compiling hashbrown v0.17.2
+   Compiling cfg_aliases v0.2.2
+   Compiling find-msvc-tools v0.1.18
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.21
+   Compiling num-traits v0.2.19
+   Compiling rustc-hash v1.1.0
+   Compiling equivalent v1.0.3
+   Compiling cc v1.14.0
+   Compiling indexmap v2.15.0
+   Compiling naga v31.0.1
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling once_cell v1.21.4
+   Compiling unicode-width v0.2.3
+   Compiling bit-vec v0.10.2
+   Compiling codespan-reporting v0.13.1
+   Compiling bit-set v0.11.1
+   Compiling objc2-exception-helper v0.1.1
+   Compiling memchr v2.8.4
+   Compiling arrayvec v0.7.9
+   Compiling itoa v1.0.19
+   Compiling log v0.4.35
+   Compiling objc2 v0.6.5
+   Compiling libc v0.2.191
+   Compiling objc2-encode v4.1.0
+   Compiling target-lexicon v0.13.6
+   Compiling heck v0.5.0
+   Compiling libloading v0.9.1
+   Compiling ash v0.38.0+1.3.281
+   Compiling libloading v0.8.9
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-parse v1.0.1
+   Compiling rspirv v0.13.0+sdk-1.4.341.0
+   Compiling pyo3-build-config v0.30.1
+   Compiling colorchoice v1.0.6
+   Compiling anstyle v1.0.15
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle-query v1.1.6
+   Compiling strsim v0.11.1
+   Compiling anstream v1.0.1
+   Compiling clap_lex v1.1.2
+   Compiling clap_builder v4.6.10
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling zerocopy-derive v0.8.66
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling dispatch2 v0.3.1
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.230
+   Compiling clap_derive v4.6.9
+   Compiling objc2-foundation v0.3.2
+   Compiling bytemuck v1.25.2
+   Compiling clap v4.6.10
+   Compiling naga-types v31.0.1
+   Compiling pyo3-macros v0.30.1
+   Compiling half v2.7.1
+   Compiling constellation-core v0.1.0 (<repo>/crates/constellation-core)
+   Compiling objc2-metal v0.3.2
+   Compiling constellation-cpu v0.1.0 (<repo>/crates/constellation-cpu)
+   Compiling constellation-d3d12 v0.1.0 (<repo>/crates/constellation-d3d12)
+   Compiling constellation-level-zero v0.1.0 (<repo>/crates/constellation-level-zero)
+   Compiling constellation-hip v0.1.0 (<repo>/crates/constellation-hip)
+   Compiling constellation-cuda v0.1.0 (<repo>/crates/constellation-cuda)
+   Compiling constellation-vulkan v0.1.0 (<repo>/crates/constellation-vulkan)
+   Compiling constellation-computemesh v0.1.0 (<repo>/crates/constellation-computemesh)
+   Compiling constellation-metal v0.1.0 (<repo>/crates/constellation-metal)
+   Compiling constellation-integration v0.1.0 (<repo>/crates/constellation-integration)
+   Compiling constellation-ffi v0.1.0 (<repo>/crates/constellation-ffi)
+   Compiling constellation-py v0.1.0 (<repo>/crates/constellation-py)
+   Compiling constellation-cli v0.1.0 (<repo>/crates/constellation-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 46.72s
+    Blocking waiting for file lock on package cache
+    Checking bitflags v2.13.2
+    Checking foldhash v0.2.0
+    Checking cfg-if v1.0.5
+    Checking equivalent v1.0.3
+    Checking libm v0.2.16
+    Checking foldhash v0.1.5
+    Checking rustc-hash v1.1.0
+    Checking bytemuck v1.25.2
+    Checking zerocopy v0.8.66
+   Compiling naga v31.0.1
+    Checking serde_core v1.0.230
+    Checking unicode-width v0.2.3
+    Checking hashbrown v0.17.2
+    Checking once_cell v1.21.4
+    Checking hashbrown v0.15.5
+    Checking bit-vec v0.10.2
+    Checking spirv v0.4.0+sdk-1.4.341.0
+    Checking fixedbitset v0.5.9
+    Checking codespan-reporting v0.13.1
+    Checking zmij v1.0.23
+    Checking bit-set v0.11.1
+    Checking thiserror v2.0.21
+    Checking unicode-ident v1.0.27
+    Checking itoa v1.0.19
+    Checking log v0.4.35
+    Checking memchr v2.8.4
+    Checking arrayvec v0.7.9
+    Checking libc v0.2.191
+    Checking objc2-exception-helper v0.1.1
+    Checking objc2-encode v4.1.0
+    Checking libloading v0.9.1
+    Checking libloading v0.8.9
+    Checking ash v0.38.0+1.3.281
+    Checking objc2 v0.6.5
+    Checking utf8parse v0.2.2
+    Checking indexmap v2.15.0
+    Checking anstyle-parse v1.0.1
+    Checking is_terminal_polyfill v1.70.2
+    Checking anstyle-query v1.1.6
+    Checking colorchoice v1.0.6
+    Checking anstyle v1.0.15
+    Checking clap_lex v1.1.2
+    Checking anstream v1.0.1
+    Checking strsim v0.11.1
+    Checking clap_builder v4.6.10
+    Checking num-traits v0.2.19
+    Checking petgraph v0.8.3
+    Checking naga-types v31.0.1
+    Checking pyo3-ffi v0.30.1
+    Checking rspirv v0.13.0+sdk-1.4.341.0
+    Checking pyo3 v0.30.1
+    Checking block2 v0.6.2
+    Checking objc2-core-foundation v0.3.2
+    Checking dispatch2 v0.3.1
+    Checking serde_json v1.0.157
+    Checking serde v1.0.230
+    Checking clap v4.6.10
+    Checking objc2-foundation v0.3.2
+    Checking half v2.7.1
+    Checking constellation-core v0.1.0 (<repo>/crates/constellation-core)
+    Checking constellation-cpu v0.1.0 (<repo>/crates/constellation-cpu)
+    Checking constellation-d3d12 v0.1.0 (<repo>/crates/constellation-d3d12)
+    Checking constellation-vulkan v0.1.0 (<repo>/crates/constellation-vulkan)
+    Checking constellation-hip v0.1.0 (<repo>/crates/constellation-hip)
+    Checking constellation-cuda v0.1.0 (<repo>/crates/constellation-cuda)
+    Checking constellation-level-zero v0.1.0 (<repo>/crates/constellation-level-zero)
+    Checking constellation-computemesh v0.1.0 (<repo>/crates/constellation-computemesh)
+    Checking objc2-metal v0.3.2
+    Checking constellation-metal v0.1.0 (<repo>/crates/constellation-metal)
+    Checking constellation-ffi v0.1.0 (<repo>/crates/constellation-ffi)
+    Checking constellation-integration v0.1.0 (<repo>/crates/constellation-integration)
+    Checking constellation-py v0.1.0 (<repo>/crates/constellation-py)
+    Checking constellation-cli v0.1.0 (<repo>/crates/constellation-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.49s
+   Compiling foldhash v0.1.5
+   Compiling fixedbitset v0.5.9
+   Compiling hashbrown v0.15.5
+   Compiling petgraph v0.8.3
+   Compiling naga v31.0.1
+   Compiling constellation-core v0.1.0 (<repo>/crates/constellation-core)
+   Compiling constellation-cpu v0.1.0 (<repo>/crates/constellation-cpu)
+   Compiling constellation-metal v0.1.0 (<repo>/crates/constellation-metal)
+   Compiling constellation-cuda v0.1.0 (<repo>/crates/constellation-cuda)
+   Compiling constellation-vulkan v0.1.0 (<repo>/crates/constellation-vulkan)
+   Compiling constellation-d3d12 v0.1.0 (<repo>/crates/constellation-d3d12)
+   Compiling constellation-hip v0.1.0 (<repo>/crates/constellation-hip)
+   Compiling constellation-level-zero v0.1.0 (<repo>/crates/constellation-level-zero)
+   Compiling constellation-computemesh v0.1.0 (<repo>/crates/constellation-computemesh)
+   Compiling constellation-integration v0.1.0 (<repo>/crates/constellation-integration)
+   Compiling constellation-ffi v0.1.0 (<repo>/crates/constellation-ffi)
+   Compiling constellation-py v0.1.0 (<repo>/crates/constellation-py)
+   Compiling constellation-cli v0.1.0 (<repo>/crates/constellation-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.77s
+     Running unittests src/main.rs (target/debug/build/constellation-cli/943ffb6265a32007/out/constellation-943ffb6265a32007)
+
+running 1 test
+test cmd_bench::tests::median_of_even_and_odd_counts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cli.rs (target/debug/build/constellation-cli/f57f0c7530780746/out/cli-f57f0c7530780746)
+
+running 11 tests
+test demo_survives_an_injected_device_failure ... ok
+test demo_runs_heterogeneously_on_cpu_devices ... ok
+test virtual_cpus_and_backend_filter ... ok
+test run_graph_file_and_export_demo ... ok
+test calibrate_reports_a_failed_device ... ok
+test mesh_submit_and_usage_errors ... ok
+test mesh_tags_follow_the_rules ... ok
+test devices_lists_every_compiled_backend ... ok
+test mesh_run_is_a_computemesh_task_entry_point ... ok
+test demo_runs_on_metal_and_cpu ... ok
+test bench_and_calibrate_report_prediction_error ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.12s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-computemesh/e8760f54e5e172f3/out/constellation_computemesh-e8760f54e5e172f3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/advertise.rs (target/debug/build/constellation-computemesh/18a4805701e27f44/out/advertise-18a4805701e27f44)
+
+running 9 tests
+test apple_gpu_gets_metal_not_gpu ... ok
+test virtual_devices_never_make_hetero ... ok
+test gpu_info_json_matches_computemesh_field_names ... ok
+test generic_only_machines_declare_gpu_ids ... ok
+test nvidia_indices_follow_pci_order_and_others_follow ... ok
+test aliases_share_an_index_and_are_listed_once ... ok
+test limits_are_respected ... ok
+test submit_command_matches_task_entry_point ... ok
+test in_task_cuda_is_driver_restricted_and_unreserved_aliases_excluded ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/capability.rs (target/debug/build/constellation-computemesh/21fd0bce0f52e20e/out/capability-21fd0bce0f52e20e)
+
+running 3 tests
+test recorder_records_labelled_samples_and_still_trains_the_inner_model ... ok
+test stats_are_exact_on_small_samples ... ok
+test export_covers_every_device_and_sample_and_leaks_no_host_name ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/task.rs (target/debug/build/constellation-computemesh/571c7fa190f3522d/out/task-571c7fa190f3522d)
+
+running 6 tests
+test f64_timings_round_trip_exactly_through_json ... ok
+test env_parsing ... ok
+test outputs_sharing_a_name_are_refused ... ok
+test inputs_are_name_keyed_and_validated ... ok
+test run_task_errors_on_malformed_files ... ok
+test run_task_writes_collectable_results ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-core/274b21201c7cfd7a/out/constellation_core-274b21201c7cfd7a)
+
+running 9 tests
+test reference::tests::launch_bytes_is_checked ... ok
+test clock_state::tests::first_busy_interval_counts_in_full_near_the_clock_origin ... ok
+test clock_state::tests::cpu_params_reproduce_the_duty_probe ... ok
+test clock_state::tests::gpu_params_reproduce_the_duty_probe ... ok
+test clock_state::tests::heat_is_capped_and_never_negative ... ok
+test clock_state::tests::now_is_monotonic ... ok
+test clock_state::tests::overlapping_busy_intervals_count_once ... ok
+test clock_state::tests::probe_scenarios_are_reproduced ... ok
+test reference::tests::softmax_bound_is_relative ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/clock_state.rs (target/debug/build/constellation-core/801d98c670a86940/out/clock_state-801d98c670a86940)
+
+running 8 tests
+test heat_parameters_follow_the_device_kind ... ok
+test a_state_without_samples_falls_back_to_the_blind_model ... ok
+test record_compute_labels_by_heat_at_launch_start ... ok
+test per_state_tables_predict_their_own_state ... ok
+test cooling_without_its_own_table_borrows_the_warm_one ... ok
+test a_long_plan_warms_its_device_in_simulation ... ok
+test state_tables_survive_a_snapshot_and_v3_still_loads ... ok
+test scheduler_places_on_the_device_that_is_faster_in_its_current_state ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (target/debug/build/constellation-core/489fb3c451165d7e/out/contract-489fb3c451165d7e)
+
+running 10 tests
+test net_margin_rule_declines_when_transfer_dominates ... ok
+test hysteresis_never_admits_at_or_below_delta ... ok
+test oversized_tensors_are_rejected ... ok
+test shape_errors_are_reported ... ok
+test tolerance_scales_with_problem_size ... ok
+test residual_graph_keeps_only_needed_nodes ... ok
+test one_physical_gpu_is_scheduled_once ... ok
+test graph_builds_and_reference_runs ... ok
+test hang_times_out_first_then_yields_stale_completion ... ok
+test ref_device_runs_and_times_out ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/cost_fit.rs (target/debug/build/constellation-core/14a15bd8f0142275/out/cost_fit-14a15bd8f0142275)
+
+running 14 tests
+test a_fit_keeps_one_weighting ... ok
+test relative_fit_recovers_exact_line_over_wide_range ... ok
+test relative_fit_bounds_small_size_error_better_than_absolute ... ok
+test a_zero_duration_sample_does_not_take_over_a_relative_fit ... ok
+test relative_fit_std_is_a_fraction_of_the_mean ... ok
+test size_table::spread_reflects_multiplicative_noise ... ok
+test size_table::bimodal_samples_give_the_expected_time_and_a_wide_spread ... ok
+test size_table::trimmed_mean_resists_outlier_spikes ... ok
+test size_table::interpolates_linearly_inside_range ... ok
+test size_table::empty_and_single_bucket ... ok
+test size_table::clamps_below_and_extends_above ... ok
+test prior_predictions_are_reported_separately_from_fitted_ones ... ok
+test snapshot_round_trips_and_old_versions_are_dropped ... ok
+test size_table::ignores_invalid_samples_and_bounds_history ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/executor_busy_time.rs (target/debug/build/constellation-core/b28ed0771907e44b/out/executor_busy_time-b28ed0771907e44b)
+
+running 1 test
+test launches_collected_in_a_burst_keep_their_busy_time ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+
+     Running tests/executor_faults.rs (target/debug/build/constellation-core/183e361667112e91/out/executor_faults-183e361667112e91)
+
+running 5 tests
+test out_of_memory_is_a_per_run_exclusion_not_a_quarantine ... ok
+test every_device_failing_is_an_error_not_a_hang ... ok
+test run_restricted_to_devices_survives_recovery ... ok
+test a5_failed_submission_is_quarantined_and_reexecuted ... ok
+test a5_hang_times_out_and_late_result_is_stale ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/executor_hetero.rs (target/debug/build/constellation-core/6138782c378fd807/out/executor_hetero-6138782c378fd807)
+
+running 5 tests
+test bad_inputs_are_rejected_without_running ... ok
+test report_carries_predicted_vs_actual_and_feeds_the_cost_model ... ok
+test a3_forced_split_over_three_dissimilar_devices ... ok
+test a3_auto_admits_and_runs_heterogeneously_matching_reference ... ok
+test a6_slowed_reader_slot_reuse_is_fenced ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests/executor_safety.rs (target/debug/build/constellation-core/d69a4bd1ec27b99f/out/executor_safety-d69a4bd1ec27b99f)
+
+running 4 tests
+test oom_failed_completion_output_is_never_salvaged ... ok
+test calibration_survives_a_hung_device ... ok
+test outstanding_abandoned_work_keeps_buffers_until_it_returns ... ok
+test fatal_stop_frees_buffers_only_after_inflight_work_completes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/executor_salvage.rs (target/debug/build/constellation-core/aedc39b352fc26e6/out/executor_salvage-aedc39b352fc26e6)
+
+running 3 tests
+test read_oom_device_is_salvaged_without_looping ... ok
+test read_oom_on_the_only_device_is_an_error_not_a_hang ... ok
+test device_hung_during_fatal_unwind_is_quarantined ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/graph_validation.rs (target/debug/build/constellation-core/cddfc199aa23452f/out/graph_validation-cddfc199aa23452f)
+
+running 7 tests
+test roles_and_ids_are_checked ... ok
+test shape_mismatch_is_rejected ... ok
+test cycles_are_rejected ... ok
+test a_tensor_its_producer_does_not_own_is_rejected ... ok
+test a_graph_json_cannot_hold_is_refused_not_written_wrong ... ok
+test overflowing_shapes_are_rejected_not_wrapped ... ok
+test valid_graph_round_trips_through_json ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/memory_planner.rs (target/debug/build/constellation-core/285059664c7ec150/out/memory_planner-285059664c7ec150)
+
+running 4 tests
+test a6_chain_reuses_slots_below_naive ... ok
+test verify_rejects_aliasing ... ok
+test heterogeneous_plan_has_per_device_pools_and_staging_copies ... ok
+test property_random_graphs_never_alias_live_buffers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/runtime_calibrate.rs (target/debug/build/constellation-core/ae653b6b4445aec8/out/runtime_calibrate-ae653b6b4445aec8)
+
+running 6 tests
+test restricting_ops_calibrates_only_those ... ok
+test calibrated_model_predicts_within_an_order_of_magnitude ... ok
+test calibration_fits_ops_links_and_sync ... ok
+test calibrate_and_run_concurrently_do_not_deadlock ... ok
+test heat_keeps_the_device_busy_for_the_requested_time ... ok
+test heated_calibration_still_fits_every_op has been running for over 60 seconds
+test heated_calibration_still_fits_every_op ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 92.48s
+
+     Running tests/scheduler_admission.rs (target/debug/build/constellation-core/567fec167395ed95/out/scheduler_admission-567fec167395ed95)
+
+running 14 tests
+test non_finite_lower_bound_never_admits ... ok
+test non_finite_or_negative_samples_do_not_poison_the_fit ... ok
+test heft_prefers_the_faster_device_for_serial_work ... ok
+test hysteresis_needs_enter_margin_to_admit ... ok
+test force_heterogeneous_with_one_device_reports_single_device ... ok
+test a4_tiny_graph_is_declined_below_delta ... ok
+test a4_heavy_two_branch_graph_is_admitted ... ok
+test force_heterogeneous_uses_two_devices_even_when_unprofitable ... ok
+test pins_are_honoured_and_validated ... ok
+test net_margin_identity_holds_exactly ... ok
+test auto_with_one_device_is_single_device ... ok
+test single_device_plan_prices_uploads_and_downloads ... ok
+test uncalibrated_priors_always_decline ... ok
+test reset_hysteresis_forgets_previous_admissions ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-cpu/9d9bbec62f7c4d23/out/constellation_cpu-9d9bbec62f7c4d23)
+
+running 6 tests
+test kernels::tests::length_mismatch_is_invalid_argument ... ok
+test host::tests::host_queries_do_not_fail ... ok
+test host::tests::vendor_guess ... ok
+test kernels::tests::zero_width_matches_reference ... ok
+test kernels::tests::par_rows_keeps_rows_whole ... ok
+test kernels::tests::par_rows_covers_every_item_once ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/device.rs (target/debug/build/constellation-cpu/050ec53ec23fdf89/out/device-050ec53ec23fdf89)
+
+running 13 tests
+test empty_configuration_is_unavailable_not_panic ... ok
+test config_parsing ... ok
+test memory_limit_reports_out_of_memory ... ok
+test backend_probe_reports_real_and_virtual_devices ... ok
+test invalid_use_is_an_error_never_a_panic ... ok
+test virtual_fleet_factory_builds_dissimilar_devices ... ok
+test cross_device_chain_equals_reference_graph ... ok
+test in_place_and_aliased_inputs_are_correct ... ok
+test concurrent_submitters_and_host_io_do_not_interfere ... ok
+test queue_is_in_order_and_synchronize_drains ... ok
+test submit_is_prompt_and_wait_times_out_then_completes ... ok
+test virtual_slowdown_and_latency_are_reflected_in_device_time ... ok
+test every_op_runs_on_real_and_virtual_devices ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests/ops.rs (target/debug/build/constellation-cpu/c18796b7893bd682/out/ops-c18796b7893bd682)
+
+running 5 tests
+test special_values_follow_reference_semantics ... ok
+test softmax_is_stable_for_large_magnitudes ... ok
+test scalar_parameter_variants ... ok
+test reduce_sum_is_deterministic_and_accurate_on_cancelling_data ... ok
+test every_op_matches_reference_and_naive_at_every_size_and_thread_count ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.85s
+
+     Running tests/raw_launch.rs (target/debug/build/constellation-cpu/563d92c1725cf62f/out/raw_launch-563d92c1725cf62f)
+
+running 1 test
+test in_place_matmul_with_huge_output_is_rejected_before_allocating ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/tickets.rs (target/debug/build/constellation-cpu/fee91217d70b13bd/out/tickets-fee91217d70b13bd)
+
+running 1 test
+test collected_ticket_is_unknown_not_a_timeout ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-cuda/662aa140f833c66f/out/constellation_cuda-662aa140f833c66f)
+
+running 11 tests
+test kernels::tests::geometry_covers_work ... ok
+test staging::tests::chunking_covers_every_byte_once ... ok
+test kernels::tests::options_have_no_fast_math ... ok
+test util::tests::hints ... ok
+test util::tests::pci_normalisation ... ok
+test util::tests::launch_resolution ... ok
+test util::tests::uuid_format ... ok
+test kernels::tests::source_declares_every_entry_point ... ok
+test queue::tests::cancel_and_idle ... ok
+test queue::tests::overflow_drops_the_oldest_abandoned_completion ... ok
+test queue::tests::wait_times_out_then_returns_late_completion ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/hardware.rs (target/debug/build/constellation-cuda/b1f5b83e55da99a3/out/hardware-b1f5b83e55da99a3)
+
+running 3 tests
+test bad_launches_are_rejected_not_executed ... ignored, requires an NVIDIA GPU with the CUDA driver and NVRTC
+test every_op_matches_reference ... ignored, requires an NVIDIA GPU with the CUDA driver and NVRTC
+test multi_launch_submission_and_offsets ... ignored, requires an NVIDIA GPU with the CUDA driver and NVRTC
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/no_hardware.rs (target/debug/build/constellation-cuda/062b653210b09fcf/out/no_hardware-062b653210b09fcf)
+
+running 5 tests
+test kernel_source_has_all_entry_points_extern_c ... ok
+test backend_identity ... ok
+test probe_twice_is_stable ... ok
+test probe_is_clean_without_driver ... ok
+test kernel_source_parses_with_clang_cuda_frontend ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-d3d12/83d22302f8350432/out/constellation_d3d12-83d22302f8350432)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/portable.rs (target/debug/build/constellation-d3d12/7b98ffd516a31d27/out/portable-7b98ffd516a31d27)
+
+running 11 tests
+test software_adapters_are_recognised_with_and_without_the_flag ... ok
+test grid_stride_index_never_wraps_near_u32_max ... ok
+test kernel_params_match_root_constant_count ... ok
+test identity_and_version_formatting ... ok
+test only_possible_pci_addresses_are_accepted ... ok
+test geometry_respects_d3d12_group_limit ... ok
+test probe_reports_unavailable_off_windows ... ok
+test validate_launch_rejects_out_of_bounds_and_bad_arity ... ok
+test hlsl_defines_every_entry_point_once ... ok
+test matmul_tile_loops_cover_all_tiles ... ok
+test elementwise_grid_stride_covers_each_index_once ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/windows_ops.rs (target/debug/build/constellation-d3d12/811006f5e76dee40/out/windows_ops-811006f5e76dee40)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-ffi/c22ad7ee994c57da/out/constellation_ffi-c22ad7ee994c57da)
+
+running 6 tests
+test abi::tests::v1_sizes_match_header_layout ... ok
+test tests::version_matches_core ... ok
+test abi::tests::copy_str_truncates_and_terminates ... ok
+test graph::tests::make_op_requires_params ... ok
+test context::tests::parses_fault_and_backends ... ok
+test status::tests::guard_maps_errors_and_panics ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_abi.rs (target/debug/build/constellation-ffi/778efe94dfef8af4/out/c_abi-778efe94dfef8af4)
+
+running 3 tests
+   Compiling syn v3.0.10
+   Compiling once_cell v1.21.4
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.230
+   Compiling bytemuck v1.25.2
+   Compiling thiserror v2.0.21
+   Compiling naga-types v31.0.1
+   Compiling naga v31.0.1
+   Compiling serde v1.0.230
+   Compiling constellation-core v0.1.0 (<repo>/crates/constellation-core)
+   Compiling constellation-metal v0.1.0 (<repo>/crates/constellation-metal)
+   Compiling constellation-level-zero v0.1.0 (<repo>/crates/constellation-level-zero)
+   Compiling constellation-hip v0.1.0 (<repo>/crates/constellation-hip)
+   Compiling constellation-d3d12 v0.1.0 (<repo>/crates/constellation-d3d12)
+   Compiling constellation-cuda v0.1.0 (<repo>/crates/constellation-cuda)
+   Compiling constellation-cpu v0.1.0 (<repo>/crates/constellation-cpu)
+   Compiling constellation-vulkan v0.1.0 (<repo>/crates/constellation-vulkan)
+   Compiling constellation-ffi v0.1.0 (<repo>/crates/constellation-ffi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.29s
+test c_devices_example_exits_zero ... ok
+test c_smoke_example_exits_zero ... ok
+test c_fault_example_exits_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.49s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-hip/1c24b54d4d140422/out/constellation_hip-1c24b54d4d140422)
+
+running 11 tests
+test kernels::tests::geometry_covers_work ... ok
+test util::tests::hints ... ok
+test kernels::tests::options_have_no_fast_math ... ok
+test util::tests::launch_resolution ... ok
+test util::tests::pci_normalisation ... ok
+test staging::tests::chunking_covers_every_byte_once ... ok
+test util::tests::uuid_format ... ok
+test kernels::tests::source_declares_every_entry_point ... ok
+test queue::tests::cancel_and_idle ... ok
+test queue::tests::overflow_drops_the_oldest_abandoned_completion ... ok
+test queue::tests::wait_times_out_then_returns_late_completion ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/hardware.rs (target/debug/build/constellation-hip/979d469c9add8ab2/out/hardware-979d469c9add8ab2)
+
+running 3 tests
+test bad_launches_are_rejected_not_executed ... ignored, requires an AMD GPU with the ROCm HIP runtime and hiprtc
+test every_op_matches_reference ... ignored, requires an AMD GPU with the ROCm HIP runtime and hiprtc
+test multi_launch_submission_and_offsets ... ignored, requires an AMD GPU with the ROCm HIP runtime and hiprtc
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/no_hardware.rs (target/debug/build/constellation-hip/29f94434b1bff5d0/out/no_hardware-29f94434b1bff5d0)
+
+running 5 tests
+test kernel_source_has_all_entry_points_extern_c ... ok
+test probe_is_clean_without_driver ... ok
+test backend_identity ... ok
+test probe_twice_is_stable ... ok
+test kernel_source_parses_with_clang_hip_frontend ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-integration/a0d46205efae3d89/out/constellation_integration-a0d46205efae3d89)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/a3_heterogeneous.rs (target/debug/build/constellation-integration/cc4dcca5621a5739/out/a3_heterogeneous-cc4dcca5621a5739)
+
+running 2 tests
+test a3_three_dissimilar_devices_all_execute_work ... ok
+test a3_scheduler_partitions_across_metal_and_cpu_and_matches_reference ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
+
+     Running tests/a4_admission.rs (target/debug/build/constellation-integration/b707c3ea20b60148/out/a4_admission-b707c3ea20b60148)
+
+running 3 tests
+test a4_tiny_offload_is_declined_cpu_only ... ok
+test a4_tiny_offload_is_declined_metal_cpu ... ok
+test a4_heavy_offload_is_admitted_and_runs_correctly ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.24s
+
+     Running tests/a5_faults.rs (target/debug/build/constellation-integration/e35cd57744a2d42c/out/a5_faults-e35cd57744a2d42c)
+
+running 3 tests
+test a5_metal_failure_mid_graph_recovers_on_cpu ... ok
+test a5_virtual_cpu_failure_recovers_on_metal ... ok
+test a5_metal_hang_times_out_and_stale_result_is_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/a6_memory.rs (target/debug/build/constellation-integration/d3dd00ad0d0f6485/out/a6_memory-d3dd00ad0d0f6485)
+
+running 2 tests
+test a6_metal_chain_reuses_buffers_below_naive ... ok
+test a6_heterogeneous_plan_reuses_and_never_aliases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-level-zero/727b9524258b4c4e/out/constellation_level_zero-727b9524258b4c4e)
+
+running 6 tests
+test device::tests::ranges_and_launch_checks ... ok
+test ze::tests::result_names ... ok
+test ze::tests::struct_layouts_match_ze_api_h ... ok
+test queue::tests::huge_timeout_does_not_panic ... ok
+test tests::uuid_format ... ok
+test queue::tests::tracker_times_out_then_delivers_late_completion ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/level_zero.rs (target/debug/build/constellation-level-zero/ae69aadebde0f3f6/out/level_zero-ae69aadebde0f3f6)
+
+running 6 tests
+test every_op_matches_reference_on_hardware ... ignored, needs an Intel GPU with a Level Zero driver; the development Mac has none
+test dispatch_geometry ... ok
+test reference_opencl_source_covers_the_op_set ... ok
+test probe_reports_unavailable_or_devices_without_panicking ... ok
+test probe_is_unavailable_on_macos ... ok
+test every_op_has_a_well_formed_opencl_kernel ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-metal/60bee5df3155e74b/out/constellation_metal-60bee5df3155e74b)
+
+running 5 tests
+test apple::pipelines::tests::matmul_threadgroup_limit ... ok
+test msl::tests::params_layout_matches_core ... ok
+test apple::pipelines::tests::pow2_rounding ... ok
+test msl::tests::every_op_has_an_entry_point ... ok
+test apple::device::tests::an_exception_while_encoding_is_an_error_not_an_abort ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/metal_contract.rs (target/debug/build/constellation-metal/f649a771f0abbce3/out/metal_contract-f649a771f0abbce3)
+
+running 6 tests
+test mac::error_paths_are_errors_not_panics ... ok
+test backend_identity ... ok
+test mac::submit_is_async_and_wait_honours_deadline ... ok
+test mac::abandoned_ticket_still_yields_stale_completion ... ok
+test mac::free_while_in_flight_is_memory_safe ... ok
+test mac::concurrent_submitters ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/metal_ops.rs (target/debug/build/constellation-metal/fee70f6170f4c74b/out/metal_ops-fee70f6170f4c74b)
+
+running 6 tests
+test probe_reports_real_device ... ok
+test multi_launch_submission_runs_in_order ... ok
+test softmax_rows_matches_reference ... ok
+test reduce_sum_matches_reference ... ok
+test elementwise_ops_match_reference ... ok
+test matmul_matches_reference ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.30s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-py/ec3ce18e0239b2ee/out/_native-ec3ce18e0239b2ee)
+
+running 3 tests
+test registry::tests::fault_spec_parses ... ok
+test registry::tests::backend_names_parse ... ok
+test registry::tests::virtual_cpus_only_probe ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/constellation-vulkan/dac3b8ac3b74edee/out/constellation_vulkan-dac3b8ac3b74edee)
+
+running 9 tests
+test device::tests::ranges ... ok
+test dispatch::tests::elementwise_folds_into_2d ... ok
+test dispatch::tests::matmul_reduce_softmax_geometry ... ok
+test dispatch::tests::launch_bounds_are_checked ... ok
+test instance::tests::compute_family_prefers_dedicated ... ok
+test instance::tests::luid_matches_the_d3d12_format ... ok
+test instance::tests::storage_limit_survives_round_up ... ok
+test instance::tests::uuid_formatting ... ok
+test tracker::tests::huge_timeout_does_not_panic ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/vulkan.rs (target/debug/build/constellation-vulkan/0704c16e605769ce/out/vulkan-0704c16e605769ce)
+
+running 6 tests
+test every_op_matches_reference_on_hardware ... ignored, needs a Vulkan driver; the development Mac has none (run with --ignored on Vulkan hardware)
+test wgsl_source_declares_every_entry_point_and_the_uniform_abi ... ok
+test probe_reports_unavailable_or_devices_without_panicking ... ok
+test probe_is_unavailable_on_this_mac_without_a_loader ... ok
+test unknown_entry_point_is_a_compile_error ... ok
+test every_op_compiles_to_valid_vulkan_spirv ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wgsl_on_metal.rs (target/debug/build/constellation-vulkan/84b3595993c070d1/out/wgsl_on_metal-84b3595993c070d1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_computemesh
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_cpu
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_cuda
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_d3d12
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_ffi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_hip
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_integration
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_level_zero
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_metal
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests _native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests constellation_vulkan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== A2/A10 portable WGSL kernels executed on the Apple GPU via naga MSL
+   Compiling libc v0.2.191
+   Compiling naga v31.0.1
+   Compiling block2 v0.6.2
+   Compiling objc2-foundation v0.3.2
+   Compiling constellation-core v0.1.0 (<repo>/crates/constellation-core)
+   Compiling objc2-metal v0.3.2
+   Compiling constellation-vulkan v0.1.0 (<repo>/crates/constellation-vulkan)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.08s
+     Running tests/wgsl_on_metal.rs (target/debug/build/constellation-vulkan/14508c98dc5cbc4d/out/wgsl_on_metal-14508c98dc5cbc4d)
+
+running 2 tests
+test wgsl_softmax_all_min_row_matches_reference ... ok
+test wgsl_kernels_match_reference_on_apple_gpu ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.29s
+
+
+=== A9 cross-target checks
+info: component rust-std for target x86_64-pc-windows-msvc is up to date
+info: component rust-std for target x86_64-unknown-linux-gnu is up to date
+    Checking foldhash v0.2.0
+    Checking equivalent v1.0.3
+    Checking bitflags v2.13.2
+   Compiling libm v0.2.16
+   Compiling serde_core v1.0.230
+   Compiling zerocopy v0.8.66
+   Compiling num-traits v0.2.19
+    Checking foldhash v0.1.5
+    Checking rustc-hash v1.1.0
+    Checking bytemuck v1.25.2
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.21
+    Checking unicode-width v0.2.3
+    Checking bit-vec v0.10.2
+    Checking hashbrown v0.17.2
+    Checking hashbrown v0.15.5
+    Checking spirv v0.4.0+sdk-1.4.341.0
+    Checking fixedbitset v0.5.9
+    Checking cfg-if v1.0.5
+    Checking once_cell v1.21.4
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+    Checking codespan-reporting v0.13.1
+    Checking bit-set v0.11.1
+   Compiling naga v31.0.1
+    Checking log v0.4.35
+    Checking memchr v2.8.4
+    Checking arrayvec v0.7.9
+    Checking unicode-ident v1.0.27
+    Checking itoa v1.0.19
+    Checking windows-link v0.101.0
+    Checking windows-link v0.2.1
+    Checking libloading v0.9.1
+    Checking windows-strings v0.101.0
+    Checking windows-result v0.101.0
+   Compiling windows-interface v0.101.0
+   Compiling windows-implement v0.101.0
+    Checking windows-threading v0.101.0
+   Compiling ash v0.38.0+1.3.281
+    Checking libloading v0.8.9
+    Checking windows-sys v0.101.0
+    Checking indexmap v2.15.0
+    Checking once_cell_polyfill v1.70.2
+    Checking anstyle v1.0.15
+    Checking utf8parse v0.2.2
+    Checking anstyle-parse v1.0.1
+    Checking colorchoice v1.0.6
+    Checking is_terminal_polyfill v1.70.2
+    Checking strsim v0.11.1
+    Checking clap_lex v1.1.2
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+    Checking windows-core v0.101.0
+    Checking naga-types v31.0.1
+    Checking petgraph v0.8.3
+    Checking anstyle-wincon v3.0.12
+    Checking anstyle-query v1.1.6
+    Checking rspirv v0.13.0+sdk-1.4.341.0
+    Checking anstream v1.0.1
+    Checking windows-time v0.101.0
+    Checking windows-future v0.101.0
+    Checking windows-reference v0.101.0
+    Checking windows-collections v0.101.0
+    Checking windows-numerics v0.101.0
+    Checking clap_builder v4.6.10
+    Checking windows v0.101.0
+    Checking clap v4.6.10
+    Checking half v2.7.1
+    Checking constellation-core v0.1.0 (<repo>/crates/constellation-core)
+    Checking constellation-cpu v0.1.0 (<repo>/crates/constellation-cpu)
+    Checking constellation-metal v0.1.0 (<repo>/crates/constellation-metal)
+    Checking constellation-hip v0.1.0 (<repo>/crates/constellation-hip)
+    Checking constellation-cuda v0.1.0 (<repo>/crates/constellation-cuda)
+    Checking constellation-d3d12 v0.1.0 (<repo>/crates/constellation-d3d12)
+    Checking constellation-vulkan v0.1.0 (<repo>/crates/constellation-vulkan)
+    Checking constellation-level-zero v0.1.0 (<repo>/crates/constellation-level-zero)
+    Checking constellation-computemesh v0.1.0 (<repo>/crates/constellation-computemesh)
+    Checking constellation-integration v0.1.0 (<repo>/crates/constellation-integration)
+    Checking constellation-ffi v0.1.0 (<repo>/crates/constellation-ffi)
+    Checking constellation-py v0.1.0 (<repo>/crates/constellation-py)
+    Checking constellation-cli v0.1.0 (<repo>/crates/constellation-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.06s
+    Checking foldhash v0.2.0
+    Checking cfg-if v1.0.5
+    Checking equivalent v1.0.3
+   Compiling libm v0.2.16
+   Compiling zerocopy v0.8.66
+   Compiling serde_core v1.0.230
+   Compiling num-traits v0.2.19
+    Checking foldhash v0.1.5
+    Checking rustc-hash v1.1.0
+    Checking bitflags v2.13.2
+   Compiling zmij v1.0.23
+    Checking bytemuck v1.25.2
+   Compiling thiserror v2.0.21
+    Checking fixedbitset v0.5.9
+    Checking once_cell v1.21.4
+    Checking hashbrown v0.17.2
+    Checking hashbrown v0.15.5
+    Checking unicode-width v0.2.3
+    Checking spirv v0.4.0+sdk-1.4.341.0
+    Checking bit-vec v0.10.2
+   Compiling serde_json v1.0.157
+    Checking codespan-reporting v0.13.1
+   Compiling serde v1.0.230
+   Compiling naga v31.0.1
+    Checking arrayvec v0.7.9
+    Checking bit-set v0.11.1
+    Checking memchr v2.8.4
+    Checking unicode-ident v1.0.27
+    Checking itoa v1.0.19
+    Checking log v0.4.35
+    Checking libloading v0.9.1
+   Compiling ash v0.38.0+1.3.281
+    Checking libloading v0.8.9
+   Compiling libc v0.2.191
+    Checking utf8parse v0.2.2
+    Checking anstyle-parse v1.0.1
+    Checking anstyle v1.0.15
+    Checking is_terminal_polyfill v1.70.2
+    Checking anstyle-query v1.1.6
+    Checking colorchoice v1.0.6
+    Checking anstream v1.0.1
+    Checking indexmap v2.15.0
+    Checking clap_lex v1.1.2
+    Checking strsim v0.11.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+    Checking clap_builder v4.6.10
+    Checking naga-types v31.0.1
+    Checking petgraph v0.8.3
+    Checking rspirv v0.13.0+sdk-1.4.341.0
+    Checking clap v4.6.10
+    Checking half v2.7.1
+    Checking constellation-core v0.1.0 (<repo>/crates/constellation-core)
+    Checking constellation-cpu v0.1.0 (<repo>/crates/constellation-cpu)
+    Checking constellation-metal v0.1.0 (<repo>/crates/constellation-metal)
+    Checking constellation-d3d12 v0.1.0 (<repo>/crates/constellation-d3d12)
+    Checking constellation-vulkan v0.1.0 (<repo>/crates/constellation-vulkan)
+    Checking constellation-hip v0.1.0 (<repo>/crates/constellation-hip)
+    Checking constellation-cuda v0.1.0 (<repo>/crates/constellation-cuda)
+    Checking constellation-level-zero v0.1.0 (<repo>/crates/constellation-level-zero)
+    Checking constellation-computemesh v0.1.0 (<repo>/crates/constellation-computemesh)
+    Checking constellation-integration v0.1.0 (<repo>/crates/constellation-integration)
+    Checking constellation-ffi v0.1.0 (<repo>/crates/constellation-ffi)
+    Checking constellation-py v0.1.0 (<repo>/crates/constellation-py)
+    Checking constellation-cli v0.1.0 (<repo>/crates/constellation-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 38.68s
+
+=== A7 C ABI examples
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+== devices.c
+constellation 0.1.0 (abi 1)
+3 devices, 7 backends
+  device 0: Apple M4                                 backend=metal      kind=integrated-gpu ops=0x3ff mem=12124 MiB unified uuid:<id>
+  device 1: Apple M4                                 backend=cpu        kind=cpu            ops=0x3ff mem=16384 MiB unified 
+  device 2: slow                                     backend=cpu        kind=virtual        ops=0x3ff mem=16384 MiB unified 
+  backend metal      available=1 devices=1  metal (macOS Version 26.5.2 (Build 25F84))
+  backend cuda       available=0 devices=0  libcuda: no loadable library (/usr/local/cuda/lib/libcuda.dylib: dlopen failed; libcuda.dylib: dlopen failed)
+  backend hip        available=0 devices=0  libamdhip64: no loadable library (libamdhip64.dylib: dlopen failed)
+  backend level-zero available=0 devices=0  ze_loader not found: libze_loader.1.dylib: dlopen failed
+  backend vulkan     available=0 devices=0  Vulkan loader not found: dlopen(libvulkan.dylib, 0x0005): tried: 'libvulkan.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibvulkan.dylib' (no such file), '<repo>/target/debug/libvulkan.dylib' (n
+  backend d3d12      available=0 devices=0  Direct3D 12 is only available on Windows
+  backend cpu        available=1 devices=2  cpu: Apple M4 (10 threads), 1 virtual
+  metal available on this Mac: 1
+devices.c: OK
+== devices: exit 0
+== smoke.c
+constellation 0.1.0 (abi 1)
+3 devices:
+  device 0: Apple M4                                 backend=metal      kind=integrated-gpu ops=0x3ff mem=12124 MiB unified uuid:<id>
+  device 1: Apple M4                                 backend=cpu        kind=cpu            ops=0x3ff mem=16384 MiB unified 
+  device 2: slow                                     backend=cpu        kind=virtual        ops=0x3ff mem=16384 MiB unified 
+  [forced-hetero] wall=4.076 ms predicted=0.182 ms devices_used=3 cross=2 admitted=1 faults=0 stale=0 replans=0 abandoned=0 peak=137216 naive=276484
+  [auto] wall=2.474 ms predicted=0.411 ms devices_used=1 cross=0 admitted=0 faults=0 stale=0 replans=0 abandoned=0 peak=88064 naive=227332
+  [single-device-0] wall=2.409 ms predicted=0.386 ms devices_used=1 cross=0 admitted=0 faults=0 stale=0 replans=0 abandoned=0 peak=88064 naive=227332
+  [single-device-1] wall=2.075 ms predicted=0.643 ms devices_used=1 cross=0 admitted=0 faults=0 stale=0 replans=0 abandoned=0 peak=88064 naive=227332
+  [single-device-2] wall=14.825 ms predicted=0.627 ms devices_used=1 cross=0 admitted=0 faults=0 stale=0 replans=0 abandoned=0 peak=88064 naive=227332
+  [auto-after-calibrate] wall=2.200 ms predicted=0.994 ms devices_used=3 cross=2 admitted=1 faults=0 stale=0 replans=0 abandoned=0 peak=137216 naive=256004
+smoke.c: OK
+== smoke: exit 0
+== fault.c
+scenario inject_fault=0:1:hang
+  device 0: Apple M4 [fault-injected]                backend=cpu        kind=cpu            ops=0x3ff mem=16384 MiB unified 
+  device 1: spare                                    backend=cpu        kind=virtual        ops=0x3ff mem=16384 MiB unified 
+  [0:1:hang] wall=2319.451 ms predicted=0.149 ms devices_used=2 cross=0 admitted=0 faults=1 stale=1 replans=1 abandoned=4 peak=32768 naive=57344
+scenario inject_fault=0:1:fail
+  device 0: Apple M4 [fault-injected]                backend=cpu        kind=cpu            ops=0x3ff mem=16384 MiB unified 
+  device 1: spare                                    backend=cpu        kind=virtual        ops=0x3ff mem=16384 MiB unified 
+  [0:1:fail] wall=1.555 ms predicted=0.149 ms devices_used=2 cross=0 admitted=0 faults=1 stale=3 replans=1 abandoned=3 peak=32768 naive=57344
+fault.c: OK
+== fault: exit 0
+all C examples passed
+
+=== A8 Python module + pytest + experiment
+Collecting maturin
+  Downloading maturin-1.17.1-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl.metadata (17 kB)
+Collecting pytest
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting numpy
+  Using cached numpy-2.5.5-cp314-cp314-macosx_14_0_arm64.whl.metadata (6.6 kB)
+Collecting iniconfig>=2 (from pytest)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest)
+  Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+Downloading maturin-1.17.1-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl (20.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 20.8/20.8 MB 60.7 MB/s  0:00:00
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached numpy-2.5.5-cp314-cp314-macosx_14_0_arm64.whl (5.5 MB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 71.3 MB/s  0:00:00
+Installing collected packages: pygments, pluggy, packaging, numpy, maturin, iniconfig, pytest
+
+Successfully installed iniconfig-2.3.1 maturin-1.17.1 numpy-2.5.5 packaging-26.4 pluggy-1.7.0 pygments-2.21.1 pytest-9.2.0
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: <repo>/.venv/bin/python3.14 -m pip install --upgrade pip
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at <repo>/.venv/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+Ignoring torch: markers 'extra == "neuralsurgeon"' don't match your environment
+Ignoring numpy: markers 'extra == "numpy"' don't match your environment
+Ignoring pytest: markers 'extra == "test"' don't match your environment
+Ignoring numpy: markers 'extra == "test"' don't match your environment
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling bitflags v2.13.2
+   Compiling autocfg v1.5.2
+   Compiling libm v0.2.16
+   Compiling cfg-if v1.0.5
+   Compiling foldhash v0.2.0
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling zerocopy v0.8.66
+   Compiling serde_core v1.0.230
+   Compiling cc v1.14.0
+   Compiling hashbrown v0.17.2
+   Compiling cfg_aliases v0.2.2
+   Compiling thiserror v2.0.21
+   Compiling num-traits v0.2.19
+   Compiling equivalent v1.0.3
+   Compiling zmij v1.0.23
+   Compiling rustc-hash v1.1.0
+   Compiling naga v31.0.1
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling indexmap v2.15.0
+   Compiling bit-vec v0.10.2
+   Compiling once_cell v1.21.4
+   Compiling serde_json v1.0.157
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling serde v1.0.230
+   Compiling unicode-width v0.2.3
+   Compiling objc2-exception-helper v0.1.1
+   Compiling codespan-reporting v0.13.1
+   Compiling bit-set v0.11.1
+   Compiling arrayvec v0.7.9
+   Compiling log v0.4.35
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling target-lexicon v0.13.6
+   Compiling libc v0.2.191
+   Compiling objc2 v0.6.5
+   Compiling objc2-encode v4.1.0
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libloading v0.9.1
+   Compiling ash v0.38.0+1.3.281
+   Compiling heck v0.5.0
+   Compiling libloading v0.8.9
+   Compiling pyo3-build-config v0.30.1
+   Compiling rspirv v0.13.0+sdk-1.4.341.0
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling dispatch2 v0.3.1
+   Compiling zerocopy-derive v0.8.66
+   Compiling objc2-foundation v0.3.2
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.230
+   Compiling bytemuck v1.25.2
+   Compiling naga-types v31.0.1
+   Compiling pyo3-macros v0.30.1
+   Compiling half v2.7.1
+   Compiling constellation-core v0.1.0 (<repo>/crates/constellation-core)
+   Compiling objc2-metal v0.3.2
+   Compiling constellation-hip v0.1.0 (<repo>/crates/constellation-hip)
+   Compiling constellation-d3d12 v0.1.0 (<repo>/crates/constellation-d3d12)
+   Compiling constellation-cuda v0.1.0 (<repo>/crates/constellation-cuda)
+   Compiling constellation-cpu v0.1.0 (<repo>/crates/constellation-cpu)
+   Compiling constellation-level-zero v0.1.0 (<repo>/crates/constellation-level-zero)
+   Compiling constellation-vulkan v0.1.0 (<repo>/crates/constellation-vulkan)
+   Compiling constellation-metal v0.1.0 (<repo>/crates/constellation-metal)
+   Compiling constellation-py v0.1.0 (<repo>/crates/constellation-py)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 09s
+📦 Built wheel for abi3 Python ≥ 3.10 to <repo>_tmp/.tmpMZ3gDA/constellation-0.1.0-cp310-abi3-macosx_11_0_arm64.whl
+✏️ Setting installed package as editable
+🛠 Installed constellation-0.1.0
+........................................s.....................           [100%]
+=========================== short test summary info ============================
+SKIPPED [1] python/tests/test_neuralsurgeon.py:38: could not import 'torch': No module named 'torch'
+61 passed, 1 skipped in 5.48s
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_torch_offload_logs_into_session _____________________
+
+rt = Runtime([0:Apple M4(metal), 1:Apple M4(cpu), 2:slow(cpu), 3:slower(cpu)])
+tmp_path = PosixPath('<repo>_tmp/pytest-of-user/pytest-1/test_torch_offload_logs_into_s0')
+
+    def test_torch_offload_logs_into_session(rt, tmp_path):
+>       torch = _need("torch")
+                ^^^^^^^^^^^^^^
+
+python/tests/test_neuralsurgeon.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/test_neuralsurgeon.py:37: in _need
+    return importlib.import_module(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'torch', import_ = <function _gcd_import at 0x105c4be20>
+
+>   ???
+E   ModuleNotFoundError: No module named 'torch'
+
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError
+1 failed, 2 passed in 0.11s
+exit 1
