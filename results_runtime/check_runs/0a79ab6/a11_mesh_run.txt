@@ -1,0 +1,2 @@
+constellation task ok: 2 output(s) -> out/result.json
+exit 0

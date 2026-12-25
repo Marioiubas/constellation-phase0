@@ -1,0 +1,27 @@
+graph: 7 node(s), 4 input(s), 2 output(s); 2 device(s) usable
+  n0 matmul        -> dev0 (Apple M4)
+  n1 relu          -> dev1 (Apple M4)
+  n2 matmul        -> dev0 (Apple M4)
+  n3 scale         -> dev0 (Apple M4)
+  n4 add           -> dev0 (Apple M4)
+  n5 softmax_rows  -> dev0 (Apple M4)
+  n6 reduce_sum    -> dev0 (Apple M4)
+plan: 7 node(s) on 2 device(s) (heterogeneous); decision Forced admitted=true net_mean=0.001ms net_lcb=-1.948ms threshold=0.050ms
+predicted makespan 0.592ms (baseline dev0 0.593ms); wall 7.603ms
+dev   backend  name                         nodes     pred_ms   actual_ms    mape%    bias%   bytes_in  bytes_out     peak_B
+dev0  metal    Apple M4                         6       0.366       1.098     51.9    -51.9    1310720     524292    1048576
+dev1  cpu      Apple M4                         1       0.011       0.715     98.5    -98.5     262144     262144     524288
+transfers: 8 (2 cross-device), 1835012 bytes, predicted 0.466ms actual 0.993ms, mape 85.6%
+  t0 host -> dev0 262144B pred 0.053ms actual 0.110ms
+  t1 host -> dev0 262144B pred 0.053ms actual 0.038ms
+  t2 host -> dev0 262144B pred 0.046ms actual 0.024ms
+  t3 host -> dev0 262144B pred 0.030ms actual 0.013ms
+  t4 dev0 -> dev1 262144B pred 0.106ms actual 0.088ms
+  t5 dev1 -> dev0 262144B pred 0.106ms actual 0.683ms
+  t9 dev0 -> host 262144B pred 0.053ms actual 0.030ms
+  t10 dev0 -> host 4B pred 0.020ms actual 0.007ms
+memory: peak 1572864 B vs naive 3145732 B
+verify probs      max_abs_err 1.281e-6 bound 7.552e-2 OK
+verify total      max_abs_err 1.526e-5 bound 1.950e1 OK
+result matches the CPU reference (within the heuristic graph bound of demo::verify: a smoke check, not an accuracy check; per-op accuracy is tested by the backend op suites)
+exit 0

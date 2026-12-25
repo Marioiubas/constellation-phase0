@@ -27,7 +27,7 @@ evidence.
 | Binary | sha256 of every executable used | `binary.sha256` |
 | Hardware identity | CPU model and core layout, GPU model, memory size, PCI ids where available | `constellation devices`, topology |
 | Software | OS version and build, driver versions, runtime (CUDA/Metal/…) versions, Rust and Python versions | to be added per experiment |
-| Clock configuration | Power mode, whether any overclock/undervolt is active. Recorded, never changed | X3–X5 runbook step 1 |
+| Clock configuration | Power mode, whether any overclock/undervolt is active. Recorded, never changed | X3–X5 runbook step 0 |
 | Conditions | Load average at start and end; thermal state where readable; memory pressure; list of top CPU processes at start and end | partial: `run.log` |
 | Configuration | Every parameter, environment variable and its value | experiment JSON `protocol` blocks |
 | Order | The execution order of configurations and repetitions | raw JSONL order |

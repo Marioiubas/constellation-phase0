@@ -1,0 +1,2 @@
+wrote graph.json and inputs.json
+exit 0

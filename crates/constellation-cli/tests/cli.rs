@@ -312,3 +312,55 @@ fn mesh_submit_and_usage_errors() {
     assert_eq!(run(&["no-such-command"]).status.code(), Some(2));
     assert_eq!(run(&["demo", "--mode", "bogus"]).status.code(), Some(1));
 }
+
+#[test]
+fn raw_samples_reproduce_the_capability_export() {
+    let dir = scratch("raw");
+    let (out, raw) = (dir.join("export.json"), dir.join("raw.jsonl"));
+    ok(&[
+        "--backends",
+        "cpu",
+        "mesh-capabilities",
+        "--quick",
+        "--out",
+        out.to_str().unwrap(),
+        "--raw-out",
+        raw.to_str().unwrap(),
+    ]);
+    let read = |p: &PathBuf| std::fs::read_to_string(p).unwrap();
+    let export: serde_json::Value = serde_json::from_str(&read(&out)).unwrap();
+    assert!(!read(&out).contains("\"pass\""), "export schema unchanged");
+    let lines: Vec<serde_json::Value> = read(&raw)
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let mut total = 0;
+    for g in export["calibration"]["compute"].as_array().unwrap() {
+        let same = |l: &&serde_json::Value| {
+            ["device", "op", "m", "n", "k", "state"]
+                .iter()
+                .all(|f| l[*f] == g[*f])
+        };
+        let mut v: Vec<f64> = lines
+            .iter()
+            .filter(same)
+            .map(|l| l["seconds"].as_f64().unwrap())
+            .collect();
+        v.sort_by(f64::total_cmp);
+        assert_eq!(v.len() as u64, g["samples"].as_u64().unwrap());
+        assert_eq!(v[0], g["min_s"].as_f64().unwrap());
+        assert_eq!(v[v.len() - 1], g["max_s"].as_f64().unwrap());
+        total += v.len();
+    }
+    assert_eq!(total, lines.len(), "every sample is in one group");
+    let at: Vec<f64> = lines
+        .iter()
+        .map(|l| l["at_unix_s"].as_f64().unwrap())
+        .collect();
+    assert!(at[0] > 1e9 && at.windows(2).all(|w| w[0] <= w[1]));
+    // Cold pass first, then warm, with both present.
+    let pass: Vec<&str> = lines.iter().map(|l| l["pass"].as_str().unwrap()).collect();
+    let first_warm = pass.iter().position(|p| *p == "warm").unwrap();
+    assert!(first_warm > 0 && pass[..first_warm].iter().all(|p| *p == "cold"));
+    assert!(pass[first_warm..].iter().all(|p| *p == "warm"));
+}

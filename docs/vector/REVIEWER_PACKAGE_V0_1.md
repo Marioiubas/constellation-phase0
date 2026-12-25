@@ -11,8 +11,15 @@ human sign-off.
 | Repository | `constellation-phase0`, branch `runtime-rust` (public) |
 | Code and evidence revision | `b1eff5f822cb66253142dfd3a822c4356820523b` |
 | Phase 0 base (frozen) | `e17169a` (`main`, unchanged) |
-| Documents-only commits after it | This package and its companions (`docs/vector/*.md`). Verify that they touch no code: `git diff --stat b1eff5f HEAD -- crates python scripts include examples` must print nothing |
+| Documents-only commits after it | This package and its companions (`docs/vector/*.md`). This stopped being true later on 2026-12-20: see "Code after the pin" below |
 | Tags | None. Release tags are not authorized |
+
+**Code after the pin (added 2026-12-25).** Bug fixes and measurement tools were committed after
+`b1eff5f`, so the head is no longer the reviewed code. List them with
+`git log --oneline b1eff5f..HEAD -- crates python scripts include examples`. The main ones are
+`e8bcb74`, `b6a04a3`, `3b678be` and `facb0dd`. The review target has **not** been moved: whether to
+review the pin or the head is for the owner and the reviewer to decide. The current inventory is
+[V0_RECONCILIATION.md](V0_RECONCILIATION.md).
 
 The branch also holds local-only backup refs (`backup/runtime-rust-prescrub`, `refs/original`)
 from the commit-message scrub. They were never pushed, and they are not part of the review.
@@ -79,6 +86,10 @@ measured by the author's agent, and none has been independently reproduced.
 | Estimator comparison | `estimators_m4/` | `b68cb9a` (protocol), `ef038ec` (data) | physical, pre-reg. | Conditioning on state matters: conditional 0.8–3% regret vs pooled 22–39%; no centre wins | No intervals; one machine |
 | Capability export, 2 runs | `computemesh_export_m4/` | `0d22ada`, `b1eff5f` | physical-pilot | Run-to-run spread; **labels unreliable under load** (negative) | Second run under load 1.9 → 12.9 |
 | CodeProof gate compatibility | `codeproof_gate_v0.36.0/` | `90ba1a5`, `b1eff5f` | tool test | Gate v0.36.0 evaluates the reports; both real exports → block | Reports unsealed; policy digest not pinned |
+
+Studies added after the pin, with their own READMEs: `label_load_m4/` (labels fail on a saturated
+host), `gap_probe_m4/` (mixed), `tracker_variants_m4/` (inconclusive; two reruns invalid),
+`placement_oracle_m4/` and `idle_pair_m4/` (registered, no data).
 
 ## 5. Questions the reviewer is asked to rule on
 1. **A1–A14:** whether each criterion is met as stated, and whether any STATUS claim
