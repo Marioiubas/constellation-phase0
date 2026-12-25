@@ -27,9 +27,9 @@ Hardware that exists:
 | Metal | M4 GPU | **L3** (L4 partial) | STATUS A2, A3, A5, A6; same calibration evidence | Same |
 | CPU | PC (i5-9600K) | L0 | Cross-target `cargo check` (A9) | X3 runs the workspace tests on the PC |
 | CUDA | PC (GTX 1080, sm_61) | **L0** | `ops.cu` passes clang's CUDA front end only (`compile-only`) | **X3**: `cargo test -p constellation-cuda --test hardware -- --ignored --nocapture` |
-| D3D12 | PC (GTX 1080) | L0 | Type-checked for `x86_64-pc-windows-msvc`; HLSL never compiled | `cargo test -p constellation-d3d12 -- --ignored` on the PC. Not part of X3–X5; needs the owner's go-ahead |
-| D3D12 (WARP) | PC (software adapter) | L0 | None | `CST_D3D12_WARP=1`. Gives L1/L2 for the HLSL only, not for any GPU |
-| Vulkan | PC (GTX 1080) | L0 (kernels: `semantic-proxy`) | WGSL kernels run on M4 via naga→MSL (`wgsl_on_metal`); Vulkan API path never ran. Open BAR-heap issue | `cargo test -p constellation-vulkan -- --ignored` on the PC, **only if a Vulkan loader is already installed** (no installs without the owner) |
+| D3D12 | PC (GTX 1080) | L0 | Type-checked for `x86_64-pc-windows-msvc`; never ran on a GPU (software adapter only, next row) | `cargo test -p constellation-d3d12 -- --ignored` on the PC. Not part of X3–X5; needs the owner's go-ahead |
+| D3D12 (WARP) | PC (software adapter) | L0 | None on the PC. On a GitHub Windows runner the HLSL compiled and every op matched the reference (CI run 51381658618, `b6a04a3`, 2026-12-23); level unchanged because the raw output is not committed (§5) | `CST_D3D12_WARP=1`. Gives L1/L2 for the HLSL only, not for any GPU |
+| Vulkan | PC (GTX 1080) | L0 (kernels: `semantic-proxy`) | WGSL kernels run on M4 via naga→MSL (`wgsl_on_metal`); the Vulkan API path ran only on the software driver lavapipe (CI run 51381658618, `b6a04a3`, 2026-12-23), never on a GPU driver. Open BAR-heap issue | `cargo test -p constellation-vulkan -- --ignored` on the PC, **only if a Vulkan loader is already installed** (no installs without the owner) |
 | Level Zero | PC iGPU (UHD 630), if enabled | L0 | SPIR-V checked structurally only; **no execution evidence of any kind** | Unknown whether the iGPU is enabled or has a Level Zero driver. Record it in the fingerprint; do not enable it in BIOS |
 | HIP | none | L0 | `ops.hip` passes clang's HIP front end only | **Not testable.** No AMD GPU exists. Would need procurement (not authorized) |
 | Vulkan | M4 | not applicable | No native Vulkan driver. MoltenVK would be a translation layer, not driver validation | None |

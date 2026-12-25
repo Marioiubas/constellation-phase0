@@ -30,8 +30,8 @@ repository's own evidence and corrects or qualifies three points.
 | CPU, Metal | Hardware-validated on one Apple M4 (all 10 ops vs reference, async contract, integration) | STATUS §1, A2, A3 |
 | CUDA, HIP | Implemented. Kernel sources pass clang front ends; never compiled by NVRTC/hiprtc, never run | STATUS §1, A10 |
 | Level Zero | Implemented. SPIR-V checked structurally only; **no execution-based validation of its kernels at all** | STATUS §1 |
-| Vulkan | Implemented. WGSL kernel *semantics* validated by translating them to MSL and running them on the M4; the Vulkan API path never ran. Known BAR-heap placement issue, not fixed | STATUS §1, §4 |
-| D3D12 | Implemented. HLSL never compiled; no D3D12 code has run anywhere | STATUS §1 |
+| Vulkan | Implemented. WGSL kernel *semantics* validated by translating them to MSL and running them on the M4; the Vulkan API path ran only on a software driver, in CI, never on a GPU. Known BAR-heap placement issue, not fixed | STATUS §1, §4 |
+| D3D12 | Implemented. Compiled and run only on the Windows software renderer, in CI, never on a GPU | STATUS §1 |
 | Graph IR, HEFT scheduler, net-margin admission | Implemented. HEFT is non-insertion; links don't contend | ARCHITECTURE §6, §8; STATUS §4 |
 | Memory planner | Implemented (24-op chain peaks at 512 KiB vs 6.25 MiB naive) | A6 |
 | Fault recovery and quarantine | Implemented; **injected faults only** (a real GPU fault never observed) | A5, STATUS §1 |
