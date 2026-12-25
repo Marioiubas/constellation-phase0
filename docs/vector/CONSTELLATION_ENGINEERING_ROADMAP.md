@@ -124,7 +124,7 @@ Every milestone below states six things:
 | 2 | X1–X5 in order | X1 pilot done (`results_runtime/x1_m4/`); X2 done (`CPU_WORK_SPLIT_M4.md`); X3–X5 need the Windows PC (`X3_X5_WINDOWS_RUNBOOK.md`) |
 | 3 | A1–A14 reviewer package | `REVIEWER_PACKAGE_V0_1.md` |
 | 4 | Measurement protocol and VC0–VC3 definitions | `VECTOR_COMPUTE_PROTOCOL.md` (thresholds proposed, not ruled) |
-| 5 | Windows PC inventory without changing drivers, firmware or clocks | Runbook step 1; needs the owner at the PC |
+| 5 | Windows PC inventory without changing drivers, firmware or clocks | Runbook step 0; needs the owner at the PC |
 | 6 | CUDA first light on the GTX 1080 | X3; needs authorized hardware access |
 | 7 | Host↔device transfer curves; discrete placement | X4, X5 |
 | 8 | Calibration mispredictions and estimator alternatives | Estimator study done (`estimators_m4/`). Interval estimates need a pre-registered addendum. Label reliability under load is open |

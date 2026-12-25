@@ -10,7 +10,7 @@ are easily confused with the gates VC0–VC3.
 
 | Proposal | Here | State | What it adds |
 |---|---|---|---|
-| V0 Reconcile and freeze | C0; `REVIEWER_PACKAGE_V0_1.md` | In progress; independent review pending | Nothing new |
+| V0 Reconcile and freeze | C0; `REVIEWER_PACKAGE_V0_1.md` | Inventory in [V0_RECONCILIATION.md](V0_RECONCILIATION.md); independent review pending | Nothing new |
 | V1 Hardware characterization | C0; X1–X5 | M4: pilots. PC: not started | Nothing new |
 | V2 Prediction and uncertainty | C1 ADR-03, then v0.2 | [Draft](adr/ADR-03-confidence-aware-cost-prediction.md) | Intervals judged by their coverage; whole graphs held out; a comparison with every placement (`results_runtime/placement_oracle_m4/`) |
 | V3 Residency and memory safety | C1 ADR-04, then v0.3 | [Draft](adr/ADR-04-memory-residency-and-transfers.md); code held | A state for every copy; budgets |
