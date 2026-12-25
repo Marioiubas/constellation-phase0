@@ -16,9 +16,9 @@
 //!   [`Error::Unavailable`].
 //!
 //! Identity: `physical_id` is `pci:0000:bb:dd.f` when D3DKMT reports the
-//! adapter address (domain assumed 0), else `luid:<hex>`. LUIDs change on
-//! every boot, so they are recorded but never used as a persistent key when
-//! a PCI address exists (Phase 0 probe lesson).
+//! address of a hardware adapter (domain assumed 0), else `luid:<hex>`.
+//! LUIDs change on every boot, so they are recorded but never used as a
+//! persistent key when a PCI address exists (Phase 0 probe lesson).
 //!
 //! Transfers: the backend never shares memory with another adapter. As the
 //! Phase 0 probe showed, D3D12 cross-adapter heaps are a system-memory path
@@ -26,13 +26,14 @@
 //! staging (`read` then `write`), exactly as the core contract requires.
 //!
 //! Environment:
-//! * `CST_D3D12_WARP=1` also exposes the WARP software adapter (kind `Cpu`);
-//!   useful to exercise the backend on a GPU-less Windows CI machine.
+//! * `CST_D3D12_WARP=1` also exposes software adapters (WARP and the
+//!   "Microsoft Basic Render Driver", kind `Cpu`), hidden otherwise; useful to
+//!   exercise the backend on a GPU-less Windows CI machine.
 //! * `CST_D3D12_DEBUG=1` enables the D3D12 debug layer when installed.
 //! * `CST_D3D12_COPY_TIMEOUT_MS` bounds `write`/`read` (default 30000).
 //!
-//! Status: implemented, NOT hardware-validated (developed on macOS; only
-//! `cargo check --target x86_64-pc-windows-msvc` has been run).
+//! Status: implemented, NOT hardware-validated (developed on macOS; CI runs
+//! the kernels on the software adapter only, never on a GPU).
 
 pub mod dispatch;
 pub mod hlsl;

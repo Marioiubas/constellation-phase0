@@ -27,8 +27,8 @@ use windows::Win32::Graphics::Direct3D12::{
     ID3D12Debug, ID3D12Device,
 };
 use windows::Win32::Graphics::Dxgi::{
-    CreateDXGIFactory1, DXGI_ADAPTER_DESC1, DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_ERROR_NOT_FOUND,
-    IDXGIAdapter1, IDXGIDevice, IDXGIFactory1,
+    CreateDXGIFactory1, DXGI_ADAPTER_DESC1, DXGI_ERROR_NOT_FOUND, IDXGIAdapter1, IDXGIDevice,
+    IDXGIFactory1,
 };
 use windows::core::Interface;
 
@@ -78,7 +78,7 @@ pub(crate) fn probe() -> Result<Vec<Arc<dyn Device>>> {
                 continue;
             }
         };
-        let software = desc.Flags & (DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32) != 0;
+        let software = dispatch::is_software_adapter(desc.Flags, desc.VendorId, desc.DeviceId);
         if software && !allow_warp {
             skipped.push(format!("{}: software adapter", adapter_name(&desc)));
             continue;
@@ -149,9 +149,14 @@ fn describe(
     );
     let luid = dispatch::luid_physical_id(desc.AdapterLuid.HighPart, desc.AdapterLuid.LowPart);
     info.uuid = Some(luid.clone());
-    info.physical_id = Some(
+    // A software adapter has no PCI address, whatever the kernel reports.
+    let pci = if software {
+        None
+    } else {
         pci_address(desc.AdapterLuid)
-            .map(|(b, d, f)| dispatch::pci_physical_id(b, d, f))
+    };
+    info.physical_id = Some(
+        pci.map(|(b, d, f)| dispatch::pci_physical_id(b, d, f))
             .unwrap_or(luid),
     );
     // SAFETY: GUID pointer is a static IID.
@@ -246,7 +251,8 @@ fn max_resource_bytes(device: &ID3D12Device) -> u64 {
 }
 
 /// PCI bus/device/function of the adapter via D3DKMT (gdi32). `None` when
-/// the kernel thunk refuses (e.g. WARP or remote sessions).
+/// the kernel thunk refuses (e.g. remote sessions) or returns something that
+/// is not a PCI address.
 fn pci_address(luid: LUID) -> Option<(u32, u32, u32)> {
     let mut open = D3DKMT_OPENADAPTERFROMLUID {
         AdapterLuid: luid,
@@ -270,5 +276,8 @@ fn pci_address(luid: LUID) -> Option<(u32, u32, u32)> {
     };
     // SAFETY: closes the handle opened above.
     let _ = unsafe { D3DKMTCloseAdapter(&close) };
-    ok.then_some((addr.BusNumber, addr.DeviceNumber, addr.FunctionNumber))
+    if !ok {
+        return None;
+    }
+    dispatch::checked_pci_address(addr.BusNumber, addr.DeviceNumber, addr.FunctionNumber)
 }

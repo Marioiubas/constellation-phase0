@@ -199,6 +199,37 @@ fn validate_launch_rejects_out_of_bounds_and_bad_arity() {
 }
 
 #[test]
+fn software_adapters_are_recognised_with_and_without_the_flag() {
+    let soft = dispatch::is_software_adapter;
+    assert!(soft(2, 0x1414, 0x8c), "flagged WARP");
+    assert!(
+        soft(0, 0x1414, 0x8c),
+        "Basic Render Driver without the flag"
+    );
+    assert!(soft(2 | 1, 0x10de, 0x2684), "the flag alone decides");
+    // Hardware stays hardware, also with other flags or half a match.
+    assert!(!soft(0, 0x10de, 0x2684));
+    assert!(!soft(1, 0x1002, 0x744c));
+    assert!(!soft(0, 0x8086, 0x3e92));
+    assert!(!soft(0, 0x8086, 0x8c));
+    assert!(!soft(0, 0x1414, 0x8d));
+}
+
+#[test]
+fn only_possible_pci_addresses_are_accepted() {
+    let pci = dispatch::checked_pci_address;
+    for real in [(0, 2, 0), (1, 0, 0), (0x41, 0, 1), (0xff, 0x1f, 7)] {
+        assert_eq!(pci(real.0, real.1, real.2), Some(real));
+    }
+    // Both were returned by Windows for the software renderer.
+    assert_eq!(pci(u32::MAX, 0xffff, 0xffff), None);
+    assert_eq!(pci(0, 0x5620, 0xe0c7), None);
+    for bad in [(0x100, 0, 0), (0, 0x20, 0), (0, 0, 8)] {
+        assert_eq!(pci(bad.0, bad.1, bad.2), None);
+    }
+}
+
+#[test]
 fn identity_and_version_formatting() {
     assert_eq!(
         dispatch::luid_physical_id(0, 0x1234),

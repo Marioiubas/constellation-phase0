@@ -1,16 +1,16 @@
 //! Hardware test: every op on every D3D12 adapter against the reference.
 //! Only compiled on Windows. The tests are `#[ignore]`d: run them with
 //! `cargo test -p constellation-d3d12 -- --ignored`; a missing adapter then
-//! FAILS. Set `CST_D3D12_WARP=1` to run on the WARP software adapter.
+//! FAILS. Set `CST_D3D12_WARP=1` to run on the software adapters.
 //!
-//! NOT executed during development (macOS host): the D3D12 backend is
-//! "implemented, not hardware-validated" until someone runs this on Windows.
+//! CI runs them on the software adapter only. The D3D12 backend stays
+//! "implemented, not hardware-validated" until someone runs this on a GPU.
 #![cfg(windows)]
 
 use constellation_core::device::helpers::{f32_bytes, f32_bytes_mut};
 use constellation_core::op::{Dims, Op};
 use constellation_core::reference::{self, first_mismatch, test_data, tolerance};
-use constellation_core::{Backend, Device, Error, Generation, Launch, Submission};
+use constellation_core::{Backend, Device, DeviceKind, Error, Generation, Launch, Submission};
 use constellation_d3d12::D3d12Backend;
 use std::sync::Arc;
 use std::time::Duration;
@@ -116,10 +116,37 @@ fn run_case(dev: &dyn Device, op: Op, dims: Dims, seed: u64) {
     dev.free(out).unwrap();
 }
 
+/// The Basic Render Driver runs on the CPU: never listed as a GPU, never
+/// given a PCI address, and hidden unless asked for.
+fn check_identity(devs: &[Arc<dyn Device>], software_allowed: bool) {
+    for info in devs.iter().map(|d| d.info()) {
+        let id = info.physical_id.as_deref().unwrap_or("");
+        if info.name.contains("Basic Render") || info.kind == DeviceKind::Cpu {
+            assert!(software_allowed, "software adapter listed: {info:?}");
+            assert_eq!(info.kind, DeviceKind::Cpu, "{info:?}");
+            assert!(id.starts_with("luid:"), "{info:?}");
+        }
+        // pci:0000:bb:dd.f is always 16 characters.
+        assert!(id.starts_with("luid:") || id.len() == 16, "{info:?}");
+    }
+}
+
+/// Needs no adapter, so it runs with the normal tests too.
+#[test]
+fn software_adapters_are_never_listed_as_gpus() {
+    let allowed = std::env::var("CST_D3D12_WARP").is_ok_and(|v| v == "1");
+    match D3d12Backend::new().probe() {
+        Ok(devs) => check_identity(&devs, allowed),
+        Err(Error::Unavailable { .. }) => {}
+        Err(e) => panic!("probe failed: {e:?}"),
+    }
+}
+
 #[test]
 #[ignore = "needs a D3D12 adapter (or CST_D3D12_WARP=1); run with -- --ignored"]
 fn every_op_matches_reference_on_every_adapter() {
     let devs = devices();
+    check_identity(&devs, std::env::var("CST_D3D12_WARP").is_ok());
     for dev in &devs {
         eprintln!("D3D12 device: {:?}", dev.info());
         for (i, (op, dims)) in cases().into_iter().enumerate() {

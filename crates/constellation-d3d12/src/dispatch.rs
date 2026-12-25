@@ -164,6 +164,24 @@ pub fn pci_physical_id(bus: u32, device: u32, function: u32) -> String {
     format!("pci:{:04x}:{:02x}:{:02x}.{:x}", 0, bus, device, function)
 }
 
+/// `DXGI_ADAPTER_FLAG_SOFTWARE`.
+const ADAPTER_FLAG_SOFTWARE: u32 = 2;
+
+/// True for adapters that run on the CPU. The software flag is not enough:
+/// on a machine without a GPU, Windows also lists the "Microsoft Basic
+/// Render Driver" as a normal adapter without it (seen on Windows Server
+/// 2025). Its PCI ids, 0x1414 / 0x8c, are the documented way to know it.
+pub fn is_software_adapter(flags: u32, vendor_id: u32, device_id: u32) -> bool {
+    flags & ADAPTER_FLAG_SOFTWARE != 0 || (vendor_id == 0x1414 && device_id == 0x8c)
+}
+
+/// The address if it can be a PCI one (8-bit bus, 5-bit device, 3-bit
+/// function). For adapters that are not on a PCI bus, D3DKMT can succeed
+/// and still return all ones or arbitrary values.
+pub fn checked_pci_address(bus: u32, device: u32, function: u32) -> Option<(u32, u32, u32)> {
+    (bus <= 0xff && device <= 0x1f && function <= 7).then_some((bus, device, function))
+}
+
 /// UMD driver version packed by `IDXGIAdapter::CheckInterfaceSupport`.
 pub fn driver_version(packed: i64) -> String {
     let v = packed as u64;
