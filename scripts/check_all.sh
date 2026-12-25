@@ -68,6 +68,9 @@ fi
 # with CST_REQUIRE_NS=1 a missing import FAILS instead of skipping.
 NS_SRC="${NS_SRC:-$HOME/ns-bench/src}"
 if [ -d "$NS_SRC/neuralsurgeon" ]; then
+    # NeuralSurgeon imports both; a fresh .venv has neither.
+    .venv/bin/python -c 'import torch, pyarrow' 2>/dev/null \
+        || .venv/bin/pip install torch pyarrow
     CST_REQUIRE_NS=1 PYTHONPATH="$NS_SRC" .venv/bin/python -m pytest \
         python/tests/test_neuralsurgeon.py -q -rs -p no:cacheprovider
 else
