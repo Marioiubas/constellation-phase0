@@ -106,6 +106,37 @@ pub struct CapabilityArgs {
     /// Source revision to record in the export (e.g. `git rev-parse HEAD`).
     #[arg(long)]
     pub source_commit: Option<String>,
+    /// Also write every timed sample, in order, as JSON lines (the raw
+    /// observations the measurement protocol asks for). Not part of the
+    /// export schema.
+    #[arg(long, value_name = "FILE")]
+    pub raw_out: Option<PathBuf>,
+}
+
+/// One JSON line per sample: the pass it belongs to, the label the runtime
+/// gave it, and when it was taken.
+fn write_raw(
+    path: &std::path::Path,
+    rt: &constellation_core::Runtime,
+    obs: &[constellation_computemesh::capability::Observation],
+    cold_len: usize,
+) -> Result<()> {
+    let topo = rt.topology();
+    let mut text = String::new();
+    for (i, o) in obs.iter().enumerate() {
+        let key = topo.devices.iter().find(|d| d.id == o.device);
+        let line = serde_json::json!({
+            "pass": if i < cold_len { "cold" } else { "warm" },
+            "device": key.map(|d| d.info.stable_key()),
+            "op": o.op, "m": o.dims.m, "n": o.dims.n, "k": o.dims.k,
+            "state": o.state.map_or("unlabelled", |s| s.name()),
+            "seconds": o.seconds, "at_unix_s": o.at_unix_s,
+        });
+        text.push_str(&line.to_string());
+        text.push('\n');
+    }
+    std::fs::write(path, text)
+        .map_err(|e| Error::InvalidArgument(format!("write {}: {e}", path.display())))
 }
 
 /// `mesh-capabilities`: calibrate cold, then warm, recording every labelled
@@ -147,6 +178,7 @@ pub fn capabilities(g: &Global, a: &CapabilityArgs) -> Result<ExitCode> {
     };
     eprintln!("calibrating (cold pass, then warm pass)...");
     let r1 = rt.calibrate(&cold)?;
+    let cold_len = log.lock().unwrap_or_else(|e| e.into_inner()).len();
     let r2 = rt.calibrate(&warm)?;
     let protocol = vec![
         format!(
@@ -164,6 +196,9 @@ pub fn capabilities(g: &Global, a: &CapabilityArgs) -> Result<ExitCode> {
         "each sample is labelled with the runtime heat tracker's clock state at launch; statistics are grouped by that label".into(),
     ];
     let obs = log.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    if let Some(path) = &a.raw_out {
+        write_raw(path, &rt, &obs, cold_len)?;
+    }
     let sy = sync.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let export = build(&rt, &[r1, r2], &obs, &sy, protocol, a.source_commit.clone());
     let json = serde_json::to_string_pretty(&export)
