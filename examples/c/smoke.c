@@ -99,8 +99,8 @@ static void run_and_check(cst_context *ctx, const cst_graph *g, const graph_ids 
 }
 
 int main(void) {
+    require_abi();
     printf("constellation %s (abi %u)\n", cst_version(), cst_abi_version());
-    CHECK(cst_abi_version() == CST_ABI_VERSION, "abi mismatch");
 
     cst_context_options o;
     CST_INIT(cst_context_options, o);

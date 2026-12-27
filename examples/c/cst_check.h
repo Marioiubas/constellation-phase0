@@ -34,6 +34,17 @@ static int g_failures = 0;
         }                                                                   \
     } while (0)
 
+/* Call this before anything else. Struct sizes and function signatures may
+ * differ between ABI versions, so a mismatch ends the program (exit 3)
+ * instead of being reported and carried on with. */
+static inline void require_abi(void) {
+    if (cst_abi_version() != CST_ABI_VERSION) {
+        fprintf(stderr, "FATAL: built for constellation ABI %u, library has ABI %u\n",
+                (unsigned)CST_ABI_VERSION, (unsigned)cst_abi_version());
+        exit(3);
+    }
+}
+
 /* Abort the program on a failed call whose result later steps depend on. */
 #define MUST(call)                                                          \
     do {                                                                    \
