@@ -247,6 +247,7 @@ version = "0.1.0"
 dependencies = [
  "constellation-core",
  "libloading 0.9.1",
+ "serde_json",
 ]
 
 [[package]]

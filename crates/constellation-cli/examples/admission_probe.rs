@@ -10,14 +10,21 @@
 //! oracle; each model's regret is its choice's median time vs the oracle's.
 //!
 //! cargo run --release -p constellation-cli --example admission_probe
-//! Env: ROUNDS (default 5), COLD_MS (300), HEAT_MS (500).
+//! Env: GPU_BACKEND (default "metal"; "cuda" for X5 on the Windows PC; exactly
+//! one, never picked for you), ROUNDS (default 5), COLD_REPEATS (9),
+//! COLD_MS (300), HEAT_MS (500).
 //! Prints one JSON line per (graph, states) and a summary.
+//!
+//! Known limit, the same on every backend: when both models split the graph
+//! but place it differently, only the aware split is run, and the blind model
+//! is charged its time. `unmeasured_blind_splits` counts those rounds.
 
 use constellation_core::reference::{allclose, run_graph, test_data};
 use constellation_core::{
-    BackendKind, CalibrationOptions, DeviceId, Graph, GraphBuilder, HostTensors, NodeId, Plan,
-    Result, RunOptions, Runtime, RuntimeConfig, Shape,
+    BackendKind, CalibrationOptions, DeviceId, Error, Graph, GraphBuilder, HostTensors, NodeId,
+    Plan, Result, RunOptions, Runtime, RuntimeConfig, Shape,
 };
+use constellation_ffi::context::parse_backends;
 use std::collections::BTreeMap;
 use std::time::Duration;
 
@@ -131,27 +138,48 @@ fn median(v: &mut [f64]) -> f64 {
     v[v.len() / 2]
 }
 
+/// The one GPU backend under test.
+fn gpu_backend() -> Result<BackendKind> {
+    let s = std::env::var("GPU_BACKEND").unwrap_or_else(|_| "metal".into());
+    match parse_backends(&s)?.as_deref() {
+        Some([b]) if *b != BackendKind::Cpu => Ok(*b),
+        _ => Err(Error::InvalidArgument(format!(
+            "GPU_BACKEND={s:?}: name exactly one GPU backend"
+        ))),
+    }
+}
+
 fn main() -> Result<()> {
     let rounds = env("ROUNDS", 5) as usize;
+    let backend = gpu_backend()?;
     let rt = Runtime::new(
         &constellation_ffi::default_registry(),
         RuntimeConfig {
-            only_backends: Some(vec![BackendKind::Metal, BackendKind::Cpu]),
+            only_backends: Some(vec![backend, BackendKind::Cpu]),
             ..Default::default()
         },
     )?;
-    let gpu = rt
-        .devices()
-        .iter()
-        .find(|s| s.device.info().backend == BackendKind::Metal)
-        .expect("metal device")
-        .id;
-    let cpu = rt
-        .devices()
-        .iter()
-        .find(|s| s.device.info().backend == BackendKind::Cpu)
-        .expect("cpu device")
-        .id;
+    // The CPU alone is enough for `Runtime::new`, so a missing GPU has to be
+    // caught here, with the backend's own reason.
+    let find = |b: BackendKind| {
+        rt.devices()
+            .iter()
+            .find(|s| s.device.info().backend == b)
+            .ok_or_else(|| {
+                let why = rt.backend_status().iter().find(|s| s.kind == b);
+                Error::unavailable(b, why.map_or("no device".into(), |s| s.detail.clone()))
+            })
+    };
+    let (gs, cs) = (find(backend)?, find(BackendKind::Cpu)?);
+    let (gpu, cpu) = (gs.id, cs.id);
+    let (gi, ci) = (gs.device.info(), cs.device.info());
+    eprintln!(
+        "gpu: {} ({}, driver {:?})",
+        gi.name,
+        backend.name(),
+        gi.driver
+    );
+    eprintln!("cpu: {}", ci.name);
     let cx = Ctx {
         rt: &rt,
         gpu,
@@ -199,6 +227,7 @@ fn main() -> Result<()> {
             let mut times: BTreeMap<&'static str, Vec<f64>> = BTreeMap::new();
             let mut chosen: Vec<(&'static str, &'static str)> = Vec::new();
             let mut correct = true;
+            let mut unmeasured = 0usize;
             for r in 0..rounds {
                 cx.prep(gw, cw)?;
                 rt.reset_hysteresis();
@@ -223,6 +252,7 @@ fn main() -> Result<()> {
                 // if it split, else the blind one.
                 let mut cands: Vec<(&'static str, Placement)> =
                     vec![("gpu", all(gpu)), ("cpu", all(cpu))];
+                unmeasured += usize::from(ka == "split" && kb == "split" && pa != pb);
                 if ka == "split" {
                     cands.push(("split", pa.clone()));
                 } else if kb == "split" {
@@ -272,6 +302,9 @@ fn main() -> Result<()> {
                     "best": best, "aware_choice": ca, "blind_choice": cb,
                     "aware_regret_pct": ra, "blind_regret_pct": rb,
                     "outputs_correct": correct, "decisions": decisions,
+                    "unmeasured_blind_splits": unmeasured,
+                    "gpu_backend": backend.name(), "gpu": gi.name, "driver": gi.driver,
+                    "cpu": ci.name,
                 })
             );
             eprintln!(

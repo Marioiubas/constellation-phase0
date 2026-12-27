@@ -53,8 +53,8 @@ to every row is a run by someone other than the author.
 | X1 two request streams, M4 | `llm_baseline.py`, `llm_independent.py` | `x1_m4/` | Pilot done | A larger registered run on an idle host |
 | X2 CPU work split, M4 | CPU backend | `CPU_WORK_SPLIT_M4.md` | Done. Static chunking is not the cause of the two timing modes | A second machine |
 | X3 CUDA first light | `constellation-cuda` | none | Not run; needs the PC | Everything physical |
-| X4 host↔device curve | `transfer_probe` | none | Not run. **The probe covers only the pageable path; X4 is defined as pinned and pageable** | The run, and a pinned arm |
-| X5 CPU against CUDA | `admission_probe` | none | Not run. **The probe is fixed to Metal and CPU** | A reviewed change to the probe, then the run |
+| X4 host↔device curve | `transfer_probe` (runtime path), `pinned_probe` (driver, pinned and pageable; added 2026-12-27, tested only against a stand-in driver) | none | Not run | The run |
+| X5 CPU against CUDA | `admission_probe` (`GPU_BACKEND`, added 2026-12-27) | none | Not run | Review of the probe change, then the run |
 | X6 two jobs through ComputeMesh | adapter | none | Not run | Two machines and a live cluster |
 
 ### Milestones (`CONSTELLATION_ENGINEERING_ROADMAP.md` §4)
@@ -83,7 +83,7 @@ The script now installs them into the local `.venv`. No runtime code was involve
 | Malformed graph | `graph_validation.rs`; `run_task_errors_on_malformed_files` |
 | Missing driver | Probe tests in every GPU backend crate |
 | Old calibration file | `snapshot_round_trips_and_old_versions_are_dropped` |
-| Incompatible binary | **Gap.** The C ABI reports a version (`cst_abi_version`), but no test loads a library with a different one |
+| Incompatible binary | `c_programs_built_for_another_abi_stop_at_once` (added 2026-12-27; before that the examples reported a mismatch and carried on, or did not check). It covers C programs that check; the library cannot stop one that does not |
 
 ## 3. Idle pair on the M4
 **The existing exports do not meet the requirement.**
@@ -127,7 +127,7 @@ existing rules and limits. `mesh-capabilities --raw-out` now writes every sample
 | At a larger size the CPU "may" slow the workload | It did, in all three repetitions of X1 3B. The host was busy |
 | "Complete" X1 and X2 | X2 is done; X1 has a pilot |
 | Placement can rely on device state | Metal's warm labels fail when the host CPU is saturated (C1-R1). The proposal does not mention it |
-| X4 measures pinned and pageable | Same definition here, but the probe measures only the pageable path |
+| X4 measures pinned and pageable | Same definition here. Until 2026-12-27 no probe measured pinned memory |
 | Software Vulkan and D3D12 runs stay software evidence | Agreed |
 | Gates and levels are not changed | Agreed |
 

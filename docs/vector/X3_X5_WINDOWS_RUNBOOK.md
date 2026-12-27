@@ -88,6 +88,7 @@ Build first, so that compiling is not mixed with the test:
 ```powershell
 cargo test -p constellation-cuda --test hardware --no-run
 cargo build --release -p constellation-cli --bins --examples
+cargo build --release -p constellation-cuda --example pinned_probe
 ```
 ```powershell
 cmd /c "cargo test -p constellation-cuda --test hardware -- --ignored --nocapture > results_runtime\pc1080\x3_cuda_hardware.txt 2>&1"
@@ -116,13 +117,18 @@ $env:BACKENDS="cuda"; $env:REPS="9"; $env:MAX_MB="1024"
 $fp = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-ExecutionPolicy Bypass -File scripts\vector\windows_fingerprint.ps1 -Out results_runtime\pc1080\fingerprint_load.json -SampleSeconds 60"
 cmd /c "target\release\examples\transfer_probe.exe > results_runtime\pc1080\x4_transfer.jsonl 2> results_runtime\pc1080\x4_transfer.txt"
 $fp.WaitForExit()
+$fp = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-ExecutionPolicy Bypass -File scripts\vector\windows_fingerprint.ps1 -Out results_runtime\pc1080\fingerprint_load_pinned.json -SampleSeconds 60"
+cmd /c "target\release\examples\pinned_probe.exe > results_runtime\pc1080\x4_pinned.jsonl 2> results_runtime\pc1080\x4_pinned.txt"
+$fp.WaitForExit()
 ```
 
 - The second fingerprint samples the link while the transfers run, because PCIe drops to a lower
   generation at idle. If the probe ends well before 60 s, use the samples taken during it.
-- The probe measures the **runtime path**: pageable host buffer → pinned staging → device. That
-  is not the raw pinned `cudaMemcpy` peak. Report it as such. **X4 is defined as pinned and pageable,
-  so this is only half of it.** A pinned arm would be a new measurement tool.
+- X4 is defined as pinned and pageable, so there are two probes. Never mix their numbers:
+  - `transfer_probe` measures the **runtime path**: pageable host buffer → pinned staging → device;
+  - `pinned_probe` calls the **driver** directly, from pinned and from pageable memory. It has been
+    tested only against a stand-in driver, never on an NVIDIA GPU.
+- A pinned buffer that cannot be allocated is written as an `error` row. That is a result: keep it.
 - For reference only: the theoretical payload ceiling of PCIe 3.0 x16 is about 15.75 GB/s per
   direction before protocol overhead; measured runtime-path numbers will be lower.
 
@@ -131,14 +137,24 @@ about device↔device or peer transfers; those need two GPUs.
 
 ## 3. X5: CPU vs CUDA placement (pass-6 probe on a second machine)
 
-This needs the probe to accept CUDA. The current `admission_probe` looks for Metal. Before X5
-can run, a small, reviewed change has to parameterise the GPU backend. **That change has not
-been made.**
+The probe now takes the GPU backend from `GPU_BACKEND` (2026-12-27). **That change still needs its
+review before X5 counts.** Run this only after X3 passes, twice, with the PC otherwise idle:
 
-Once it has:
-- run 2 × `ROUNDS=7 COLD_REPEATS=9`;
-- record the fingerprint before each run;
-- record the load (Task Manager / `typeperf`) during each run.
+```powershell
+$env:GPU_BACKEND="cuda"; $env:ROUNDS="7"; $env:COLD_REPEATS="9"
+foreach ($i in 1,2) {
+  powershell -ExecutionPolicy Bypass -File scripts\vector\windows_fingerprint.ps1 -Out "results_runtime\pc1080\fingerprint_x5_$i.json"
+  $counter = '"\Processor(_Total)\% Processor Time"'
+  $load = Start-Process typeperf -PassThru -WindowStyle Hidden -ArgumentList "$counter -si 1 -y -o results_runtime\pc1080\x5_load_$i.csv"
+  cmd /c "target\release\examples\admission_probe.exe > results_runtime\pc1080\x5_run$i.jsonl 2> results_runtime\pc1080\x5_run$i.txt"
+  Stop-Process -Id $load.Id
+}
+```
+- `typeperf` counter names are translated on a non-English Windows. If the `.csv` files are missing or
+  empty, say so and note the load from Task Manager.
+- The load includes the probe's own CPU work, and its last seconds may be missing from the file.
+- `unmeasured_blind_splits` counts rounds in which both models split the work differently. Only the
+  aware split is timed then, so the blind model's regret is not reliable for that case. It never happened in the 280 M4 rounds.
 
 **What this establishes:** whether "the gain comes from choosing the right single device, not
 from splitting work" (M4, pass 6) also holds with discrete memory and real PCIe transfers.
@@ -172,3 +188,5 @@ Found by comparing this file with the code; none has been tried on the PC.
   step 0. The code is unchanged.
 - The demo and the export would also have used D3D12 and Vulkan on the same card.
 - The workspace tests, which the hardware matrix expects from X3, were missing.
+
+Added on 2026-12-27, also not tried on the PC: the pinned half of X4, and the X5 commands.
