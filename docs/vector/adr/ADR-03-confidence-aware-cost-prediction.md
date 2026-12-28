@@ -98,7 +98,7 @@ Fixed in a pre-registered protocol before any data, against the v0.1 rule on the
 ## What has to be settled first
 | Open point | Settled by |
 |---|---|
-| Can the tracker's labels be fixed (`settle`, busy-time heating)? | `tracker_variants_m4` rerun; one attempt left |
+| Can the tracker's labels be fixed (`settle`, busy-time heating)? | Not by these two (`tracker_variants_m4`, rerun of 2026-12-28). `settle` 10 ms removes false `cooling` labels only. Busy-time heating gives `warm` labels on samples of which a fifth are slow. Point 4 of the decision is still needed |
 | At what CPU load do labels fail? | Not planned yet |
 | Is pass 6's regret real, or an effect of comparing at most four placements? | `placement_oracle_m4` Q1 and Q2; registered, not run |
 | Do errors shared by a device really cancel? | Partly: `placement_oracle_m4` records every placement's prediction beside its time, on the M4 |

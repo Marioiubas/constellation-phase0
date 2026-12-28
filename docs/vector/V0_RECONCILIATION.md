@@ -61,7 +61,7 @@ to every row is a run by someone other than the author.
 | Id | Code | Run record | Status | Missing |
 |---|---|---|---|---|
 | C0 validation and characterization | measurement tools | Items 1–4 and 8–10 have records | Open: items 5–7 need the PC; the reviewer has not ruled | X3–X5, the idle pair, the review |
-| C1 architecture decisions | none (design only) | ADR-03 and ADR-04 are drafts | 2 of 10 drafted; C1-R1 (labels on a loaded host) is open | The tracker-variants result; X4 for ADR-02 |
+| C1 architecture decisions | none (design only) | ADR-03 and ADR-04 are drafts | 2 of 10 drafted; C1-R1 (labels on a loaded host) is open | A fix for C1-R1 (the two variants tested do not solve it, `tracker_variants_m4/`); X4 for ADR-02 |
 
 ### Graphics gates (`docs/phase0/07-go-no-go.md`, D3D12 only)
 | Id | Code | Run record | Status | Missing |
@@ -107,7 +107,8 @@ The script now installs them into the local `.venv`. No runtime code was involve
 existing rules and limits. `mesh-capabilities --raw-out` now writes every sample.
 
 **It has not been measured.** The Mac was running another project's long test (load 10 to 66 on
-2026-12-25), and the tracker-variants rerun has the first quiet window.
+2026-12-25), and the tracker-variants rerun had the first quiet window. That rerun finished on
+2026-12-28; the pair is next.
 
 **For the reviewer.**
 1. None of the 13 exports so far ended at or below 2.5. `idle_a` ended at 3.52 with no other process
@@ -121,7 +122,7 @@ existing rules and limits. `mesh-capabilities --raw-out` now writes every sample
 | Proposal | Repository |
 |---|---|
 | Milestones V0–V9 | C0, C1, v0.2–v1.0. These ids stay in use |
-| Review and measure `facb0dd` | The head is `0a79ab6`. The queued tracker rerun stays on the revision it was registered with, `b6a04a3` |
+| Review and measure `facb0dd` | The head is `0a79ab6`. The tracker rerun was measured on the revision it was registered with, `b6a04a3` |
 | "2 of 280 graphs" were split | 280 is decisions: 5 graphs in 40 cases, 7 rounds each |
 | 2% regret for state-aware placement | True against at most four placements per case, not against all |
 | At a larger size the CPU "may" slow the workload | It did, in all three repetitions of X1 3B. The host was busy |

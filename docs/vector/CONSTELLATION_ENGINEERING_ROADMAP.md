@@ -178,11 +178,13 @@ lifted.
       warm.
     - Candidate tracker changes for ADR-03: a longer GPU `settle`, idle measured from device
       timestamps, and heating to a busy-time target. Each needs its own pre-registered test.
-    - First test of those variants (`results_runtime/tracker_variants_m4/`): **inconclusive**,
-      because another project's build ran concurrently in 6 of 8 runs. The pre-registered
-      outputs were a candidate `settle` of 10 ms (resting on one run) and "no effect" for
-      busy-target heating (the control already ran fast). It needs a clean rerun with a
-      quiet-machine gate.
+    - Test of two of those variants (`results_runtime/tracker_variants_m4/`). The first run was
+      contaminated. The rerun of 2026-12-28 is valid:
+      - **`settle`:** the candidate is 10 ms. It removes the false `cooling` labels on fast
+        samples, but 22–29% of samples keep a `cold` label. Its cost is unmeasured.
+      - **Busy-target heating: no effect** on speed. It removes the `cold` labels, but a fifth of
+        the samples are then slow and mostly labelled `warm`.
+      - Neither makes labels trustworthy on a saturated host. C1-R1 stays open.
   - the CPU-load level at which labels fail.
   - Until then, state-conditional placement should be considered valid only on an unsaturated
     host.

@@ -34,7 +34,7 @@ are easily confused with the gates VC0–VC3.
 3. **X1 with the 3B model.** The proposal says the CPU *may* slow the combined workload. It did, in
    all three repetitions (`results_runtime/x1_m4/`; the host was busy during that run).
 4. **Which code to measure.** The proposal wants the fixes of 2026-12-25 in the next measurement.
-   The tracker-variants rerun stays on the revision it was queued with. New experiments use the
+   The tracker-variants rerun was measured on the revision it was queued with. New experiments use the
    fixed code.
 
 ## Not adopted

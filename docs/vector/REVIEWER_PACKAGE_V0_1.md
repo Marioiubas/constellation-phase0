@@ -88,7 +88,8 @@ measured by the author's agent, and none has been independently reproduced.
 | CodeProof gate compatibility | `codeproof_gate_v0.36.0/` | `90ba1a5`, `b1eff5f` | tool test | Gate v0.36.0 evaluates the reports; both real exports → block | Reports unsealed; policy digest not pinned |
 
 Studies added after the pin, with their own READMEs: `label_load_m4/` (labels fail on a saturated
-host), `gap_probe_m4/` (mixed), `tracker_variants_m4/` (inconclusive; two reruns invalid),
+host), `gap_probe_m4/` (mixed), `tracker_variants_m4/` (first run contaminated, two rerun attempts
+invalid, the third valid: `settle` candidate 10 ms, busy-target heating no effect),
 `placement_oracle_m4/` and `idle_pair_m4/` (registered, no data).
 
 ## 5. Questions the reviewer is asked to rule on
@@ -109,7 +110,8 @@ host), `gap_probe_m4/` (mixed), `tracker_variants_m4/` (inconclusive; two reruns
 - No discrete GPU, no PCIe transfer and no multi-GPU result exists.
 - **Clock-state labels (C1-R1):**
   - They are reliable at low load and under GPU-only load.
-  - Metal warm labels are unreliable when the host CPU is saturated (`label_load_m4/`).
+  - Metal warm labels are unreliable when the host CPU is saturated (`label_load_m4/`). The two
+    fixes tested do not solve this (`tracker_variants_m4/`).
   - These results were added after the review revision `b1eff5f`. They are data and
     documentation only: no code changed.
 - **Confidence intervals:**
