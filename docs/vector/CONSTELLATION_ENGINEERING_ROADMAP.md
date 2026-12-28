@@ -368,6 +368,7 @@ lifted.
 2. **VC0–VC3:** the reviewer rules on the definitions and proposed thresholds in
    `VECTOR_COMPUTE_PROTOCOL.md`.
 3. **Clean export pair:** the owner schedules a pair of exports on an idle M4 (about 9 minutes)
-   to settle C1-R1.
+   to settle C1-R1. Taken on 2026-12-28 (`results_runtime/idle_pair_m4/`), but both exports broke the
+   idle rule, very likely through their own work. The reviewer's ruling on that rule comes first.
 4. **X3–X5:** the owner schedules access to the Windows PC.
 5. **ADRs:** confirm that C1 ADRs should be written now, as documents only.

@@ -1,0 +1,11 @@
+commit bc726bfbd6ec825d216beb84fb46611557c650c1
+ProductName:		macOS
+ProductVersion:		26.5.2
+BuildVersion:		25F84
+rustc 1.100.1 (20ddd0171 2026-11-25)
+machdep.cpu.brand_string: Apple M4
+hw.perflevel0.logicalcpu: 4
+hw.perflevel1.logicalcpu: 6
+hw.memsize: 17179869184
+ lowpowermode         0
+settings poll=15 need=40 gap=14400 after=20 load=2.5 proc=20

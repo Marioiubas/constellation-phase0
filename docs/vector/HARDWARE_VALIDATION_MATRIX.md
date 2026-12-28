@@ -23,7 +23,7 @@ Hardware that exists:
 
 | Backend | Hardware | Level | Evidence | Next step |
 |---|---|---|---|---|
-| CPU | M4 (4P + 6E) | **L3** (L4 partial) | STATUS A1–A6; calibration passes 1–6; estimator study; exports | VC0 idle export pair (C1-R1) |
+| CPU | M4 (4P + 6E) | **L3** (L4 partial) | STATUS A1–A6; calibration passes 1–6; estimator study; exports | VC0: an export pair inside the idle rule (`idle_pair_m4/` broke it); C1-R1 |
 | Metal | M4 GPU | **L3** (L4 partial) | STATUS A2, A3, A5, A6; same calibration evidence | Same |
 | CPU | PC (i5-9600K) | L0 | Cross-target `cargo check` (A9) | X3 runs the workspace tests on the PC |
 | CUDA | PC (GTX 1080, sm_61) | **L0** | `ops.cu` passes clang's CUDA front end only (`compile-only`) | **X3**: `cargo test -p constellation-cuda --test hardware -- --ignored --nocapture` |

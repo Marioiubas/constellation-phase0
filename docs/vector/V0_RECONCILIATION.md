@@ -42,7 +42,7 @@ to every row is a run by someone other than the author.
 ### Compute gates (`VECTOR_COMPUTE_PROTOCOL.md` §5, all *proposed*)
 | Id | Code | Run record | Status | Missing |
 |---|---|---|---|---|
-| VC0 reproducible measurement | `mesh-capabilities`; heat tracker | `computemesh_export_m4/`, `label_load_m4/` | **Not met** (part 3). Negative control: host load is detected, GPU-only load is not | An idle pair with raw samples; a ruling on the thresholds |
+| VC0 reproducible measurement | `mesh-capabilities`; heat tracker | `computemesh_export_m4/`, `idle_pair_m4/`, `label_load_m4/` | **Not met** (part 3). Negative control: host load is detected, GPU-only load is not | A pair inside the idle rule; a ruling on that rule and the thresholds |
 | VC1 placement decisions | scheduler, cost model | Pass 6 (40 cases), `estimators_m4/` (24 cases) | **Not met**: fewer than 30 graphs. `placement_oracle_m4/` is registered but not run, and has 12 graphs, so it cannot meet VC1 either | A registered set of ≥ 30 graphs with an interval; VC0 first |
 | VC2 independent requests | none in the runtime (llama.cpp script) | `x1_m4/` | **Not met**: pilot, n = 3. Gain with 0.5B, **loss with 3B** | ≥ 10 repetitions, a fixed δ, latency bound, idle host |
 | VC3 model split over devices | none | none | **Not started** | Everything |
@@ -60,7 +60,7 @@ to every row is a run by someone other than the author.
 ### Milestones (`CONSTELLATION_ENGINEERING_ROADMAP.md` §4)
 | Id | Code | Run record | Status | Missing |
 |---|---|---|---|---|
-| C0 validation and characterization | measurement tools | Items 1–4 and 8–10 have records | Open: items 5–7 need the PC; the reviewer has not ruled | X3–X5, the idle pair, the review |
+| C0 validation and characterization | measurement tools | Items 1–4 and 8–10 have records | Open: items 5–7 need the PC; the reviewer has not ruled | X3–X5, a pair inside the idle rule, the review |
 | C1 architecture decisions | none (design only) | ADR-03 and ADR-04 are drafts | 2 of 10 drafted; C1-R1 (labels on a loaded host) is open | A fix for C1-R1 (the two variants tested do not solve it, `tracker_variants_m4/`); X4 for ADR-02 |
 
 ### Graphics gates (`docs/phase0/07-go-no-go.md`, D3D12 only)
@@ -86,7 +86,7 @@ The script now installs them into the local `.venv`. No runtime code was involve
 | Incompatible binary | `c_programs_built_for_another_abi_stop_at_once` (added 2026-12-27; before that the examples reported a mismatch and carried on, or did not check). It covers C programs that check; the library cannot stop one that does not |
 
 ## 3. Idle pair on the M4
-**The existing exports do not meet the requirement.**
+**No export meets the requirement, including the new pair of 2026-12-28.** The older ones:
 
 | Export | Load, start → end (limit 2.5) | Other processes above 20% CPU |
 |---|---|---|
@@ -106,17 +106,24 @@ The script now installs them into the local `.venv`. No runtime code was involve
 **What was done.** A new pair is registered in `results_runtime/idle_pair_m4/PROTOCOL.md`, with the
 existing rules and limits. `mesh-capabilities --raw-out` now writes every sample.
 
-**It has not been measured.** The Mac was running another project's long test (load 10 to 66 on
-2026-12-25), and the tracker-variants rerun had the first quiet window. That rerun finished on
-2026-12-28; the pair is next.
+**Result (2026-12-28, `results_runtime/idle_pair_m4/`).** Both exports broke the idle rule, so the pair
+is not gate evidence.
+- **Idle rule:** the load ended at 3.71 and 3.77. One reading in export 1 showed another process at
+  28.8% CPU.
+- **Condition 1:** met.
+- **Condition 2:** not met. One of four statistics agrees. Warm Metal was 24.7% slower in the second
+  export, because of 12 of its 40 groups.
+- **Condition 3:** met, 100% in both. The slow groups were labelled `warm` too: the condition checks
+  the label against the pass, not against the speed.
 
 **For the reviewer.**
-1. None of the 13 exports so far ended at or below 2.5. `idle_a` ended at 3.52 with no other process
-   above 4% at that moment. The export uses all cores, so its own work may break the end-load limit.
-   The limit stays as it is. Should end load be judged this way for a run that loads the machine
-   itself?
+1. None of the 15 exports so far ended at or below 2.5. In the new pair the load passed the limit only
+   when the export's own warm CPU pass began, with all other processes together at 3% and 12% CPU. The
+   limit stays as it is. Should end load be judged this way for a run that loads the machine itself?
 2. Condition 2 is strict. Two runs of an unchanged machine agree on one statistic about 83% of the
    time, and on four independent ones about 48%.
+3. Should condition 3 also check speed? Today a group that runs 2 to 4 times slower than before still
+   counts as correctly labelled.
 
 ## 4. Where the proposal and the repository disagree
 | Proposal | Repository |

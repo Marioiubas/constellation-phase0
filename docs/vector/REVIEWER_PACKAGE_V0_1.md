@@ -90,7 +90,8 @@ measured by the author's agent, and none has been independently reproduced.
 Studies added after the pin, with their own READMEs: `label_load_m4/` (labels fail on a saturated
 host), `gap_probe_m4/` (mixed), `tracker_variants_m4/` (first run contaminated, two rerun attempts
 invalid, the third valid: `settle` candidate 10 ms, busy-target heating no effect),
-`placement_oracle_m4/` and `idle_pair_m4/` (registered, no data).
+`idle_pair_m4/` (both exports broke the idle rule; warm Metal differed by 25%),
+`placement_oracle_m4/` (registered, no data).
 
 ## 5. Questions the reviewer is asked to rule on
 1. **A1–A14:** whether each criterion is met as stated, and whether any STATUS claim
@@ -101,7 +102,7 @@ invalid, the third valid: `settle` candidate 10 ms, busy-target heating no effec
    any "physical-pilot" result may be cited as more than a pilot.
 4. **Freeze:** whether the evidence justifies lifting the v0.1 freeze for v0.2 (roadmap §4),
    or which experiments must come first. The author's recommendation is that it does not,
-   until X3–X5 and the idle export pair (C1-R1) exist.
+   until X3–X5 and an export pair inside the idle rule (C1-R1) exist.
 5. **Interfaces:** whether the capability export (`COMPUTEMESH_EXPORT.md`) and the interface
    drafts (`interfaces/`) are acceptable as proposals to their owning projects.
 
