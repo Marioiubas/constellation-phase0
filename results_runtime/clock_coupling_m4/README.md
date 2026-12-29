@@ -76,7 +76,13 @@ own test. All follow from `raw_*.jsonl`.
   from less work.
 - **The timed `matmul` agrees:** 0.477 ms after a `warm` label, 0.157 ms after a `cold` one. After idling
   it takes 0.471 ms.
-- So here `warm` often meant a GPU at its cold speed. This may also be part of C1-R1 *(hypothesis)*.
+- **For `add` it is less clear** *(added after the first version of this page)*. When the load products had
+  been slow (over 3 ms each), the next `matmul` ran at idle speed in 42 of 43 trials. The next `add` took
+  0.145 ms (median of 35), against 0.117 ms after `both_full` and about 0.5 ms after idling.
+- So here `warm` often meant a GPU at its cold speed *for `matmul`*. One label may not fit both ops, even on
+  one device. This may also be part of C1-R1 *(hypothesis)*.
+- **Loading the GPU alone was not always enough either:** after `own`, 17 of 58 `matmul` launches took about
+  0.25 ms, twice the warm time, all labelled `warm`.
 
 ### 2. The slow GPU looks underfed, not slowed by the CPU
 - With both devices loaded but the GPU never waiting (`both_full`), it was as fast as when loaded alone:
