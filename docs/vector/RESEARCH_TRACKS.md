@@ -68,12 +68,18 @@ host load average 2–5. **None of it is a multi-GPU result.**
 | Single-device LLM baseline (llama.cpp, 0.5B/3B) | `results_runtime/LLM_BASELINE_M4.md` | The bar any placement must beat. 3B: Metal ~41–45 tok/s decode | No Constellation placement in the loop |
 | Calibrated cost model, clock-state input | `results_runtime/COST_MODEL_CALIBRATION_M4.md` passes 1–5 | Per-op prediction error; idle vs sustained clocks matter (GPU ~4×, CPU ~5×) | Generalisation beyond M4 |
 | Multi-op admission probe | same file, pass 6; `results_runtime/admission_m4/` | With device state in the model, choices beat state-blind (7/7 differing decisions; mean regret ~2% vs ~14.5%) | A split was admitted 2 of 280 times. **Gains came from choosing the right single device, not from splitting work.** |
+| Every-placement test | `results_runtime/placement_oracle_m4/` | Whether pass 6 compared enough placements: **inconclusive** (gap 3.8%, 95% interval 0.9–9.1%). No control graph was split | The planner's regret: too many labels failed for that part to count |
 | A4 negative control | `crates/constellation-integration/tests/a4_admission.rs` | The net-margin rule declines a transfer-dominated graph on real hardware | Adverse PCIe topologies (none available) |
 
-The pass-6 finding is the most important for the review's thesis. On this machine,
+The pass-6 finding is the most important for the review's thesis. In its five graphs,
 heterogeneous *splits* almost never beat the best single device. The conservative rule cost
 one missed 17% gain in 280 plans. That is the "know when not to distribute" behaviour the
 review asks for, measured on one machine.
+
+**The every-placement test of 2026-12-29 narrows this** (descriptive, not registered). In 5 of its 48
+cases a split was clearly faster than the best single device, by 11–57%, and the planner chose none
+of them. It also admitted one split that was 27–63% slower. Knowing when *not* to distribute is
+therefore not yet shown in general, even on this machine.
 
 ## 4. Compute-track gates (submitted for independent review; not yet acceptance requirements)
 

@@ -22,7 +22,7 @@ are easily confused with the gates VC0–VC3.
 | V9 Product and publication | v0.8–v1.0 | Held | A package for independent reproduction |
 
 ## Taken up now, inside the freeze
-- The every-placement test: protocol registered, not run.
+- The every-placement test: run on 2026-12-29, inconclusive (`results_runtime/placement_oracle_m4/`).
 - Drafts of ADR-03 and ADR-04.
 
 ## Where this repository differs from the proposal

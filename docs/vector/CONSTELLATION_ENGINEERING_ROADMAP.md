@@ -53,7 +53,9 @@ repository's own evidence and corrects or qualifies three points.
      It is a strong pilot signal, not an established effect size.
    - "Best" meant the fastest of at most four placements (all-GPU, all-CPU and the two planners'
      choices), and the cost model kept learning during the run. True regret could be higher.
-     `results_runtime/placement_oracle_m4/PROTOCOL.md` registers a test against every placement.
+   - A test against every placement ran on 2026-12-29 (`results_runtime/placement_oracle_m4/`). Whether
+     four candidates were enough is **inconclusive**, and its regret figures are **not usable**: 95.3% of
+     labels were as intended, and 99% was required.
 2. **The controlled estimator study supports the same direction under a pre-registered protocol.**
    - Source: `results_runtime/estimators_m4/`.
    - Pooled estimators had 22–39% placement regret; clock-state-conditional ones had 0.8–3%.
@@ -67,11 +69,19 @@ repository's own evidence and corrects or qualifies three points.
      `cooling`/`cold`.
    - One group labelled warm ran at the cold time.
    - Any milestone that relies on state-aware placement inherits this open problem (§4, C1-R1).
+4. **A correct label may still not give the speed, even on a quiet host.**
+   - Source: `results_runtime/placement_oracle_m4/README.md` (descriptive); also visible in pass 6.
+   - A CPU labelled `cold` ran about four times faster than cold when only the GPU had been heated.
+   - One clock state per device may therefore be too little on this chip. It needs its own test.
 
 **Accepted as an engineering principle** (pending review): most of the measured benefit came
 from choosing the right single device, not from splitting work. A split was admitted 2 of 280
 times. The one split that measured fastest was declined by the conservative rule, a missed 17%
 gain rather than a harmful offload.
+
+**This principle is weaker since 2026-12-29** (`results_runtime/placement_oracle_m4/`, descriptive). On
+graphs with several matrix products, some splits beat the best single device by 11–57% and were not
+chosen, and one admitted split was harmful.
 
 ## 2. Target architecture (v1.0) mapped to what exists
 The seven layers are labels for responsibilities. Most of them exist as v0.1 modules and should

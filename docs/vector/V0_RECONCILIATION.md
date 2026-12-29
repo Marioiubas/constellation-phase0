@@ -43,7 +43,7 @@ to every row is a run by someone other than the author.
 | Id | Code | Run record | Status | Missing |
 |---|---|---|---|---|
 | VC0 reproducible measurement | `mesh-capabilities`; heat tracker | `computemesh_export_m4/`, `idle_pair_m4/`, `label_load_m4/` | **Not met** (part 3). Negative control: host load is detected, GPU-only load is not | A pair inside the idle rule; a ruling on that rule and the thresholds |
-| VC1 placement decisions | scheduler, cost model | Pass 6 (40 cases), `estimators_m4/` (24 cases) | **Not met**: fewer than 30 graphs. `placement_oracle_m4/` is registered but not run, and has 12 graphs, so it cannot meet VC1 either | A registered set of ≥ 30 graphs with an interval; VC0 first |
+| VC1 placement decisions | scheduler, cost model | Pass 6 (40 cases), `estimators_m4/` (24 cases), `placement_oracle_m4/` (48 cases) | **Not met**: fewer than 30 graphs in each. In `placement_oracle_m4/` the regret part is not usable, because too many labels failed | A registered set of ≥ 30 graphs with an interval; labels that match the speed; VC0 first |
 | VC2 independent requests | none in the runtime (llama.cpp script) | `x1_m4/` | **Not met**: pilot, n = 3. Gain with 0.5B, **loss with 3B** | ≥ 10 repetitions, a fixed δ, latency bound, idle host |
 | VC3 model split over devices | none | none | **Not started** | Everything |
 
@@ -123,7 +123,8 @@ is not gate evidence.
 2. Condition 2 is strict. Two runs of an unchanged machine agree on one statistic about 83% of the
    time, and on four independent ones about 48%.
 3. Should condition 3 also check speed? Today a group that runs 2 to 4 times slower than before still
-   counts as correctly labelled.
+   counts as correctly labelled. `placement_oracle_m4/` adds a second example: a CPU labelled `cold` ran
+   at warm speed when only the GPU had been heated.
 
 ## 4. Where the proposal and the repository disagree
 | Proposal | Repository |
@@ -131,7 +132,7 @@ is not gate evidence.
 | Milestones V0–V9 | C0, C1, v0.2–v1.0. These ids stay in use |
 | Review and measure `facb0dd` | The head is `0a79ab6`. The tracker rerun was measured on the revision it was registered with, `b6a04a3` |
 | "2 of 280 graphs" were split | 280 is decisions: 5 graphs in 40 cases, 7 rounds each |
-| 2% regret for state-aware placement | True against at most four placements per case, not against all |
+| 2% regret for state-aware placement | True against at most four placements per case. The test against all placements (2026-12-29) gave no usable regret |
 | At a larger size the CPU "may" slow the workload | It did, in all three repetitions of X1 3B. The host was busy |
 | "Complete" X1 and X2 | X2 is done; X1 has a pilot |
 | Placement can rely on device state | Metal's warm labels fail when the host CPU is saturated (C1-R1). The proposal does not mention it |
@@ -144,7 +145,7 @@ None is started. The author's view:
 
 | Milestone | Would do it? | Why |
 |---|---|---|
-| V2 prediction and uncertainty | **Measurement part next; code later** | The every-placement test is registered and needs only a quiet Mac. Scheduler changes wait for the review |
+| V2 prediction and uncertainty | **Measurement part next; code later** | The every-placement test has run (2026-12-29) and was inconclusive. Next would be a registered test of whether one clock state per device is enough. Scheduler changes wait for the review |
 | V3 residency and memory safety | Later | First measure what repeated uploads cost. On unified memory it may be little, so X4 decides |
 | V4 independent workloads, local scheduler | Later | X1 is n = 3 and negative for the larger model. A properly sized VC2 run comes first |
 | V5 NeuralSurgeon weight operations | Profile only, later | No real profile exists. If the supported operators are a small share of the time, there is nothing to speed up |

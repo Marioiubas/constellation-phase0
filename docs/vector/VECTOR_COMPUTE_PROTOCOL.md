@@ -141,6 +141,8 @@ rules.
   - pass condition: zero false admits.
 - **Current state (M4):**
   - Pilot only. Pass 6: 40 cases, one run pair, mean regret ~2% vs ~14.5%, no interval.
+  - Every-placement test (`results_runtime/placement_oracle_m4/`, 48 cases): regret not usable, because
+    95.3% of labels were as intended and 99% was required.
   - Estimator study: conditional estimators 0.8–3% regret, under a pre-registered protocol.
   - Its pre-registered interval addendum gives:
     - conditional estimators: 95% intervals for mean regret of [0.0, 6.0]%;
