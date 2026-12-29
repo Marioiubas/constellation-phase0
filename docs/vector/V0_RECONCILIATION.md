@@ -124,7 +124,8 @@ is not gate evidence.
    time, and on four independent ones about 48%.
 3. Should condition 3 also check speed? Today a group that runs 2 to 4 times slower than before still
    counts as correctly labelled. `placement_oracle_m4/` adds a second example: a CPU labelled `cold` ran
-   at warm speed when only the GPU had been heated.
+   at warm speed when only the GPU had been heated. `clock_coupling_m4/` confirms that one in a registered
+   test, and adds a third (descriptive): with both devices loaded, slow GPUs were labelled `warm`.
 
 ## 4. Where the proposal and the repository disagree
 | Proposal | Repository |

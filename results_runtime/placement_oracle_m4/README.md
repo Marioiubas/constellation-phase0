@@ -61,6 +61,8 @@ All-CPU time relative to both devices cold, over the 12 graphs:
 - So on this chip, one clock state per device does not describe the speed. The cause is unknown
   *(hypothesis: shared clock and power management)*; clocks were not read.
 - The label check compares the label with the preparation, not with the speed. It cannot see this.
+- **Later test (2026-12-29, `../clock_coupling_m4/`):** the CPU part is confirmed by a registered test. The
+  GPU part was not measured there.
 
 ### 2. Some splits were clearly faster, and the planner chose none of them
 The five missed placements, against the best of the pass 6 set, which was a single device each time:

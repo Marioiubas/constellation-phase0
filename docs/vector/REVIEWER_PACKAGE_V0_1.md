@@ -92,7 +92,8 @@ host), `gap_probe_m4/` (mixed), `tracker_variants_m4/` (first run contaminated, 
 invalid, the third valid: `settle` candidate 10 ms, busy-target heating no effect),
 `idle_pair_m4/` (both exports broke the idle rule; warm Metal differed by 25%),
 `placement_oracle_m4/` (every placement of 12 small graphs: Q1 inconclusive, Q2 not usable, Q3 pass; a
-"cold" CPU ran at warm speed when the GPU was busy).
+"cold" CPU ran at warm speed when the GPU was busy),
+`clock_coupling_m4/` (registered test of that: confirmed for the CPU, not measured for the GPU).
 
 ## 5. Questions the reviewer is asked to rule on
 1. **A1–A14:** whether each criterion is met as stated, and whether any STATUS claim
@@ -119,7 +120,7 @@ invalid, the third valid: `settle` candidate 10 ms, busy-target heating no effec
 - **Confidence intervals:**
   - Up to the pin, only the estimator study has them, from a pre-registered addendum
     (`estimators_m4/ci.json`).
-  - Of the later studies, `idle_pair_m4/` and `placement_oracle_m4/` have them.
+  - Of the later studies, `idle_pair_m4/`, `placement_oracle_m4/` and `clock_coupling_m4/` have them.
 - Graphics G1/G2 are not passed. Nothing in this package bears on them.
 
 **Latest `check_all.sh` on the review revision** (author's run, 2026-12-20, M4, load average

@@ -1,0 +1,298 @@
+{
+ "clean_blocks": [
+  30,
+  28
+ ],
+ "q1_cpu": {
+  "verdict": "not enough",
+  "failed_checks": [],
+  "comparisons": {
+   "cold add_1M": {
+    "ratio": 0.17303254285702815,
+    "ci99": [
+     0.16622243960938665,
+     0.18088683385640517
+    ]
+   },
+   "cold matmul_256": {
+    "ratio": 0.17389903982854324,
+    "ci99": [
+     0.16932788168543483,
+     0.18731452171525403
+    ]
+   },
+   "warm add_1M": {
+    "ratio": 1.0201450073250182,
+    "ci99": [
+     1.000113793455514,
+     1.0402336679392474
+    ]
+   },
+   "warm matmul_256": {
+    "ratio": 1.002900271240067,
+    "ci99": [
+     0.9943811485556673,
+     1.0114725871774366
+    ]
+   }
+  },
+  "controls": {
+   "add_1M": {
+    "own/idle": {
+     "ratio": 0.1688065103583854,
+     "ci99": [
+      0.16261675651504423,
+      0.17235184736325052
+     ]
+    },
+    "idle2/idle": {
+     "ratio": 1.008344769646491,
+     "ci99": [
+      0.9618616524216524,
+      1.0459281562109286
+     ]
+    }
+   },
+   "matmul_256": {
+    "own/idle": {
+     "ratio": 0.1541984905603869,
+     "ci99": [
+      0.14978616849891105,
+      0.15697045001599294
+     ]
+    },
+    "idle2/idle": {
+     "ratio": 0.9986113707279836,
+     "ci99": [
+      0.9683571875725795,
+      1.0299359760264033
+     ]
+    }
+   }
+  },
+  "label_rate": {
+   "idle": 1.0,
+   "other": 1.0,
+   "own": 1.0,
+   "both": 1.0
+  }
+ },
+ "q2_gpu": {
+  "verdict": "not measured",
+  "failed_checks": [
+   "labels are not as intended"
+  ],
+  "comparisons": {
+   "cold add_1M": {
+    "ratio": 0.7238356008771867,
+    "ci99": [
+     0.6289573960902901,
+     0.9302347119636791
+    ]
+   },
+   "cold matmul_256": {
+    "ratio": 1.0154218510972386,
+    "ci99": [
+     0.9975146142795588,
+     1.0185233938890044
+    ]
+   },
+   "warm add_1M": {
+    "ratio": 1.2099664020903607,
+    "ci99": [
+     1.0846515229366702,
+     1.2803410065299121
+    ]
+   },
+   "warm matmul_256": {
+    "ratio": 4.135213471193294,
+    "ci99": [
+     3.775719194731112,
+     4.150881701632459
+    ]
+   }
+  },
+  "controls": {
+   "add_1M": {
+    "own/idle": {
+     "ratio": 0.22497027179835663,
+     "ci99": [
+      0.21806053582790547,
+      0.2547681619910526
+     ]
+    },
+    "idle2/idle": {
+     "ratio": 1.0056881889048117,
+     "ci99": [
+      0.9629722672252472,
+      1.0939984385447945
+     ]
+    }
+   },
+   "matmul_256": {
+    "own/idle": {
+     "ratio": 0.2444542520514211,
+     "ci99": [
+      0.2407318287262557,
+      0.26688447294984674
+     ]
+    },
+    "idle2/idle": {
+     "ratio": 1.0134774865749723,
+     "ci99": [
+      0.9904580799543986,
+      1.0168142601237344
+     ]
+    }
+   }
+  },
+  "label_rate": {
+   "idle": 1.0,
+   "other": 1.0,
+   "own": 1.0,
+   "both": 0.8189655172413793
+  }
+ },
+ "q3_cpu_cause": {
+  "reading": "GPU activity",
+  "per_op": {
+   "add_1M": "GPU activity",
+   "matmul_256": "GPU activity"
+  },
+  "shares": {
+   "add_1M": {
+    "host_wake": {
+     "share": 0.02966327539675184,
+     "ci99": [
+      0.014986388400379731,
+      0.06066068324361558
+     ],
+     "reading": "not sufficient"
+    },
+    "gpu_few": {
+     "share": 0.9818052531871023,
+     "ci99": [
+      0.9487541962098365,
+      1.0180225026210785
+     ],
+     "reading": "sufficient"
+    }
+   },
+   "matmul_256": {
+    "host_wake": {
+     "share": 0.019388161158947467,
+     "ci99": [
+      0.006854683657032284,
+      0.03601446484546353
+     ],
+     "reading": "not sufficient"
+    },
+    "gpu_few": {
+     "share": 0.9884248985212115,
+     "ci99": [
+      0.9515765065008617,
+      1.0310102167457524
+     ],
+     "reading": "sufficient"
+    }
+   }
+  },
+  "failed_checks": []
+ },
+ "q4_gpu_cause": {
+  "reading": "not measured",
+  "failed_checks": [
+   "labels are not as intended"
+  ]
+ },
+ "preparations": {
+  "gpu_few GPU busy / other": 1.2446220320596082,
+  "gpu_few process CPU / other": 0.12516294799304412,
+  "host_wake process CPU / other": 1.1962366099270365,
+  "host_wake wake-ups / other": 0.9775784753363229,
+  "both_full GPU busy share": 0.9979742444391346
+ },
+ "reported_only": {
+  "one_core/idle": {
+   "add_1M": {
+    "ratio": 0.24937899681929313,
+    "ci99": [
+     0.19395131881081756,
+     0.2755397042362165
+    ]
+   },
+   "matmul_256": {
+    "ratio": 0.18212579051048916,
+    "ci99": [
+     0.17619504742134487,
+     0.18880442232735464
+    ]
+   }
+  },
+  "gpu_ms_per_load_product": {
+   "own": 1.7791871614937036,
+   "both": 3.578435754765577,
+   "both_full": 0.8512958330532707
+  },
+  "median_device_ms": {
+   "cpu add_1M both": 0.1867079581565821,
+   "cpu add_1M gpu_few": 0.1936874989151339,
+   "cpu add_1M host_wake": 1.029229211594774,
+   "cpu add_1M idle": 1.084205807031119,
+   "cpu add_1M idle2": 1.0932532547401814,
+   "cpu add_1M one_core": 0.2703781565030726,
+   "cpu add_1M other": 0.1876028877709509,
+   "cpu add_1M own": 0.1830209987952202,
+   "cpu matmul_256 both": 0.2807914969332227,
+   "cpu matmul_256 gpu_few": 0.32220843254018044,
+   "cpu matmul_256 host_wake": 1.7551605152378513,
+   "cpu matmul_256 idle": 1.8157083086911288,
+   "cpu matmul_256 idle2": 1.8131869629842368,
+   "cpu matmul_256 one_core": 0.3306873110568351,
+   "cpu matmul_256 other": 0.3157499314900955,
+   "cpu matmul_256 own": 0.27997948049812504,
+   "gpu add_1M both": 0.13758334631302882,
+   "gpu add_1M both_full": 0.11670822029579624,
+   "gpu add_1M idle": 0.5054374575981903,
+   "gpu add_1M idle2": 0.5083124813365765,
+   "gpu add_1M other": 0.36585362582642356,
+   "gpu add_1M own": 0.11370840221293521,
+   "gpu matmul_256 both": 0.4765833709792524,
+   "gpu matmul_256 both_full": 0.11502078079912624,
+   "gpu matmul_256 idle": 0.471458375087721,
+   "gpu matmul_256 idle2": 0.477812449008624,
+   "gpu matmul_256 other": 0.4787291359468699,
+   "gpu matmul_256 own": 0.1152500044554472
+  },
+  "median_host_ms": {
+   "cpu add_1M both": 0.193896,
+   "cpu add_1M gpu_few": 0.206979,
+   "cpu add_1M host_wake": 1.0744790000000002,
+   "cpu add_1M idle": 1.1363745,
+   "cpu add_1M idle2": 1.1453125,
+   "cpu add_1M one_core": 0.293771,
+   "cpu add_1M other": 0.1998125,
+   "cpu add_1M own": 0.190312,
+   "cpu matmul_256 both": 0.2862705,
+   "cpu matmul_256 gpu_few": 0.33183300000000004,
+   "cpu matmul_256 host_wake": 1.806104,
+   "cpu matmul_256 idle": 1.8674795,
+   "cpu matmul_256 idle2": 1.8659789999999998,
+   "cpu matmul_256 one_core": 0.34199999999999997,
+   "cpu matmul_256 other": 0.324021,
+   "cpu matmul_256 own": 0.285792,
+   "gpu add_1M both": 0.6539379999999999,
+   "gpu add_1M both_full": 0.4739795,
+   "gpu add_1M idle": 1.7703954999999998,
+   "gpu add_1M idle2": 2.211104,
+   "gpu add_1M other": 1.363625,
+   "gpu add_1M own": 0.4722915,
+   "gpu matmul_256 both": 0.805021,
+   "gpu matmul_256 both_full": 0.33522949999999996,
+   "gpu matmul_256 idle": 1.5476455,
+   "gpu matmul_256 idle2": 1.503792,
+   "gpu matmul_256 other": 1.2256040000000001,
+   "gpu matmul_256 own": 0.3253125
+  }
+ }
+}

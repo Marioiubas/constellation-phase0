@@ -72,7 +72,9 @@ repository's own evidence and corrects or qualifies three points.
 4. **A correct label may still not give the speed, even on a quiet host.**
    - Source: `results_runtime/placement_oracle_m4/README.md` (descriptive); also visible in pass 6.
    - A CPU labelled `cold` ran about four times faster than cold when only the GPU had been heated.
-   - One clock state per device may therefore be too little on this chip. It needs its own test.
+   - **Confirmed for the CPU by a registered test** (`results_runtime/clock_coupling_m4/`, 2026-12-29): 0.17
+     of its cold time, explained by GPU activity. One clock state is not enough for the CPU on this chip.
+   - The GPU half of that test was not measured, because too many labels failed.
 
 **Accepted as an engineering principle** (pending review): most of the measured benefit came
 from choosing the right single device, not from splitting work. A split was admitted 2 of 280
