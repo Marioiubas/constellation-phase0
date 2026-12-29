@@ -1,7 +1,10 @@
 # Speed label (M4): can the GPU's label follow its speed instead of its busy time?
 
-Status: **draft, not registered.** No probe, runner or evaluator exists, and no data. The owner has
-approved the two limits. The rest can still change until it is registered.
+Status: **registered on 2026-12-29, by the commit that adds the probe, runner and evaluator. No data exists
+yet.** The owner approved it, including the two limits. Nothing here may change from now on.
+- Probe: `crates/constellation-cli/examples/speed_label.rs`
+- Runner: `scripts/vector/speed_label_run.sh`
+- Evaluator: `python/experiments/speed_label_eval.py`
 
 This would be a measurement. The rules are computed afterwards from a log, so no runtime code changes.
 Adopting one needs the v0.1 freeze lifted and its own review.
@@ -26,19 +29,22 @@ Each says `fast` or `slow` just before the timed launch.
 
 | Rule | Says `fast` when |
 |---|---|
-| `now` | The current tracker says `warm` or `cooling` |
-| `speed` | The median slowdown of the last 3 load launches is below 2, and the last one ended less than 100 ms ago |
-| `work` | As `now`, but each launch adds its *warm* time instead of its measured time, and the threshold is 150 ms instead of 300 ms |
+| `now` | The current tracker says `warm` or `cooling`. A load is counted as one lump, as `heat_devices` does |
+| `now_each` | The same, with every submission counted by itself, as ordinary launches are |
+| `speed` | The median time of the last 3 load submissions is nearer to that op's warm time than to its cold time, and the last one ended less than 150 ms ago |
+| `work` | As `now`, but a load adds its launches' *warm* time instead of the measured time, and the threshold is 150 ms instead of 300 ms |
 
-- **Slowdown** = a launch's device time / the warm time of that op and size.
-- **Where the numbers come from:** 2 is about the middle (geometric mean) between warm and cold, which differ
-  about 4 times. 100 ms is the longest idle time after which the duty probe still found the GPU mostly fast.
-  150 ms was chosen on the `clock_coupling_m4` data.
+- **"Nearer"** means below √(cold × warm). Submissions with several launches count per launch.
+- **Where the numbers come from:** in the duty probe the GPU was mostly fast after 100 ms of idling and mostly
+  slow after 200 ms, so 150 ms. The 150 ms of work was chosen on the `clock_coupling_m4` data.
 - They are fixed at registration and not fitted to the new data.
+- **The two current rules differ a lot.** Short gaps between submissions cost `now_each` heat. A new rule has
+  to beat both.
 
 ## One trial
 GPU only. Everything idles for 300 ms, then one preparation runs, then **one** launch is timed with nothing
-else running. Its output is checked. The end and device time of every load launch are logged.
+else running. Its output is checked. For each load the log keeps the count, the busy time, the end and the
+last 10 submissions.
 
 | Preparation | What runs |
 |---|---|
@@ -56,22 +62,32 @@ else running. Its output is checked. The end and device time of every load launc
 - **`full_*`** tests forgetting. `short` tests a burst too short to be sure of.
 
 ## What counts as fast
-- **Reference times** come from a setup phase in each process, before any trial: warm = median of the last
-  20 launches of a 2 s `full` load; cold = median of 10 single launches, each after 1 s of idling. Both are
-  taken for the two targets and the two load ops.
+- **Reference times** come from a setup phase in each process, before any trial, for the two targets and the
+  two load ops. Cold = median of 10 single launches, each after 1 s of idling. Warm = median of 10 single
+  launches, each right after a `full` load (targets), or of the last 20 submissions of a 2 s load (load ops).
 - **A timed launch is fast** if it takes less than √(cold × warm) of its op.
 
 ## Size
 - **A block** is 11 preparations × 2 targets, 22 trials in shuffled order, about 18 s.
 - **60 blocks** in two processes of 30, seeds 1 and 2: about 20 minutes with the setup.
-- **Precision:** that gives 540 loaded trials per op. If trials were independent, a 99% interval would be
-  about ±2.5 points at an error rate of 5%, and ±3.5 at 10%. Trials in one block may be alike, so the real
-  one can be wider. This has to be simulated before registration.
+- **Precision,** simulated for 540 loaded trials per op. The range runs from independent trials to trials
+  that are alike within a block (correlation 0.3).
+
+| True value | Found |
+|---|---|
+| Error rate 5% | "Good enough" in 53–98% of runs |
+| Error rate 7% | "Good enough" in 20–56%; otherwise inconclusive |
+| Error rate 20% | "Not good enough" in 86–100% |
+| Gain 22 points (25% down to 3%) | "Better" in 99–100% |
+| Gain 10 points | "Better" in 10–31%; otherwise inconclusive |
+| No gain | "Not better" in only 8–25%; otherwise inconclusive |
+
+  So the test finds a large improvement reliably. It is weak at proving that there is none.
 
 ## Statistics
 - **Error rate** of a rule: the share of loaded trials (all but `idle` and `idle2`) where it said `fast` and
   the launch was slow, or the other way round. Per target op. The two kinds are also reported apart.
-- **Gain** of a rule: the error rate of `now` minus its own, on the same trials.
+- **Gain** of a rule: the error rate of a current rule minus its own, on the same trials.
 - **Intervals are 99%:** bootstrap, 10 000 draws, whole blocks resampled within each process.
 
 ## Decision rules
@@ -79,7 +95,7 @@ Per rule (`speed`, `work`) and per target op:
 
 | Question | Yes | No | Otherwise |
 |---|---|---|---|
-| **Q1** Better than `now`? | Gain wholly above 5 points | Gain wholly below 5 points | Inconclusive |
+| **Q1** Better than today? | Gain over `now` *and* over `now_each` wholly above 5 points | Either wholly below 5 points | Inconclusive |
 | **Q2** Good enough? | Error rate wholly at or below 10% | Wholly above 10% | Inconclusive |
 
 **Q3**, for each rule:
@@ -90,20 +106,20 @@ Per rule (`speed`, `work`) and per target op:
 | Yes | No, or the reverse | One label is not enough; it would have to depend on the kind of op |
 | Any other combination | | Not resolved |
 
-- If both rules pass, the one with the lower error rate over both ops is named, but only if the 99% interval
-  of the difference excludes 0. Otherwise `speed` is preferred, because it has no threshold that was chosen
-  on earlier data for this GPU load.
+- **A candidate** is a rule with "yes" to Q1 and Q2 for both ops. If both rules are, `work` is named only if
+  its error rate over both ops is lower with a 99% interval that excludes 0. Otherwise it is `speed`, which has
+  no threshold chosen on earlier data for this load and does not depend on how launches are counted.
 - **10% is a limit for this test only.** VC0 condition 3 asks for 99% correct labels. Passing here does not
   meet it, and nothing here changes it.
 
 ## Checks
 | Check | If it fails |
 |---|---|
-| Cold reference at least 2.5 times the warm one, for each op used | Nothing is measured for that op |
-| At least 20% of the loaded trials are fast and at least 20% slow, per target op | That op: "not measured", because a constant answer would look good |
+| Cold reference at least 2 times the warm one, in both processes | A target: that op. A load op: nothing is measured |
+| At least 15% of the loaded trials are fast and at least 15% slow, per target op | That op: "not measured". Below that, a rule that always gives the same answer could come near the 10% limit |
 | `idle2` and `idle` have the same share of fast launches (99% interval of the difference contains 0) | That op: "not measured" |
-| `full`: GPU busy for at least 95% of the load time | Nothing is measured |
-| `now`, recomputed from the log, equals the label the runtime's own code gave, in every trial | Nothing is measured |
+| The `full` loads: GPU busy for at least 95% of the load time | Nothing is measured |
+| `now`, recomputed from the log, equals the label the runtime's own code gave, in every trial | The attempt |
 | Every output is correct | The attempt |
 
 ## Conditions
@@ -133,7 +149,25 @@ good, and that data will not be used again. Wrong answers in `own`, `both` and `
 | `work` | 7 of 174 (4%) | 28 of 174 (16%) |
 | Mean speed of the whole load (that log has no single launches) | 24 of 174 (14%) | 37 of 174 (21%) |
 
-- **`speed` itself has never been tried,** because it needs the last launches.
+- **`speed` itself has never been scored,** because that log has no single launches.
+- **A short trial** (`TRIAL=1`, five blocks, 2026-12-29) launched no target. What it showed about the loads:
+
+| Preparation | Loads that ended fast | `now` | `now_each` | At least 150 ms of work |
+|---|---|---|---|---|
+| `own` | 3 of 5 | `warm` in 5 | `cold` in 5 | 4 of 5 |
+| `short` | 2 of 5 | `cold` in 5 | `cold` in 5 | 0 of 5 |
+| `both` | 3 of 5 | `warm` in 2, the two slow ones | `cold` in 5 | 3 of 5 |
+| `full` | 5 of 5 | `warm` in 5 | `warm` in 5 | 5 of 5 |
+| `own_add` | 2 of 5 | `warm` in 5 | `cold` in 5 | 4 of 5 |
+| `both_add` | 5 of 5 | `cold` in 5 | `cold` in 5 | 0 of 5 |
+
+- **Changed because of the trial:** `now_each` was added; the expiry of `speed` went from 100 to 150 ms, because
+  100 ms would have fallen exactly on `full_100`; "nearer to warm" replaced a fixed factor of 2, and the
+  contrast check went from 2.5 to 2, because `add` 2²² differs only 2.8 times.
+- **Changed while testing the evaluator on made-up data:** the share check went from 20% to 15%, so that
+  `add` is not thrown out for being fast too often.
+- **The timing path was checked with stand-ins** (`mul` on 2¹⁶ elements and `matmul` 64³, one block). Only the
+  row count, the outputs and the label check were looked at.
 - **The likely outcome** is a clear gain for `matmul` and not enough for `add`.
 - **The speed is not simply fast or slow.** `matmul` launches sat at about 0.115, 0.16, 0.25 and 0.48 ms.
   Two classes are a simplification, kept because the tracker has classes too.
@@ -142,12 +176,21 @@ good, and that data will not be used again. Wrong answers in `own`, `both` and `
 
 ## Limits
 - One GPU, two target ops, two load ops, one session.
-- A `speed` label needs the warm time of every op and size it sees. The size tables may not have it.
+- A `speed` label needs the warm and cold time of every op and size it sees. The size tables may not have it.
 - It says nothing about the CPU, which `clock_coupling_m4` found to depend on the GPU.
 - No clock is read. Nothing carries over to a discrete GPU.
+- `work` is tested on loads counted as lumps only. Counted one submission at a time, it would lose heat in
+  the gaps, as `now_each` does.
 
-## To settle before registering
-1. ~~Limits~~: the owner approved 5 points of gain and a 10% error rate on 2026-12-29.
-2. **Simulation** of the interval widths with trials that are alike within a block.
-3. **A short trial** that launches no target: does `short` give a mix, and does `both` still give slow and
-   fast loads?
+## Running it
+About 25 minutes on AC power with nobody using the Mac, from a clean checkout.
+
+```bash
+bash scripts/vector/speed_label_run.sh
+```
+
+After a complete attempt `<n>`:
+
+```bash
+python3 python/experiments/speed_label_eval.py --data results_runtime/speed_label_m4/attempt_<n> --json results_runtime/speed_label_m4/attempt_<n>/report.json
+```
