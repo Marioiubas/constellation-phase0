@@ -1,8 +1,11 @@
 # Clock coupling (M4): is one clock state per device enough?
 
-Status: **DRAFT of 2026-12-29. Not registered, nothing built, no data.** It is registered by the commit
-that adds the probe, runner and evaluator with this file, once the owner approves. Until then anything
-here may change. After that, nothing may.
+Status: **registered on 2026-12-29, by the commit that adds the probe, runner and evaluator. No data
+exists yet.** The owner approved it, including the 1.25 limit and the two target ops. Nothing here may
+change from now on.
+- Probe: `crates/constellation-cli/examples/clock_coupling.rs`
+- Runner: `scripts/vector/clock_coupling_run.sh`
+- Evaluator: `python/experiments/clock_coupling_eval.py`
 
 This is a measurement. It changes no runtime behaviour and is not a VC0 or VC1 gate run.
 
@@ -37,7 +40,8 @@ Those were found by looking, not by a registered test, and the design could not 
   trip is recorded and reported only.
 - **Launches go straight to the device.** No planner, no transfers.
 - **Targets:** `add` on 2²⁰ elements (limited by memory) and `matmul` 256³ (limited by compute).
-- **Load:** back-to-back `matmul` 512³, as in `heat_devices`.
+- **Load:** back-to-back `matmul` 512³, as in `heat_devices`. Its buffers are made once, not before each
+  load as there.
 - **With two loads, the target's load ends last.** It then never idles before the timed launch.
   `heat_devices` does not do this, which is how the oracle got its `cooling` labels.
 
@@ -47,19 +51,23 @@ Those were found by looking, not by a registered test, and the design could not 
 | `own` | ✓ | ✓ | Load on the target only |
 | `other` | ✓ | ✓ | Load on the other device only |
 | `both` | ✓ | ✓ | Load on both |
-| `gpu_few` | ✓ | | GPU load with 50 products per submission: 50 times fewer wake-ups |
+| `gpu_few` | ✓ | | GPU load with 50 products per submission: about 12 wake-ups instead of about 300 |
 | `host_wake` | ✓ | | No GPU work. A thread wakes as often as in `other` and spins for as long as the process used the CPU per wake-up there |
 | `one_core` | ✓ | | One thread computes without a break. Reported only |
 | `both_full` | | ✓ | As `both`, with 5 products per submission and two submissions in flight, so that the GPU never waits for the host |
 
-The rate and spin time of `host_wake` are measured at the start of each process, before any timed launch.
+`host_wake` copies the median wake-up rate and CPU time per wake-up of the last five GPU-only loads
+(`other` on the CPU, `own` on the GPU). Each process starts with five such loads, so that there is
+something to copy. No time of a target is used.
 
 ## Size
 - **A block** is all 14 preparations × 2 targets, 28 trials in shuffled order, about 23 s.
 - **60 blocks,** in two processes of 30, with seeds 1 and 2. About 25 minutes.
 - **Why 60:** with noise resampled from the oracle data, a single comparison with a true ratio of 1.0 is
-  recognized as "no change" in over 99% of simulated runs, and one of 1.5 as a change in about 99%. With twice that noise the
-  figures fall to 75–90% and 74–85%, but a ratio of 0.4 is still always found.
+  recognized as "no change" in over 99% of simulated runs, and one of 1.5 as a change in about 99%. With
+  twice that noise the figures fall to 75–90% and 74–85%, but a ratio of 0.4 is still always found.
+  "Enough" needs all four comparisons inside, so it is less likely than one of them: about a third in the
+  worst of these cases.
 
 ## Statistics
 - **Ratio** = median time after one preparation / median time after another, over the clean blocks.
@@ -107,7 +115,7 @@ A failed check makes the questions named "not measured". None is relaxed afterwa
 | `idle2` / `idle` contains 1 for both ops | That device's questions |
 | At least 95% of the labels are as intended in each of `idle`, `own`, `other`, `both`: `cold` without load on the target, `warm` with it | That device's questions |
 | `gpu_few`: GPU busy time at least 90% of `other`'s, process CPU time at most 50% | Q3 |
-| `host_wake`: process CPU time within 25% of `other`'s | Q3 |
+| `host_wake`: process CPU time and number of wake-ups within 25% of `other`'s | Q3 |
 | `both_full`: GPU busy for at least 95% of the load time | Q4 |
 | Every output is correct | The attempt |
 
@@ -116,9 +124,18 @@ A failed check makes the questions named "not measured". None is relaxed afterwa
   4, no process above 50% CPU, all others together at most 150%. During it: the two CPU limits, every 5 s.
 - **Outside work** drops the block it falls in. A block also owns the 10 s after it, because `ps` lags.
   At most 3 blocks per process may be lost.
-- **Outside work while `host_wake` is being set** makes the attempt invalid.
+- **Outside work before the first block** makes the attempt invalid.
+- **Unplugging the power, or the machine going to sleep,** during a process makes the attempt invalid.
 - **Attempts:** at most 3. The first complete one is the result. All are kept and reported.
 - None of these conditions looks at a measured time of a target.
+
+## Second machine
+The result of this protocol is the one from the laptop on which the effect was seen. If a second machine
+with the same chip ("Apple M4") becomes available, the same test may be run there too, under the same
+rules and with its own three attempts. It goes to `second_machine/`.
+- It is a replication, not a retry. **It cannot replace or change the first result,** whatever either says.
+- Both are reported, side by side. The data is never pooled.
+- It is run whether or not the first result is known. A machine with another chip is outside this protocol.
 
 ## What each outcome would mean
 | Outcome | Consequence |
@@ -137,19 +154,41 @@ oracle's verdicts.
   data. The oracle data is not pooled with it.
 - The thresholds were chosen with those numbers known. An effect as large as the one seen (0.26) would
   pass any reasonable limit.
-- Q3 and Q4 have not been looked at in any data.
+- **Two trials of the preparations** (seven blocks, 2026-12-29) launched no target. They showed:
 
-## To settle before registration
-1. **Can `gpu_few` meet its limits?** Each product is still encoded by the host, so its CPU time may not
-   halve. A trial that times no target can answer this. If it cannot, the preparation is redesigned.
-2. **Can `both_full` reach 95%?** The same trial answers it.
-3. **The two target ops** are still to be confirmed. The owner accepted the 1.25 limit on 2026-12-29.
+| Preparation | Seen | Limit |
+|---|---|---|
+| `gpu_few` | GPU busy 1.2 to 1.3 times `other`'s; 0.11 to 0.12 of its process CPU time | ≥ 0.90; ≤ 0.50 |
+| `both_full` | GPU busy 99.5% of the load time | ≥ 95% |
+| `host_wake`, rate fixed at the start | 0.68 of the CPU time: **missed** | 0.75 to 1.25 |
+| `host_wake`, as now | 1.10 of the CPU time, 0.96 of the wake-ups | 0.75 to 1.25 |
+
+- **The trials hint at Q4.** One product of the *load* took the GPU 1.1 to 1.6 ms in `own`, 1.7 to 3.6 ms in
+  `both` and 0.8 to 0.9 ms in `both_full`. That points to an underfed GPU. The rules for Q4 were written
+  before this was seen and have not changed.
+- A run with 5 ms of idling and 20 ms of load checked that the timing path works. Only the number of rows
+  and the correctness of the outputs were looked at. It is not kept.
 
 ## Limits
-- One machine, one night, two ops, one kind of load, one length of load.
+- One machine (two at most), one session each, two ops, one kind of load, one length of load.
 - It shows what is sufficient for the change, not the mechanism. No clock or power reading is taken.
+- `gpu_few` also gives the GPU more work than `other`, about twice the products. If it is sufficient, that
+  shows what GPU activity can do, not that the amount in `other` was enough.
 - In `both_full` the CPU load stops up to about 10 products before the timed launch, a little earlier than
   in `both`.
 - Work done by the GPU driver outside this process is not counted in the host's CPU time.
 - GPU use by other programs is not measured.
 - Metal and CPU share memory and power here. Nothing carries over to a discrete GPU.
+
+## Running it
+About 30 minutes on AC power with nobody using the Mac, from a clean checkout.
+
+```bash
+bash scripts/vector/clock_coupling_run.sh
+```
+
+After a complete attempt `<n>`:
+
+```bash
+python3 python/experiments/clock_coupling_eval.py --data results_runtime/clock_coupling_m4/attempt_<n> --json results_runtime/clock_coupling_m4/attempt_<n>/report.json
+```
