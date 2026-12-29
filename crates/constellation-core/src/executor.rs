@@ -22,14 +22,18 @@
 //!   `is_device_fault()` error: `guard.quarantine(device)` (sticky across
 //!   runs until `Runtime::restore`), `device.abandon(t)` for its in-flight
 //!   tickets (recorded as abandoned), move its buffers to a deferred-free
-//!   list (never `free`/`synchronize`/`write` a quarantined device), download
+//!   list (never `synchronize`/`write` a quarantined device, and `free` only
+//!   when none of its work is outstanding), download
 //!   every still-needed surviving tensor to the host, build
 //!   `graph.residual(available)`, plan + `plan_memory` it with the device
 //!   excluded, map ids back through the [`ResidualMap`] and continue. At most
 //!   `config.max_recoveries` recoveries per run.
 //! * `is_resource_exhaustion()` (OOM): same recovery, but the device is only
 //!   excluded for the rest of this run (not quarantined; `FaultEvent.sticky
-//!   = false`).
+//!   = false`), however often it happens. Only when `wait` itself returns
+//!   it, so that the launch's state is unknown, is it a device fault.
+//! * A device fault from `free` quarantines the device; the buffer is kept
+//!   and freed later.
 //! * Before returning (success or error), drain abandoned tickets with
 //!   `wait(t, config.drain_timeout)`; pass each late completion through
 //!   `guard.check`; count `StaleGeneration` in `stale_rejected`. Late

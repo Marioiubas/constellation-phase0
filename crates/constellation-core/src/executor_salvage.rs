@@ -1,12 +1,15 @@
 //! Salvage after a fault and safe release of an attempt's buffers.
 //!
-//! Termination: every pass of the salvage loop either ends it or adds a
-//! device to `faulted` (never read from again) or promotes an already
-//! faulted device to sticky (never drained again), so the loop runs at
-//! most `2 * devices + 1` times even when a device keeps failing the same
-//! call (e.g. a host read that returns `OutOfMemory` every time).
+//! Termination: every pass of the salvage loop either ends it or does one
+//! of three things, each of which can happen only so often: it adds a device
+//! to `faulted` (never read from again), it makes a device sticky (never
+//! drained again), or it takes a launch that ran out of memory off a queue.
+//! The last one holds because a `wait` that itself fails, which leaves the
+//! launch queued, is always sticky or fatal (see `wait_fault`). So the loop
+//! ends even when a device keeps failing the same call, and a device that
+//! is only out of memory is never made sticky.
 
-use super::super::run::{Ctx, Stop};
+use super::super::run::{Ctx, Stop, classify, may_hold_memory};
 use super::{Attempt, Res, fatal};
 use crate::error::Error;
 use crate::graph::Graph;
@@ -22,20 +25,25 @@ fn fault_device(f: &Stop) -> Option<(DeviceId, bool)> {
     }
 }
 
-/// Record fault `f` in `faults`. A device that faults again (or faults
-/// sticky after a non-sticky fault) has its first entry promoted to
-/// sticky instead of gaining a second entry, so it is quarantined and
-/// given up on. Returns false when `f` is not a fault.
+/// Record fault `f` in `faults`, one entry per device. A device fault that
+/// follows an out-of-memory takes over that entry, so the device is
+/// quarantined and given up on, and the report names the fault that caused
+/// it. Any other repeat changes nothing: running out of memory twice is
+/// still only running out of memory. Returns false when `f` is not a fault.
 fn note_fault(faults: &mut Vec<Stop>, f: Stop) -> bool {
-    let Some((dev, _)) = fault_device(&f) else {
+    let Some((dev, new_sticky)) = fault_device(&f) else {
         return false;
     };
     let existing = faults
         .iter_mut()
         .find(|x| fault_device(x).is_some_and(|(d, _)| d == dev));
     match existing {
-        Some(Stop::Fault { sticky, .. }) => *sticky = true,
-        _ => faults.push(f),
+        Some(old) => {
+            if new_sticky && fault_device(old).is_some_and(|(_, sticky)| !sticky) {
+                *old = f;
+            }
+        }
+        None => faults.push(f),
     }
     true
 }
@@ -178,10 +186,12 @@ impl Attempt<'_> {
     /// other device's queue is drained first, and a device whose drain
     /// fails or times out has its remaining tickets abandoned and its
     /// buffers deferred (freed by `drain` once the late completions land).
-    /// Returns every stop met while draining -- device faults, so the
-    /// caller quarantines those devices (and retires their generation),
-    /// and `Stop::Fatal` errors, which the caller surfaces as the run
-    /// error -- instead of silently dropping any of them.
+    /// A `free` that fails on the device is a fault like one met while
+    /// draining: that buffer and the device's remaining ones are deferred.
+    /// Returns every stop met on the way -- device faults, so the caller
+    /// quarantines those devices (and retires their generation), and
+    /// `Stop::Fatal` errors, which the caller surfaces as the run error --
+    /// instead of silently dropping any of them.
     pub(crate) fn release(&mut self, ctx: &mut Ctx, sticky: &BTreeSet<DeviceId>) -> Vec<Stop> {
         let mut unsafe_devs: BTreeSet<DeviceId> = sticky.clone();
         let mut met = Vec::new();
@@ -207,8 +217,13 @@ impl Attempt<'_> {
         for ((d, _), b) in self.bufs.drain() {
             if unsafe_devs.contains(&d) {
                 ctx.deferred.push((d, b));
-            } else if let Ok(dev) = ctx.dev(d) {
-                let _ = dev.free(b);
+            } else if let Ok(dev) = ctx.dev(d)
+                && let Err(e) = dev.free(b)
+                && may_hold_memory(&e)
+            {
+                unsafe_devs.insert(d);
+                ctx.deferred.push((d, b));
+                met.push(classify(d, e));
             }
         }
         self.copies.clear();

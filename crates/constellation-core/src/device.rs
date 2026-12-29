@@ -215,10 +215,17 @@ impl Completion {
 ///   writes `buf` during a `write`, and that every submission writing `buf`
 ///   has already completed (been waited on) before a `read`.
 /// * Submissions on one device execute in submission order.
-/// * After a device is quarantined the executor never calls `synchronize`,
-///   `free` or `write` on it again during that run; its buffers go to a
-///   deferred-free list released when a late completion arrives or the
-///   device is dropped. `abandon` is called for every ticket given up on.
+/// * After a device is quarantined the executor never calls `synchronize`
+///   or `write` on it again during that run. Its buffers go to a
+///   deferred-free list, and `free` is called only when none of its work is
+///   outstanding: at the end of the same run if nothing was in flight or all
+///   of it came back, else in a later run or on restore. `abandon` is called
+///   for every ticket given up on.
+/// * An error of `wait` itself, or an `is_device_fault()` error of `free`,
+///   says that the memory may still be in use: the executor keeps the buffer
+///   and calls again later. `wait` should not return `OutOfMemory`; the
+///   executor takes it for a device fault. A launch that ran out of memory
+///   is a completion with status `Failed(OutOfMemory)`.
 pub trait Device: Send + Sync {
     fn info(&self) -> &DeviceInfo;
 

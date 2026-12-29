@@ -122,8 +122,9 @@ pub trait Device: Send + Sync {
   CPU) run an internal queue thread fed by a channel and report
   `async_submit = true`.
 * **Quarantined devices.** After quarantine the executor never calls
-  `synchronize`, `free` or `write` on the device in that run; buffers go to
-  a deferred-free list (released after a late completion or on drop).
+  `synchronize` or `write` on the device in that run. Its buffers go to a
+  deferred-free list, and `free` is called only when none of its work is
+  outstanding (at the end of that run, in a later one, or on restore).
   `abandon(t)` is called for each ticket given up on; a later `wait(t)`
   may still return the real, stale completion.
 * **Construction.** `DeviceInfo`, `DeviceCaps` and `Completion` are
@@ -349,8 +350,9 @@ and compares against the reference; disabling the fence wait makes it fail.
   1. `quarantine(device)` bumps the generation. Quarantine is sticky across
      runs until `Runtime::restore(device)` (`cst_device_restore`).
   2. In-flight tickets are abandoned (`Device::abandon`) and recorded. The
-     device's buffers go to a deferred-free list; it is never
-     synchronized, freed or written again in that run.
+     device's buffers go to a deferred-free list. It is never synchronized
+     or written again in that run, and its memory is freed only when none
+     of its work is outstanding (step 5).
   3. Every surviving tensor still needed is downloaded to the host (priced
      moves). `graph.residual(available)` gives the residual graph, which is
      planned and memory-planned over the run's devices minus the faulted
@@ -365,6 +367,12 @@ and compares against the reference; disabling the fence wait makes it fail.
      outstanding, and their device's deferred buffers, are kept by the
      `Executor` across runs and retried at the start of every run and on
      `Runtime::restore`, so they are freed once the work comes back.
+* A device fault returned by `free` quarantines the device like any other.
+  The outputs are complete by then, so the run still succeeds. That buffer
+  and the device's remaining ones stay on the deferred list and are tried
+  again at the end of the run, at the start of the next one and on restore.
+  Calibration has no such list: it reports the device as failed and
+  quarantines it, and what was not freed is leaked.
 * A resident copy is valid only after its producer's completion was
   checked and Ok. A failed completion (sticky or OOM) invalidates the
   producer's output and every still-pending copy on that device (later
@@ -376,7 +384,11 @@ and compares against the reference; disabling the fence wait makes it fail.
   caller after the faults seen so far are recorded.
 * `OutOfMemory` is `is_resource_exhaustion()`, not a device fault. The
   device is excluded for the rest of that run only (`FaultEvent.sticky =
-  false`).
+  false`), also when several of its launches run out of memory. If a device
+  fault follows, the device is quarantined and its `FaultEvent` names that
+  fault. The one exception is `OutOfMemory` from `Device::wait` itself: the
+  launch is then still queued and its state unknown, so it counts as a
+  device fault and its buffers are kept. No backend here returns it.
 * `Runtime::check_completion(device, &c)` exposes the runtime's own guard,
   so tests can show that a late completion is rejected end to end.
 * `FaultyDevice` (from `FaultSpec { after_submissions, mode: FailSubmission
@@ -442,7 +454,16 @@ onto ComputeMesh's worker model (`docs/integration-spec.md` of computemesh
 
   It runs the graph, then writes `out/result.json` (outputs plus the run
   report) and `out/report.txt`, which `--collect 'out/**'` picks up. It
-  exits 0 only if the run succeeded. The adapter also generates the
+  exits 0 only if the run succeeded and every output can be written.
+  * JSON has no infinity or NaN. If an output holds one, the task fails:
+    `ok` is false, `error` names the output and its first such value,
+    `outputs` is empty and the exit status is 1. The run report is kept.
+  * `result.json` and `report.txt` of an earlier attempt in the same folder
+    are removed before anything that can fail, also before the runtime is
+    built; only a wrong command line leaves them. `result.json` is written
+    last, so it says `ok` only if the whole attempt succeeded.
+
+  The adapter also generates the
   matching `cmesh submit --require constellation --input graph.json
   --input inputs.json --collect 'out/**' -- …` command line.
 * **Integration point.** The device scheduler works inside one machine

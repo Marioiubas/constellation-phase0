@@ -3,7 +3,9 @@
 
 use crate::ctx::Global;
 use clap::Args;
-use constellation_computemesh::{TaskEnv, advertise, run_task, submit_command, task::sh_quote};
+use constellation_computemesh::{
+    TaskEnv, advertise, clear_results, run_task, submit_command, task::sh_quote,
+};
 use constellation_core::{Error, Result};
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -58,6 +60,8 @@ pub fn run(g: &Global, a: &MeshRunArgs) -> Result<ExitCode> {
         .or(a.graph_pos.as_ref())
         .ok_or_else(|| Error::InvalidArgument("a graph file is required".into()))?;
     let env = TaskEnv::from_env();
+    // Before the runtime: without a usable backend `run_task` is not reached.
+    clear_results(&a.out)?;
     let rt = g.runtime()?;
     let s = run_task(&rt, graph, &a.inputs, &a.out, &env)?;
     // stdout tail is kept by ComputeMesh (last 8 KiB): one summary line.

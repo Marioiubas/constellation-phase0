@@ -52,6 +52,29 @@ pub(crate) fn classify(d: DeviceId, e: Error) -> Stop {
     }
 }
 
+/// Map an error of `Device::wait` itself (not of the launch it waited for).
+/// The launch stays queued and nobody knows whether it still runs, so even
+/// an `OutOfMemory` counts as a device fault here. Taking it for a full
+/// device would wait for the same launch for ever.
+pub(crate) fn wait_fault(d: DeviceId, e: Error) -> Stop {
+    if e.is_resource_exhaustion() {
+        Stop::Fault {
+            device: d,
+            error: e,
+            sticky: true,
+        }
+    } else {
+        classify(d, e)
+    }
+}
+
+/// True when a failed `wait` or `free` leaves open whether the device still
+/// uses the memory, so its buffers have to be kept and tried again. Other
+/// errors mean that the ticket or buffer is unknown: nothing is left.
+pub(crate) fn may_hold_memory(e: &Error) -> bool {
+    e.is_device_fault() || e.is_resource_exhaustion()
+}
+
 #[derive(Debug, Default, Clone)]
 pub(crate) struct DevStats {
     pub nodes: u32,
@@ -444,7 +467,8 @@ fn record_faults(
 /// against the guard and rejected), then release deferred buffers of
 /// devices whose abandoned work has all come back. Tickets still
 /// outstanding and their device's buffers move to `leftovers` (retried at
-/// the next run and on restore) instead of being leaked.
+/// the next run and on restore) instead of being leaked, and so do a
+/// buffer whose `free` fails on the device and that device's later ones.
 fn drain(ctx: &mut Ctx, leftovers: &mut Leftovers) {
     let mut outstanding: BTreeSet<DeviceId> = BTreeSet::new();
     for (d, t) in ctx.abandoned.clone() {
@@ -460,7 +484,7 @@ fn drain(ctx: &mut Ctx, leftovers: &mut Leftovers) {
                 }
             }
             // Still running (or the device is lost): keep its buffers.
-            Err(e) if e.is_device_fault() => {
+            Err(e) if may_hold_memory(&e) => {
                 outstanding.insert(d);
                 leftovers.abandoned.push((dev, d, t));
             }
@@ -473,8 +497,11 @@ fn drain(ctx: &mut Ctx, leftovers: &mut Leftovers) {
         let Ok(dev) = ctx.dev(d) else { continue };
         if outstanding.contains(&d) {
             leftovers.deferred.push((dev, d, b));
-        } else {
-            let _ = dev.free(b);
+        } else if let Err(e) = dev.free(b)
+            && may_hold_memory(&e)
+        {
+            outstanding.insert(d);
+            leftovers.deferred.push((dev, d, b));
         }
     }
 }
