@@ -108,7 +108,7 @@ Fixed in a pre-registered protocol before any data, against the v0.1 rule on the
 | Can the tracker's labels be fixed (`settle`, busy-time heating)? | Not by these two (`tracker_variants_m4`, rerun of 2026-12-28). `settle` 10 ms removes false `cooling` labels only. Busy-time heating gives `warm` labels on samples of which a fifth are slow. Point 4 of the decision is still needed |
 | At what CPU load do labels fail? | Not planned yet |
 | Is pass 6's regret real, or an effect of comparing at most four placements? | **Still open.** `placement_oracle_m4` ran on 2026-12-29: Q1 inconclusive, Q2 not usable |
-| Is one clock state per device enough (evidence 8)? | Not planned yet. Points 1 and 2 of the decision assume that it is |
+| Is one clock state per device enough (evidence 8)? | Protocol drafted, not registered (`results_runtime/clock_coupling_m4/PROTOCOL.md`). Points 1 and 2 of the decision assume that it is |
 | Do errors shared by a device really cancel? | Not analysed yet. `placement_oracle_m4` has every placement's prediction beside its time, on the M4 |
 | Does any of this hold on a discrete GPU? | X3–X5 on the Windows PC |
 
