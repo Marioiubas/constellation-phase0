@@ -1,0 +1,47 @@
+gate passed after 0 s
+== start 1 11:01:33 load: { 1.34 1.52 2.24 }
+   3.5 WindowServer
+   2.5 other
+   0.7 other
+   0.6 other
+   0.6 other
+   0.5 other
+   0.4 other
+  16.1 sum
+block 0: 78 s
+block 1: 96 s
+block 2: 114 s
+block 3: 132 s
+block 4: 150 s
+block 5: 168 s
+block 6: 187 s
+block 7: 205 s
+block 8: 223 s
+block 9: 241 s
+block 10: 259 s
+block 11: 277 s
+block 12: 295 s
+block 13: 313 s
+block 14: 332 s
+block 15: 350 s
+block 16: 368 s
+block 17: 386 s
+block 18: 404 s
+block 19: 422 s
+block 20: 440 s
+block 21: 458 s
+block 22: 477 s
+block 23: 495 s
+block 24: 513 s
+block 25: 531 s
+block 26: 549 s
+block 27: 567 s
+== contaminated 11:11:11 load: { 1.92 2.15 2.25 }
+  67.6 other
+   5.8 WindowServer
+   5.2 other
+   2.0 other
+   1.5 other
+   0.7 other
+   0.5 other
+ 107.3 sum

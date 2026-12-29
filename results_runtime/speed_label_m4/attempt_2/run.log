@@ -1,0 +1,23 @@
+gate passed after 0 s
+== start 1 19:06:23 load: { 1.43 1.67 1.98 }
+   4.0 other
+   2.9 WindowServer
+   1.6 syspolicyd
+   1.4 other
+   1.0 other
+   1.0 other
+   0.7 other
+  30.9 sum
+block 0: 78 s
+block 1: 96 s
+block 2: 114 s
+block 3: 132 s
+== contaminated 19:08:45 load: { 4.41 2.47 2.23 }
+  92.5 mds_stores
+   3.0 other
+   2.8 WindowServer
+   2.3 other
+   0.6 other
+   0.4 other
+   0.3 other
+ 120.9 sum

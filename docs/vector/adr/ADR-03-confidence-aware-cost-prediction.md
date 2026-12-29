@@ -51,7 +51,7 @@ lower bound on the gain computed?
    - **The GPU half was not measured,** because its labels failed. Afterwards it was seen that they came
      out backwards when both devices were loaded: slow GPUs were labelled `warm`, because the tracker adds
      up busy time. After such a load `matmul` ran at idle speed, but `add` mostly did not. A label that uses
-     speed instead has a registered protocol, no data yet (`results_runtime/speed_label_m4/PROTOCOL.md`).
+     speed instead has a registered protocol and no result yet: two attempts are void (`results_runtime/speed_label_m4/README.md`).
 9. **The v0.1 bound admitted a losing split.** `mm2_128` with a `cold` CPU was split in 26 of 26 plans and
    took 27–63% longer than all-CPU. In 5 of 48 cases a clearly faster split was not chosen (same source,
    descriptive).
