@@ -259,6 +259,8 @@ impl PyRuntime {
     }
 
     /// Lift a device's quarantine (its generation is not rolled back).
+    /// Raises if the device fails again while its old memory is freed; it is
+    /// then back in quarantine, and calling again is safe.
     fn restore(&self, py: Python<'_>, device: u32) -> PyResult<()> {
         guarded(py, || self.inner.restore(DeviceId(device)))
     }

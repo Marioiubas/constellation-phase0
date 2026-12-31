@@ -298,6 +298,16 @@ fn mesh_run_is_a_computemesh_task_entry_point() {
         .output()
         .unwrap();
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(!d.join("out/result.json").exists(), "older success left");
+    // No usable backend: fails before the task starts, same rule.
+    std::fs::write(d.join("out/result.json"), r#"{"ok":true}"#).unwrap();
+    let o = bin()
+        .current_dir(&d)
+        .args(["--virtual-cpus", "bad spec", "mesh-run", "graph.json"])
+        .output()
+        .unwrap();
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(!d.join("out/result.json").exists(), "older success left");
     let _ = std::fs::remove_dir_all(&d);
 }
 

@@ -61,9 +61,11 @@ fn dims_for(k: OpKind, opts: &CalibrationOptions) -> Vec<Dims> {
     }
 }
 
-/// Buffers for one (op, dims) benchmark, freed on drop -- unless a
-/// submission using them was abandoned (wait timed out or failed), in which
-/// case they are leaked on purpose: the device may still be using them.
+/// Buffers for one (op, dims) benchmark. [`Bufs::close`] frees them and
+/// reports a device that fails while doing so; after another error they are
+/// freed on drop -- unless a submission using them was abandoned (wait timed
+/// out or failed), in which case they are leaked on purpose: the device may
+/// still be using them.
 struct Bufs<'a> {
     dev: &'a dyn Device,
     list: Vec<BufferHandle>,
@@ -89,6 +91,21 @@ impl<'a> Bufs<'a> {
             list: Vec::new(),
             in_use: false,
         }
+    }
+
+    /// Free the buffers after a benchmark that went well. A device fault met
+    /// here fails the calibration, so the device is quarantined; what is
+    /// left is leaked, since calibration keeps no list to retry from.
+    fn close(mut self) -> Result<()> {
+        while let Some(b) = self.list.pop() {
+            if let Err(e) = self.dev.free(b)
+                && e.is_device_fault()
+            {
+                self.in_use = true;
+                return Err(e);
+            }
+        }
+        Ok(())
     }
 
     fn alloc_f32(&mut self, len: usize, seed: u64) -> Result<BufferHandle> {
@@ -156,6 +173,7 @@ pub(crate) fn heat(dev: &dyn Device, dur: Duration) -> Result<(u32, Seconds)> {
         busy += run_once(&mut bufs, &launch)?;
         n += 1;
     }
+    bufs.close()?;
     Ok((n, busy))
 }
 
@@ -228,6 +246,7 @@ fn calibrate_op(
             }
             times.push(run_noted(&mut bufs, &launch, cost, slot.id)?);
         }
+        bufs.close()?;
         largest_mean = times.iter().map(|x| x.0).sum::<f64>() / times.len() as f64;
         // Last repetition is held out when there is more than one.
         let hold = if times.len() > 1 { times.pop() } else { None };
@@ -323,6 +342,7 @@ fn calibrate_links(
             }
         }
     }
+    bufs.close()?;
     let td = topo
         .device_mut(slot.id)
         .ok_or_else(|| Error::InvalidArgument(format!("{} not in topology", slot.id)))?;
@@ -355,6 +375,7 @@ fn calibrate_sync(slot: &DeviceSlot, cost: &mut dyn CostModel, reps: u32) -> Res
         cost.observe_sync(slot.id, t);
         total += t;
     }
+    bufs.close()?;
     Ok(total / reps as f64)
 }
 

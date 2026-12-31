@@ -187,6 +187,9 @@ class Runtime:
         return list(self._rt.quarantined())
 
     def restore(self, device_id: int) -> None:
+        """Lift a device's quarantine. Raises if the device fails again while
+        its old memory is freed; it is then back in quarantine, and calling
+        again is safe."""
         self._rt.restore(int(device_id))
 
     def find_devices(self, backend: str | None = None, kind: str | None = None) -> list[int]:

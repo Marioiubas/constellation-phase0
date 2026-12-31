@@ -195,7 +195,9 @@ cst_status cst_backend_status_get(const cst_context *ctx, size_t index, cst_back
  * CST_ERR_DEVICE if it failed on any device (see cst_last_error); the
  * others are calibrated and the context stays usable. */
 cst_status cst_calibrate(cst_context *ctx);
-/* Lift the quarantine of a device (its generation is not rolled back). */
+/* Lift the quarantine of a device (its generation is not rolled back) and
+ * free the memory its earlier work left behind. If the device fails at that,
+ * the error is returned and it is quarantined again; calling again is safe. */
 cst_status cst_device_restore(cst_context *ctx, uint32_t device);
 
 /* ---- graph ------------------------------------------------------------ */

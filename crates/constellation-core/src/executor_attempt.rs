@@ -4,7 +4,7 @@
 //! collects every still-valid tensor on healthy devices to the host so the
 //! outer loop can build the residual graph.
 
-use super::run::{Ctx, Stop, classify};
+use super::run::{Ctx, Stop, classify, wait_fault};
 use crate::cost::Prediction;
 use crate::device::{CompletionStatus, Launch, Submission, helpers};
 use crate::error::Error;
@@ -131,7 +131,7 @@ impl<'g> Attempt<'g> {
         // A timeout leaves the ticket queued so it is abandoned later.
         let c = dev
             .wait(ticket, ctx.cfg.timeout)
-            .map_err(|e| classify(d, e))?;
+            .map_err(|e| wait_fault(d, e))?;
         if let Some(q) = self.inflight.get_mut(&d) {
             q.pop_front();
         }

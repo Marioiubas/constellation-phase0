@@ -178,9 +178,10 @@ On hardware this Mac lacks:
   bandwidth (serde writes `null`, Python maps it to `None`).
 * Executor recovery hardening (round 2): salvage never reads again from a
   device that has faulted in the current attempt (sticky or not), and a
-  device that faults a second time is promoted to sticky, so the salvage
+  device that has faulted sticky is never drained again, so the salvage
   loop is bounded (a device whose `read` keeps returning `OutOfMemory`
-  used to spin forever holding the runtime lock). Device faults met while
+  used to spin forever holding the runtime lock). Until the repair T2 below
+  any second fault made a device sticky. Device faults met while
   draining queues in `release` (success and fatal paths) now quarantine the
   device and bump its generation instead of being dropped (fatal drain
   errors: see the round-4 note below). Regression
@@ -218,3 +219,31 @@ On hardware this Mac lacks:
 * `release` (executor) now also returns `Stop::Fatal` errors met while
   draining; the success path surfaces the first one as the run error and
   salvage reports it, instead of discarding it.
+* Repairs of faults found by external testing with a scripted device on
+  Linux (regression tests: `reported_faults` in `constellation-core` and
+  `constellation-computemesh`, `later_faults` in `constellation-core`, plus the `mesh-run` test of the CLI). All of
+  it is shown with scripted devices only; no real GPU has produced these
+  errors here.
+  * T1, documents only: ARCHITECTURE sections 3 and 10 and the `Device`
+    contract said that a quarantined device's memory is never freed in that
+    run. It is freed once none of the device's work is outstanding.
+  * T2: a device whose launches run out of memory more than once in a run is
+    no longer quarantined. `OutOfMemory` from `wait` itself is a device
+    fault, and the memory of such a launch is no longer freed while its
+    state is unknown.
+  * T3: a device fault from `free` was ignored. It now quarantines the
+    device, and the buffer is kept and tried again; calibration reports the
+    device as failed. Limit: CUDA, HIP and Level Zero forget a buffer before
+    they call the driver, so there the later try finds nothing to free and
+    that memory stays allocated until the device is dropped or longer.
+  * T4: a task whose output holds an infinity or NaN wrote `ok: true` and a
+    `result.json` that could not be read back. It now fails and names the
+    output.
+  * T5: a failed attempt could leave the `result.json` of an older success
+    in a reused `--out` folder. It is now removed first, a failed write
+    leaves no `.tmp` file, and `result.json` is written last.
+  * T6: a device that failed while old work or memory was cleared up (at the
+    end of a run, at the start of the next one, on restore) was reported
+    nowhere and stayed in use. It is now quarantined and reported. `restore`
+    can therefore return a device error, and a run whose only device has
+    just failed ends with `NoDevices`.

@@ -122,15 +122,18 @@ pub struct TaskSummary {
     pub ok: bool,
     /// Graph outputs keyed by tensor name.
     pub outputs: std::collections::BTreeMap<String, Vec<f32>>,
-    /// `ExecutionReport` serialized (absent on failure).
+    /// `ExecutionReport` serialized (absent when the run itself failed).
     pub report: Option<serde_json::Value>,
     pub error: Option<String>,
 }
 
 /// The `constellation cmesh-task` body: load graph + inputs, restrict to
 /// `allowed_devices` when `env.gpus` is set, run, write `out_dir/result.json`
-/// and `out_dir/report.txt`. Returns the summary (ok=false on run failure;
-/// `Err` only for I/O or malformed files). The CLI exits 0 iff `ok`.
+/// and `out_dir/report.txt`. Returns the summary (ok=false on run failure,
+/// or when an output holds an infinity or NaN, which JSON cannot; then no
+/// outputs are returned and `error` names the output). `Err` only for I/O or
+/// malformed files. The files of an earlier attempt are removed first, so
+/// after an `Err` there is no `result.json`. The CLI exits 0 iff `ok`.
 pub fn run_task(
     runtime: &Runtime,
     graph_path: &Path,
@@ -139,6 +142,14 @@ pub fn run_task(
     env: &TaskEnv,
 ) -> Result<TaskSummary> {
     task::run(runtime, graph_path, inputs_path, out_dir, env)
+}
+
+/// Remove `result.json` and `report.txt` of an earlier attempt from
+/// `out_dir` (nothing else; no error if they are absent). [`run_task`] does
+/// this itself. Call it earlier when something before `run_task` can fail,
+/// such as building the runtime.
+pub fn clear_results(out_dir: &Path) -> Result<()> {
+    task::clear_results(out_dir)
 }
 
 /// The matching `cmesh submit` argv: `cmesh submit --require constellation
