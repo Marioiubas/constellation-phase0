@@ -1,0 +1,70 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "t2-two-without-memory",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "crowded",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "f",
+        "from": [
+          "c",
+          "e"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "f"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "out-of-memory",
+      "device": "d0",
+      "call": "work",
+      "times": 2
+    }
+  ],
+  "description": "T2: two calculations that wait on one device both report too little memory. At 0a79ab6 the device goes into quarantine and is not used in the next run."
+}

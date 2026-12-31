@@ -1,0 +1,66 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "wait-without-memory",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "unknown",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "out-of-memory",
+      "device": "d0",
+      "call": "wait",
+      "stays": true
+    }
+  ],
+  "description": "Found with T2: the wait itself reports too little memory, so nobody knows whether the calculation still runs. At 0a79ab6 its memory is freed."
+}

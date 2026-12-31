@@ -1,0 +1,70 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "t3-free-fails",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "unfreed",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "device-error",
+      "device": "d0",
+      "call": "free"
+    }
+  ],
+  "description": "T3: freeing memory returns a device error. At 0a79ab6 nobody is told: no quarantine, no fault in the report, and the memory stays taken."
+}

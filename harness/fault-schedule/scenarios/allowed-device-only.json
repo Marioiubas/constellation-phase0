@@ -1,0 +1,85 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "allowed-device-only",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "fenced",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 3,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {
+        "devices": [
+          "d0"
+        ]
+      }
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "run": {
+        "devices": [
+          "d1",
+          "d2"
+        ]
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "device-error",
+      "device": "d0",
+      "call": "submit"
+    },
+    {
+      "at": 100,
+      "kind": "out-of-memory",
+      "device": "d1",
+      "call": "reserve"
+    }
+  ],
+  "description": "A run may use one device and fails with it; the next may use two and goes on with the second."
+}

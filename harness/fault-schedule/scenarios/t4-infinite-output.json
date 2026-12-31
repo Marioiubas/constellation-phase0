@@ -1,0 +1,49 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "t4-infinite-output",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "infinite",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ],
+        "infinite": true
+      },
+      {
+        "makes": "d",
+        "from": [
+          "c"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "d"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "task": {}
+    }
+  ],
+  "faults": [],
+  "description": "T4: a task's result is infinite. At 0a79ab6 result.json holds null, says ok, and the exit status is 0."
+}

@@ -1,0 +1,25 @@
+# Built by build.sh, which puts a pinned commit of Constellation next to a copy of this folder. It is no member of the
+# workspace: it belongs to no release, and nothing in crates/ knows about it.
+[package]
+name = "fault-schedule"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[features]
+# The pinned commit has the repairs of 2026-12-31.
+repaired = []
+
+[dependencies]
+constellation-core = { path = "../source/crates/constellation-core" }
+constellation-cpu = { path = "../source/crates/constellation-cpu" }
+constellation-computemesh = { path = "../source/crates/constellation-computemesh" }
+# The version that Constellation's own Cargo.lock names; Constellation needs it already.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[workspace]
+
+[profile.release]
+debug = 0
+overflow-checks = true
+debug-assertions = true

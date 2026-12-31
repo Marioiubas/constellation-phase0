@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "t5-disk-full",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "full",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "task": {}
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "task": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 100,
+      "kind": "full",
+      "file": "result"
+    }
+  ],
+  "description": "T5: the disk is full when the second task writes its result. At 0a79ab6 the old result.json stays and says ok, next to an unfinished file."
+}
