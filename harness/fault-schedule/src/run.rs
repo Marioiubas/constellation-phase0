@@ -1,7 +1,7 @@
 //! One run of a scenario: starts the processes, places what happens to a task's files and to the task itself, and looks
 //! at what is left.
 
-use crate::device::Engine;
+use crate::device::{Engine, MOST_LINES};
 use crate::log::{self, Line, Values};
 use crate::scenario::{Command, Result, Scenario, Step, What};
 use crate::trace::{self, End, Watched};
@@ -202,8 +202,14 @@ fn tasks(setup: &Setup, folder: &Path, log: &Path) -> Result<()> {
             .env("CMESH_ATTEMPT", (i + 1).to_string());
         let said = said_to(&mut p, folder)?;
         let mut problem = None;
+        let mut lines = 0;
         let end = trace::run(p, &watched, LIMIT, |s| around.step(s), &mut |line| {
-            if let Err(e) = append(log, &line) {
+            lines += 1;
+            if lines > MOST_LINES {
+                problem = Some(format!(
+                    "a task used its files more than {MOST_LINES} times"
+                ));
+            } else if let Err(e) = append(log, &line) {
                 problem = Some(e);
             }
         })?;
@@ -228,7 +234,8 @@ fn tasks(setup: &Setup, folder: &Path, log: &Path) -> Result<()> {
                 told("leave a file", std::fs::write(&path, ""))?;
             }
         }
-        for line in found(&out)? {
+        let left = found(&out).unwrap_or_else(|e| vec![Line::Broken(e)]);
+        for line in left {
             append(log, &line)?;
         }
     }
@@ -238,6 +245,14 @@ fn tasks(setup: &Setup, folder: &Path, log: &Path) -> Result<()> {
 /// The files that a task left, or an earlier one.
 fn found(out: &Path) -> Result<Vec<Line>> {
     let mut lines = Vec::new();
+    for name in ["result.json", "report.txt", "result.tmp", "report.tmp"] {
+        // A name can lead to a full disk, which has no end when it is read.
+        if let Ok(m) = out.join(name).symlink_metadata()
+            && !(m.is_file() && m.len() < 1 << 20)
+        {
+            return Err(format!("{name} is no small file"));
+        }
+    }
     let read = |name: &str| std::fs::read_to_string(out.join(name)).ok();
     if let Some(text) = read("result.json") {
         let json: serde_json::Value =

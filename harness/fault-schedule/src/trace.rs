@@ -1,5 +1,8 @@
 //! Watches the uses of files by a process that knows nothing of it, and kills it right before one of them. It is a small
 //! `ptrace` tracer for Linux on x86-64, which stops the process at every system call.
+//!
+//! It knows the system calls that Rust's standard library makes for the functions that a task uses. It does not see a write
+//! through `writev`, `pwrite` or a copied descriptor; the witness then misses a write that has to find a full disk.
 
 use crate::log::Line;
 use crate::scenario::{Result, Step};
@@ -27,8 +30,9 @@ const TRACEME: c_long = 0;
 const SYSCALL: c_long = 24;
 const SETOPTIONS: c_long = 0x4200;
 const GET_SYSCALL_INFO: c_long = 0x420e;
-/// Marks stops at system calls; follows threads and new processes; and nothing outlives the tracer.
-const OPTIONS: usize = 0x1 | 0x2 | 0x4 | 0x8 | 0x10_0000;
+/// Marks stops at system calls; follows threads; and the process does not outlive the tracer. Processes that it starts are
+/// not followed: Constellation asks the program `hostname` for a name, and what that does is no step of the task.
+const OPTIONS: usize = 0x1 | 0x8 | 0x10_0000;
 const WALL: c_int = 0x4000_0000;
 const SIGKILL: c_int = 9;
 const SIGTRAP: c_int = 5;
@@ -113,10 +117,13 @@ fn last_error() -> String {
 }
 
 /// False: the thread is gone. That happens to a stopped one when its process ends or is killed.
-fn request(what: c_long, pid: c_int, address: usize, data: usize) -> Result<bool> {
+///
+/// # Safety
+///
+/// `data` is a number for the request, or the address of at least `address` bytes that it may write to.
+unsafe fn request(what: c_long, pid: c_int, address: usize, data: usize) -> Result<bool> {
     const ESRCH: i32 = 3;
-    // SAFETY: the requests made here read `data` as a number, or write at most `address` bytes to it, which is then the
-    // size of a live `Info`.
+    // SAFETY: the caller promises it.
     let r = unsafe { ptrace(what, pid, address as *mut c_void, data as *mut c_void) };
     if r >= 0 {
         return Ok(true);
@@ -169,7 +176,12 @@ impl Tracer<'_> {
     /// A system call begins. Gives the step that begins with it, the first time.
     fn enter(&mut self, thread: c_int, n: u64, a: &[u64]) -> Option<Step> {
         let (what, address) = match n {
-            number::EXIT_GROUP => return self.reached.insert(Step::Exit).then_some(Step::Exit),
+            // A task that ended early, because something failed, does not come to its last step.
+            number::EXIT_GROUP => {
+                let mut before = Step::ORDER.iter().filter(|s| **s != Step::Exit);
+                let whole = before.all(|s| self.reached.contains(s));
+                return (whole && self.reached.insert(Step::Exit)).then_some(Step::Exit);
+            }
             number::WRITE => {
                 if let Some(name) = self.open.get(&a[0]) {
                     self.doing.insert(thread, Use::Write(name));
@@ -311,7 +323,8 @@ fn follow(pid: c_int, tracer: &mut Tracer, kills: &mut dyn FnMut(Step) -> bool) 
         let mut deliver = 0;
         if known.insert(thread) && thread == pid {
             // The first stop is that of the new program.
-            if !request(SETOPTIONS, pid, 0, OPTIONS)? {
+            // SAFETY: the data is a number.
+            if !unsafe { request(SETOPTIONS, pid, 0, OPTIONS) }? {
                 continue;
             }
         } else if stop == SIGTRAP | 0x80 {
@@ -324,7 +337,8 @@ fn follow(pid: c_int, tracer: &mut Tracer, kills: &mut dyn FnMut(Step) -> bool) 
                 data: [0; 12],
             };
             let size = std::mem::size_of::<Info>();
-            if !request(GET_SYSCALL_INFO, thread, size, &raw mut info as usize)? {
+            // SAFETY: `info` is alive and has `size` bytes.
+            if !unsafe { request(GET_SYSCALL_INFO, thread, size, &raw mut info as usize) }? {
                 continue;
             }
             match info.op {
@@ -345,6 +359,7 @@ fn follow(pid: c_int, tracer: &mut Tracer, kills: &mut dyn FnMut(Step) -> bool) 
             // A signal of its own.
             deliver = stop as usize;
         }
-        request(SYSCALL, thread, 0, deliver)?;
+        // SAFETY: the data is a number.
+        unsafe { request(SYSCALL, thread, 0, deliver) }?;
     }
 }

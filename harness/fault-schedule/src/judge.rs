@@ -44,9 +44,18 @@ impl Status {
 pub struct Judged {
     pub outcome: String,
     pub checks: [Status; 10],
-    pub violations: Vec<String>,
+    pub violations: Vec<Violation>,
+    /// The devices that had trouble in the present command, at each plan.
+    pub troubled: Vec<BTreeSet<usize>>,
     /// What could not be counted is not here.
     pub counts: Vec<(&'static str, u64)>,
+}
+
+pub struct Violation {
+    /// The check, from 0, and the line at which it was seen, from 1.
+    pub check: usize,
+    pub line: usize,
+    pub message: String,
 }
 
 /// A device and a number that this device gave.
@@ -104,8 +113,12 @@ struct Judge<'a> {
     calls_seen: bool,
     seen: [bool; 10],
     failed: [bool; 10],
+    /// Something about it happened that the log does not show.
+    hidden: [bool; 10],
     said: BTreeSet<(usize, String)>,
-    violations: Vec<String>,
+    violations: Vec<Violation>,
+    line: usize,
+    troubled: Vec<BTreeSet<usize>>,
     outstanding: BTreeMap<Of, Outstanding>,
     /// Where calculations that were given up on put their results.
     late: BTreeSet<Of>,
@@ -135,8 +148,11 @@ impl Judge<'_> {
         self.seen[k - 1] = true;
         self.failed[k - 1] = true;
         if self.said.insert((k, about.to_string())) {
-            self.violations
-                .push(format!("{}: {message}", CHECKS[k - 1]));
+            self.violations.push(Violation {
+                check: k - 1,
+                line: self.line,
+                message: format!("line {}, {}: {message}", self.line, CHECKS[k - 1]),
+            });
         }
     }
 
@@ -567,6 +583,18 @@ impl Judge<'_> {
                 }
                 ran = Some(ending == Ending::Ok);
             }
+            if now.plans > 0 && now.ending.is_none() {
+                // The run ended, or was ended, and nobody could say how: which devices were in quarantine, what was in
+                // its report, and, if it did not deliver, why.
+                let mut hidden = vec![5, 6, 9];
+                if ran.is_none() {
+                    hidden.extend([1, 3]);
+                    (self.ran, self.did_not_run) = (None, None);
+                }
+                for k in hidden {
+                    self.hidden[k - 1] = true;
+                }
+            }
         } else {
             // From its files, as far as they are its own.
             let own = |of: usize| of == now.number;
@@ -625,8 +653,11 @@ pub fn judge(
         calls_seen,
         seen: [false; 10],
         failed: [false; 10],
+        hidden: [false; 10],
         said: BTreeSet::new(),
         violations: Vec::new(),
+        line: 0,
+        troubled: Vec::new(),
         outstanding: BTreeMap::new(),
         late: BTreeSet::new(),
         taken: BTreeMap::new(),
@@ -642,7 +673,8 @@ pub fn judge(
         plans_after_a_fault: 0,
     };
     let mut over = 0;
-    for line in log {
+    for (i, line) in log.iter().enumerate() {
+        j.line = i + 1;
         if let Line::Command(n, command) = line {
             j.begins(*n, command);
             continue;
@@ -653,6 +685,7 @@ pub fn judge(
         let n = now.number;
         match line {
             Line::Plan => {
+                j.troubled.push(now.troubled.keys().copied().collect());
                 now.plans += 1;
                 now.this_try_failed = false;
                 now.this_try_began = false;
@@ -742,6 +775,8 @@ pub fn judge(
     let status = |k: usize| {
         if j.failed[k - 1] {
             Status::Fail
+        } else if j.hidden[k - 1] {
+            Status::NotObservable
         } else if !calls_seen && (calls_needed.contains(&k) || k == 1 && !j.seen[0]) {
             // Of k1 a task's files show only what they hold.
             Status::NotObservable
@@ -765,6 +800,7 @@ pub fn judge(
         outcome: j.outcome.join(" "),
         checks: std::array::from_fn(|i| status(i + 1)),
         violations: j.violations,
+        troubled: j.troubled,
         counts,
     }
 }

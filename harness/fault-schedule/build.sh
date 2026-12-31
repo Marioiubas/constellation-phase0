@@ -15,7 +15,8 @@ esac
 mkdir -p "$2/source" "$2/harness"
 build=$(cd "$2" && pwd)
 
-git -C "$here" archive --format=tar "$commit" | tar -x -C "$build/source"
+# From the top: in a subfolder git would archive only that subfolder.
+git -C "$(git -C "$here" rev-parse --show-toplevel)" archive --format=tar "$commit" | tar -x -C "$build/source"
 cp -R "$here/Cargo.toml" "$here/Cargo.lock" "$here/src" "$build/harness/"
 # The last commit that changed this folder, or HEAD with a mark if it has changes that are in no commit.
 harness=$(git -C "$here" log -1 --format=%H -- "$here")

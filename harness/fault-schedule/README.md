@@ -2,7 +2,7 @@
 
 This folder runs small schedules of faults against the unmodified `constellation-core` of a pinned commit, and writes
 down every call to every device, every use of a task's files, and what is left at the end. It asks one question: does the
-executor do what `docs/ARCHITECTURE.md` says when a device fails at a certain moment?
+executor do what `docs/runtime/ARCHITECTURE.md` says when a device fails at a certain moment?
 
 It is a tool for tests. It is no member of the workspace, nothing in `crates/` knows about it, and it changes no file
 outside this folder except its own workflow.
@@ -62,18 +62,34 @@ step (`src/trace.rs`, a small `ptrace` tracer).
 
 ## How it knows that the fault was there
 
-`src/witness.rs` counts again from `calls.log` alone and shares no code with the placer. It expects an answer for every
-single call and refuses the run if one is different, if an operation is on another device than the scenario says, or if a
-step is taken that a kill should have prevented. Such a run is inconclusive: it says nothing, and `run` ends with 1.
+`src/witness.rs` counts again from `calls.log` alone, with code of its own. It expects an answer for every single call,
+and it notices if one is different, if an operation is on another device than the scenario says, if a step of a task comes
+without the steps before it, or if a step is taken that a kill should have prevented. Such a run is inconclusive, and `run`
+ends with 1: what a check found wrong before that line still counts, and nothing after it does. An executor that uses a
+device it must not use also leaves the schedule, so an inconclusive run is worth reading (`found.txt`).
 
-`fault-schedule check` tests that. It puts each fault of each scenario somewhere else (another count, device, call, kind,
-step, or nowhere) and lets the witness compare with the unchanged scenario; it changes single lines of right logs; and it
-breaks each of the ten checks in logs in which it holds. It ends with 1 if a displaced fault is neither noticed nor
-without any effect, if a changed line is not noticed, or if a check never fails.
+The witness and the placer share the reader of scenarios (`src/scenario.rs`) and the table that says which use of a file
+begins which step (`src/trace.rs`). They also need the same rule for which devices a run goes on without. It is written
+down three times, in the placer, the witness and the judge, and the last two are compared at each plan.
 
-What the witness cannot see: the recorder itself, which it has to believe; the exit status and the end of a process, which
-it takes from the kernel; and a fault whose place the run never reaches. The last one is no mistake; `faults_that_struck`
-counts the faults that were met.
+`fault-schedule check` tests all of this in four ways, and ends with 1 if one of them fails:
+
+- It puts single faults into the scenarios that have none, and looks for them by the words of the file and of the log,
+  without the reader of scenarios, the placer or the witness.
+- It puts each fault of each scenario somewhere else (another count, device, call, kind, step, or nowhere). The witness,
+  which has the unchanged scenario, has to notice, or the fault has to be without any effect.
+- It changes or adds single lines of right logs, each of which the witness has to notice.
+- It breaks each rule of the ten checks in logs in which the check holds, and says at how many places that is seen. Each
+  has to be seen somewhere. Not every place breaks the rule: memory that is kept may still be in use, for example.
+
+What this cannot see:
+
+- The recorder, which has to be believed, and what the kernel says about the end of a process.
+- A fault whose place the run never reaches. That is no mistake; `faults_that_struck` counts the faults that were met.
+- How the run of a task ended that is killed, or that cannot write its files: the task ends before anything could say it.
+  `k5`, `k6` and `k9` of such a scenario then say `not_observable`, and so do `k1` and `k3` unless all outputs had been
+  read. A failure that is seen still counts.
+- An executor that asks for ever: it is stopped after 100,000 lines or 60 seconds, and the run is inconclusive.
 
 ## The checks
 
@@ -85,7 +101,7 @@ that is refused for lack of memory. Where the two commits document different rul
 | `k1-same-result` | A run that succeeds returns what an undisturbed run returns, and never uses a late result |
 | `k2-no-memory-in-use` | No memory is read, written or freed while an outstanding calculation may use it |
 | `k3-another-device-does-it` | A run with a healthy device left and not more failures than recoveries succeeds |
-| `k4-left-alone-after-a-fault` | After a device fault the run gives the device nothing more. At `0a79ab6` that includes freeing; at `f38e3d1` freeing counts while work of the device is outstanding |
+| `k4-left-alone-after-a-fault` | After a device fault the run reserves and writes no memory on the device and submits nothing to it. At `0a79ab6` it frees nothing either; at `f38e3d1`, nothing while work of the device is outstanding. Reading and synchronizing are not checked |
 | `k5-quarantine-is-for-faults` | In quarantine are exactly the devices that had a device fault |
 | `k6-memory-comes-back` | After a run, memory that nothing uses any more is freed |
 | `k7-only-allowed-devices` | Only allowed devices are used, none in quarantine, and none again that was out of memory |
@@ -94,7 +110,7 @@ that is refused for lack of memory. Where the two commits document different rul
 | `k10-exit-status-0-means-success` | Exit status 0 means that the run succeeded; at `f38e3d1` also that every output is finite |
 
 `old-work-still-out` fails `k4` at both commits. A restored device whose old calculation is still out fails again in the
-next run, and the memory of that run is freed in it. `docs/ARCHITECTURE.md` says that nothing of such a device is freed while work of
+next run, and the memory of that run is freed in it. `docs/runtime/ARCHITECTURE.md` says that nothing of such a device is freed while work of
 it is outstanding. The memory was not in use, so this is a question to the document or the code, and no danger was seen.
 
 ## Source

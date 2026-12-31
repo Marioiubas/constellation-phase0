@@ -1,7 +1,7 @@
 //! The devices that the executor gets: a recorder around a placer of faults around a device.
 //!
-//! The recorder writes down what the executor asked and what it was told, and knows nothing of faults. The placer
-//! counts calls and answers the one that a fault names with an error. The device inside is either scripted here, or
+//! The recorder writes down what the executor asked and what it was told. It places no fault; it only notes for the prices
+//! which devices the run goes on without. The placer counts calls and answers the one that a fault names with an error. The device inside is either scripted here, or
 //! Constellation's own CPU device.
 
 use crate::log::{Answer, Call, Line, Named};
@@ -164,7 +164,11 @@ pub struct World {
     /// Whether a device was called since the scheduler asked last.
     called: bool,
     began: bool,
+    lines: u64,
 }
+
+/// No schedule here comes near so many lines. An executor that asks for ever would fill the disk.
+pub const MOST_LINES: u64 = 100_000;
 
 pub type Shared = Arc<Mutex<World>>;
 
@@ -187,10 +191,17 @@ impl World {
             usable: BTreeSet::new(),
             called: true,
             began: false,
+            lines: 0,
         }))
     }
 
     pub fn write(&mut self, line: &Line) {
+        self.lines += 1;
+        if self.lines > MOST_LINES {
+            let line = Line::Broken(format!("more than {MOST_LINES} lines"));
+            let _ = self.log.write_all(format!("{line}\n").as_bytes());
+            std::process::exit(3);
+        }
         // One write for a line, so that a kill leaves whole lines.
         let text = format!("{line}\n");
         self.log
@@ -459,16 +470,20 @@ impl Recorder {
     }
 
     /// Whether the run goes on without this device after such an answer. Only the prices that the scheduler gets depend on
-    /// it; if it is wrong, an operation lands on another device than the scenario says, and the witness sees that.
+    /// it. The witness has a rule of its own, which is compared with what the checks think of each device.
     fn out_of_the_run(&self, call: &Call, answer: &Answer, began: bool) -> bool {
-        let (Answer::Refused((trouble, _)) | Answer::Failed((trouble, _))) = answer else {
-            return false;
+        let (trouble, refused) = match answer {
+            Answer::Refused((trouble, _)) => (trouble, true),
+            Answer::Failed((trouble, _)) => (trouble, false),
+            Answer::Ok | Answer::Wrong(_) => return false,
         };
         let given_up = |t: &u64| lock(&self.given_up).contains(&Ticket(*t));
         let old = matches!(call, Call::Wait(t) if given_up(t));
         let free = matches!(call, Call::Free(_));
         if cfg!(feature = "repaired") {
-            !(old && *trouble == Trouble::Timeout || free && *trouble == Trouble::OutOfMemory)
+            // What given-up work comes back with is dropped, whatever it is.
+            let nothing_new = old && (!refused || *trouble == Trouble::Timeout);
+            !(nothing_new || free && *trouble == Trouble::OutOfMemory)
         } else {
             began && !old && !free
         }

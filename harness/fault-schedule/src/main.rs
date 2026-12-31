@@ -16,10 +16,10 @@ use log::{Line, Values};
 use run::{Setup, run};
 use scenario::{Result, Scenario, What};
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use witness::witness;
+use witness::{Witness, witness};
 
 const USAGE: &str = "\
 fault-schedule run --out DIR [--runs N] [--engine late|cpu|program] [--program FILE] [--known FILE] SCENARIO...
@@ -86,22 +86,63 @@ impl Case {
             || self.scenario.has_tasks() && self.scenario.faults.iter().all(|f| outside(&f.what))
     }
 
-    pub fn judged(&self, engine: Engine, log: &[Line]) -> (witness::Witness, Judged) {
-        let seen = witness(&self.scenario, log);
+    pub fn judged(&self, engine: Engine, log: &[Line]) -> (Witness, Judged) {
+        let mut seen = witness(&self.scenario, log);
         let calls = engine != Engine::Program;
         let judged = judge(&self.scenario, &self.right, log, calls, seen.struck.len());
+        // Two rules that were written apart have to agree on the devices that a run goes on without. Before the repairs,
+        // the executor passed over some faults, which the checks count.
+        for (n, (lost, troubled)) in seen.lost.iter().zip(&judged.troubled).enumerate() {
+            let agree = match cfg!(feature = "repaired") {
+                true => lost == troubled,
+                false => lost.is_subset(troubled),
+            };
+            if !agree {
+                let words = |s: &BTreeSet<usize>| log::devices(&Vec::from_iter(s.iter().copied()));
+                let (lost, troubled) = (words(lost), words(troubled));
+                seen.reasons.push(format!(
+                    "plan {} of the log: the run goes on without {lost}, and for the checks without {troubled}",
+                    n + 1
+                ));
+                seen.from = 0;
+            }
+        }
         (seen, judged)
     }
 }
 
-/// The run as `chronos-observation/1` has it, and what is wrong with it: the reasons why it says nothing.
-fn run_json(number: usize, reasons: &[String], judged: &Judged) -> Value {
-    let valid = reasons.is_empty();
-    let status = |s: Status| if valid { s } else { Status::NotObservable }.word();
+/// The checks of a run. If it left its schedule at some line, what failed before that line still counts, and nothing else.
+fn statuses(seen: &Witness, judged: &Judged) -> [Status; 10] {
+    if seen.reasons.is_empty() {
+        return judged.checks;
+    }
+    std::array::from_fn(|k| {
+        let mut early = judged.violations.iter().filter(|v| v.line < seen.from);
+        match early.any(|v| v.check == k) {
+            true => Status::Fail,
+            false => Status::NotObservable,
+        }
+    })
+}
+
+fn failing(checks: &[Status; 10]) -> Option<String> {
+    let failing = CHECKS
+        .iter()
+        .zip(checks)
+        .filter(|(_, s)| **s == Status::Fail);
+    let names: Vec<&str> = failing
+        .map(|(k, _)| k.split('-').next().unwrap_or(k))
+        .collect();
+    (!names.is_empty()).then(|| format!("fails {}", names.join(" ")))
+}
+
+/// The run as `chronos-observation/1` has it.
+fn run_json(number: usize, seen: &Witness, judged: &Judged) -> Value {
+    let valid = seen.reasons.is_empty();
     let properties: BTreeMap<&str, &str> = CHECKS
         .iter()
-        .zip(judged.checks)
-        .map(|(k, s)| (*k, status(s)))
+        .zip(statuses(seen, judged))
+        .map(|(k, s)| (*k, s.word()))
         .collect();
     let counts: BTreeMap<&str, u64> = match valid {
         true => judged.counts.iter().copied().collect(),
@@ -248,28 +289,21 @@ fn run_all(o: &Options) -> Result<bool> {
                     run(&setup, &folder).map_err(|e| format!("{title}, run {number}: {e}"))?;
                 let (seen, judged) = case.judged(engine, &log);
                 let mut text = String::new();
-                for (what, lines) in [
-                    ("inconclusive", &seen.reasons),
-                    ("fails", &judged.violations),
-                ] {
-                    lines.iter().for_each(|l| text += &format!("{what}: {l}\n"));
+                for reason in &seen.reasons {
+                    text += &format!("inconclusive: {reason}\n");
+                }
+                for v in &judged.violations {
+                    text += &format!("fails: {}\n", v.message);
                 }
                 write(&folder.join("found.txt"), &text)?;
-                runs.push(run_json(number, &seen.reasons, &judged));
+                runs.push(run_json(number, &seen, &judged));
+                let fails = failing(&statuses(&seen, &judged));
                 let verdict = if let Some(reason) = seen.reasons.first() {
                     good = false;
-                    format!("INCONCLUSIVE, {reason}")
+                    let before = fails.map_or(String::new(), |f| format!("; before that it {f}"));
+                    format!("INCONCLUSIVE, {reason}{before}")
                 } else {
-                    let fails: Vec<&str> = CHECKS
-                        .iter()
-                        .zip(judged.checks)
-                        .filter(|(_, s)| *s == Status::Fail)
-                        .map(|(k, _)| k.split('-').next().unwrap_or(k))
-                        .collect();
-                    let fails = match fails.is_empty() {
-                        true => "all checks hold".into(),
-                        false => format!("fails {}", fails.join(" ")),
-                    };
+                    let fails = fails.unwrap_or("all checks hold".into());
                     let known = known.as_ref().map(|k| match k.get(name) {
                         None => vec!["nothing is known about it".to_string()],
                         Some(k) => differs(k, &judged),
@@ -294,6 +328,9 @@ fn run_all(o: &Options) -> Result<bool> {
             let unseen = match engine {
                 Engine::Program => {
                     "what its devices were asked, so also not device_calls, plans_after_a_fault, buffers_taken_at_the_end"
+                }
+                _ if case.scenario.has_tasks() => {
+                    "how the run of a task ended that was killed or could not write its files"
                 }
                 _ => "nothing",
             };
@@ -364,8 +401,8 @@ fn judge_again(file: &str, log: &str) -> Result<bool> {
     judged
         .violations
         .iter()
-        .for_each(|v| println!("fails: {v}"));
-    println!("{}", run_json(1, &seen.reasons, &judged));
+        .for_each(|v| println!("fails: {}", v.message));
+    println!("{}", run_json(1, &seen, &judged));
     Ok(seen.reasons.is_empty())
 }
 

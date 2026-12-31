@@ -1,13 +1,15 @@
-//! Whether the harness notices its own mistakes: faults put somewhere else than the scenario says, answers that nobody
-//! gave, and logs in which one of the ten checks is broken.
+//! Whether the harness notices its own mistakes: faults put somewhere else than the scenario says, lines that did not
+//! happen, and logs in which a rule of one of the ten checks is broken. It also looks for faults by the words of the file
+//! alone, without the harness's own reader of scenarios.
 
 use crate::Case;
 use crate::device::Engine;
-use crate::judge::{CHECKS, Status};
+use crate::judge::Status;
 use crate::log::{self, Answer, Call, Ending, Line};
 use crate::run::{Setup, run};
 use crate::scenario::{Command, Kind, Result, Scenario, Step, Trouble};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 #[derive(Default)]
@@ -116,116 +118,535 @@ fn device_error(n: usize) -> Answer {
     Answer::Refused((Trouble::DeviceError, n))
 }
 
-/// Logs that did not happen, each with one line changed.
+/// Logs that did not happen, each with one line changed or added.
 fn forged(log: &[Line], devices: usize) -> Vec<(String, Vec<Line>)> {
     let mut all = Vec::new();
     for (i, line) in log.iter().enumerate() {
-        let mut other = Vec::new();
+        let mut other: Vec<Vec<Line>> = Vec::new();
+        let same = line.clone();
         match line {
+            Line::Command(..) => other.push(vec![]),
             Line::Called(d, call, answer) => {
-                other.push(match answer {
+                other.push(vec![match answer {
                     Answer::Ok => Line::Called(*d, call.clone(), device_error(1)),
                     _ => Line::Called(*d, call.clone(), Answer::Ok),
-                });
+                }]);
                 if let Answer::Refused((t, n)) | Answer::Failed((t, n)) = answer {
-                    other.push(Line::Called(*d, call.clone(), Answer::Refused((*t, n + 1))));
+                    let answer = Answer::Refused((*t, n + 1));
+                    other.push(vec![Line::Called(*d, call.clone(), answer)]);
                 }
                 if let Call::Submit { .. } = call {
-                    other.push(Line::Called(
-                        (d + 1) % devices,
-                        call.clone(),
-                        answer.clone(),
-                    ));
+                    let call = call.clone();
+                    other.push(vec![Line::Called((d + 1) % devices, call, answer.clone())]);
+                    other.push(vec![same.clone(), same]);
                 }
             }
             Line::File(what, name, how) if what == "write" => {
                 let how = if how == "full" { "ok" } else { "full" };
-                other.push(Line::File(what.clone(), name.clone(), how.into()));
+                other.push(vec![Line::File(what.clone(), name.clone(), how.into())]);
             }
-            Line::Exit(_) => other.push(Line::Killed(Step::Exit)),
+            Line::Exit(_) => {
+                other.push(vec![Line::Killed(Step::Exit)]);
+                other.push(vec![Line::Exit(101)]);
+            }
             Line::Killed(step) => {
                 let steps = Step::ORDER.iter().filter(|s| *s != step);
-                other.extend(steps.map(|s| Line::Killed(*s)));
+                other.extend(steps.map(|s| vec![Line::Killed(*s)]));
+                let later = Line::File("write".into(), "report.tmp".into(), "ok".into());
+                other.push(vec![same, later]);
+            }
+            Line::Event {
+                device,
+                fault: (t, n),
+                sticky,
+                again,
+            } => other.push(vec![Line::Event {
+                device: *device,
+                fault: (*t, n + 7),
+                sticky: *sticky,
+                again: again.clone(),
+            }]),
+            Line::Ended(Ending::NoDevice(Some((t, n))), q) => {
+                let ending = Ending::NoDevice(Some((*t, n + 7)));
+                other.push(vec![Line::Ended(ending, q.clone())]);
+            }
+            Line::Ended(Ending::TooManyRecoveries((t, n)), q) => {
+                let ending = Ending::TooManyRecoveries((*t, n + 7));
+                other.push(vec![Line::Ended(ending, q.clone())]);
+            }
+            Line::Restored(Some((t, n)), q) => {
+                other.push(vec![Line::Restored(Some((*t, n + 7)), q.clone())]);
             }
             _ => {}
         }
         for new in other {
+            let words: Vec<String> = new.iter().map(Line::to_string).collect();
+            let what = format!("line {}, \"{line}\", as {words:?}", i + 1);
             let mut log = log.to_vec();
-            let what = format!("line {}, \"{line}\", as \"{new}\"", i + 1);
-            log[i] = new;
+            log.splice(i..=i, new);
             all.push((what, log));
         }
     }
     all
 }
 
-/// Logs in which check `k` is broken, as far as this log has a place for it.
-fn broken(k: usize, scenario: &Scenario, log: &[Line]) -> Vec<Vec<Line>> {
+/// This one is judged as if the scenario allowed no more recoveries than there were.
+const LAST_TRY: &str = "a run fails with as many failures as recoveries";
+
+/// The rules of the checks, each of which has to be able to fail: the check, and what is done to a log to break it.
+const RULES: &[(usize, &str)] = &[
+    (1, "another value is returned"),
+    (1, "a late result is read"),
+    (2, "memory in use is freed"),
+    (2, "memory in use is written"),
+    (2, "memory in use is read"),
+    (3, "a run fails although another device had no fault"),
+    (3, LAST_TRY),
+    (3, "a run fails although its work was done"),
+    (4, "memory is reserved after a device fault"),
+    (4, "memory is written after a device fault"),
+    (4, "a calculation is submitted after a device fault"),
+    (4, "memory is freed after a device fault"),
+    (5, "a device is missing in quarantine"),
+    (5, "a device too many is in quarantine"),
+    (6, "memory is not freed"),
+    (7, "a device is used that is not allowed"),
+    (7, "a device in quarantine is used"),
+    (7, "a device is used again that was out of memory"),
+    (8, "result.json is of an earlier task"),
+    (8, "result.json has another value"),
+    (8, "result.json says ok and the exit status is 1"),
+    (8, "the exit status is 0 and result.json does not say ok"),
+    (8, "report.txt is of an earlier task"),
+    (9, "a fault is not in the report"),
+    (
+        9,
+        "a device fault is in the report as only not used further",
+    ),
+    (9, "a device without a fault is in the report"),
+    (9, "a restore tells a fault that was none"),
+    (10, "the exit status is 0 and the run failed"),
+];
+/// The rules that only the repaired commit has.
+const REPAIRED_RULES: &[(usize, &str)] = &[
+    (6, "memory of an earlier command is not freed"),
+    (9, "a restore does not tell a fault"),
+    (9, "a fault is in the report under another name"),
+    (9, "too little memory is in the report as a device fault"),
+    (10, "the exit status is 0 and an output is infinite"),
+];
+
+/// Logs in which one rule is broken, wherever this log has a place for it. Not every place breaks it: memory that is kept
+/// may be in use, for example.
+fn broken(scenario: &Scenario, log: &[Line]) -> Vec<(&'static str, Vec<Line>)> {
     let mut all = Vec::new();
-    let mut allowed: Vec<usize> = Vec::new();
+    // Where the present command began, what it may use, and what was in quarantine then and is now.
+    let (mut start, mut allowed) = (0, Vec::new());
+    let (mut before, mut quarantined): (Vec<usize>, Vec<usize>) = (Vec::new(), Vec::new());
+    let mut no_memory: Vec<usize> = Vec::new();
+    let mut faulty: Vec<usize> = Vec::new();
+    let mut outputs: Vec<(usize, u64, u64)> = Vec::new();
+    let (mut ran, mut plans) = (false, 0);
+    // The command that took each memory.
+    let mut taken: BTreeMap<(usize, u64), usize> = BTreeMap::new();
+    let reserve = |d: usize| Line::Called(d, Call::Reserve(Some(999)), Answer::Ok);
+    let ok = |d: usize, call: Call| Line::Called(d, call, Answer::Ok);
     for (i, line) in log.iter().enumerate() {
-        if let Line::Command(_, Command::Run { devices } | Command::Task { devices, .. }) = line {
-            allowed = devices.clone();
-        }
-        let mut instead = |lines: Vec<Line>| {
+        let mut instead = |rule: &'static str, lines: Vec<Line>| {
             let mut log = log.to_vec();
             log.splice(i..=i, lines);
-            all.push(log);
+            all.push((rule, log));
         };
         let same = line.clone();
-        let reserve = |d: usize| Line::Called(d, Call::Reserve(Some(999)), Answer::Ok);
-        match (k, line) {
-            (1, Line::Output(name, v)) if !v.is_empty() => {
+        match line {
+            Line::Command(_, command) => {
+                start = i;
+                match command {
+                    Command::Run { devices } => allowed = devices.clone(),
+                    Command::Task { devices, .. } => {
+                        allowed = devices.clone();
+                        quarantined.clear();
+                    }
+                    Command::Restore { .. } => {}
+                }
+                before = quarantined.clone();
+                no_memory.clear();
+                faulty.clear();
+                (ran, plans) = (false, 0);
+            }
+            Line::Plan => {
+                plans += 1;
+                if let Some(d) = (0..scenario.devices).find(|d| !allowed.contains(d)) {
+                    instead(
+                        "a device is used that is not allowed",
+                        vec![same.clone(), reserve(d)],
+                    );
+                }
+                if let Some(d) = before.first() {
+                    instead(
+                        "a device in quarantine is used",
+                        vec![same.clone(), reserve(*d)],
+                    );
+                }
+                if let Some(d) = no_memory.iter().find(|d| !faulty.contains(d)) {
+                    let rule = "a device is used again that was out of memory";
+                    instead(rule, vec![same, reserve(*d)]);
+                }
+                if plans > 1 {
+                    // It fails before it begins again. After its work, another rule would forbid that too.
+                    let mut log = log[..=i].to_vec();
+                    log.push(Line::Ended(Ending::NoDevice(None), quarantined.clone()));
+                    all.push((LAST_TRY, log));
+                }
+            }
+            Line::Called(d, call, answer) => {
+                if let (
+                    Call::Submit {
+                        ticket: Some(t),
+                        inputs,
+                        output,
+                        ..
+                    },
+                    Answer::Ok,
+                ) = (call, answer)
+                {
+                    outputs.push((*d, *t, *output));
+                    let mut then = |rule, call| instead(rule, vec![same.clone(), ok(*d, call)]);
+                    then("memory in use is freed", Call::Free(*output));
+                    then("memory in use is written", Call::CopyIn(inputs[0]));
+                    then("memory in use is read", Call::CopyOut(*output, vec![]));
+                }
+                if let Call::Abandon(t) = call
+                    && let Some((_, _, b)) = outputs.iter().rfind(|(x, y, _)| (x, y) == (d, t))
+                {
+                    let read = ok(*d, Call::CopyOut(*b, vec![]));
+                    instead("a late result is read", vec![same.clone(), read]);
+                }
+                if let (Call::Reserve(Some(b)), Answer::Ok) = (call, answer) {
+                    taken.insert((*d, *b), start);
+                }
+                if let (Call::Free(b), Answer::Ok) = (call, answer) {
+                    let rule = match taken.remove(&(*d, *b)) == Some(start) {
+                        true => "memory is not freed",
+                        false => "memory of an earlier command is not freed",
+                    };
+                    instead(rule, vec![]);
+                }
+                if let Answer::Refused((t, _)) | Answer::Failed((t, _)) = answer {
+                    if *t == Trouble::OutOfMemory {
+                        no_memory.push(*d);
+                    } else {
+                        faulty.push(*d);
+                        let mut then = |rule, call| instead(rule, vec![same.clone(), ok(*d, call)]);
+                        then(
+                            "memory is reserved after a device fault",
+                            Call::Reserve(Some(999)),
+                        );
+                        then("memory is written after a device fault", Call::CopyIn(999));
+                        then(
+                            "a calculation is submitted after a device fault",
+                            Call::Submit {
+                                ticket: Some(999),
+                                makes: scenario.operations[0].makes.clone(),
+                                inputs: vec![998],
+                                output: 999,
+                            },
+                        );
+                        then("memory is freed after a device fault", Call::Free(999));
+                    }
+                }
+            }
+            Line::Output(name, v) if !v.is_empty() => {
                 let mut v = v.clone();
                 v[0] = v[0].map(|x| x ^ 1);
-                instead(vec![Line::Output(name.clone(), v)]);
+                instead(
+                    "another value is returned",
+                    vec![Line::Output(name.clone(), v)],
+                );
             }
-            (2, Line::Called(d, Call::Submit { output, .. }, Answer::Ok)) => {
-                instead(vec![
-                    same,
-                    Line::Called(*d, Call::Free(*output), Answer::Ok),
-                ]);
-            }
-            (3, Line::Ended(Ending::Ok, q)) => {
-                instead(vec![Line::Ended(Ending::NoDevice(None), q.clone())]);
-            }
-            (4, Line::Called(d, _, Answer::Refused((t, _)))) if *t != Trouble::OutOfMemory => {
-                instead(vec![same, reserve(*d)]);
-            }
-            (5, Line::Ended(ending, q)) => {
-                let mut q = q.clone();
-                match q.pop() {
-                    Some(_) => {}
-                    None => q.push(0),
+            Line::Ended(ending, q) => {
+                ran = *ending == Ending::Ok;
+                let fails = Line::Ended(Ending::NoDevice(None), q.clone());
+                if ran {
+                    let rule = "a run fails although another device had no fault";
+                    instead(rule, vec![fails.clone()]);
+                    let troubled = [no_memory.clone(), faulty.clone()].concat();
+                    if let (Line::Command(n, Command::Run { .. }), false) =
+                        (&log[start], troubled.is_empty())
+                    {
+                        // The caller allowed only devices that had trouble.
+                        let mut log = log.to_vec();
+                        log[start] = Line::Command(*n, Command::Run { devices: troubled });
+                        log[i] = fails;
+                        all.push(("a run fails although its work was done", log));
+                    }
                 }
-                instead(vec![Line::Ended(ending.clone(), q)]);
+                let mut settles = |rule, q| {
+                    let mut log = log.to_vec();
+                    log[i] = Line::Ended(ending.clone(), q);
+                    // What comes later contradicts the changed line too, and is not what is asked here.
+                    log.truncate(i + 1);
+                    all.push((rule, log));
+                };
+                if !q.is_empty() {
+                    settles("a device is missing in quarantine", q[1..].to_vec());
+                }
+                if let Some(d) = (0..scenario.devices).find(|d| !q.contains(d)) {
+                    let q = [q.clone(), vec![d]].concat();
+                    settles("a device too many is in quarantine", q);
+                }
+                quarantined = q.clone();
             }
-            (6, Line::Called(_, Call::Free(_), Answer::Ok)) => instead(vec![]),
-            (7, Line::Plan) => {
-                if let Some(d) = (0..scenario.devices).find(|d| !allowed.contains(d)) {
-                    instead(vec![same, reserve(d)]);
+            Line::Restored(fault, q) => {
+                match fault {
+                    Some(_) => instead(
+                        "a restore does not tell a fault",
+                        vec![Line::Restored(None, q.clone())],
+                    ),
+                    None => instead(
+                        "a restore tells a fault that was none",
+                        vec![Line::Restored(Some((Trouble::DeviceError, 1)), q.clone())],
+                    ),
+                }
+                quarantined = q.clone();
+            }
+            Line::Event {
+                device,
+                fault: (t, n),
+                sticky,
+                again,
+            } => {
+                let event = |device, t, sticky| Line::Event {
+                    device,
+                    fault: (t, *n),
+                    sticky,
+                    again: again.clone(),
+                };
+                instead("a fault is not in the report", vec![]);
+                if *sticky {
+                    let rule = "a device fault is in the report as only not used further";
+                    instead(rule, vec![event(*device, *t, false)]);
+                    let other = match t {
+                        Trouble::Timeout => Trouble::DeviceError,
+                        _ => Trouble::Timeout,
+                    };
+                    let rule = "a fault is in the report under another name";
+                    instead(rule, vec![event(*device, other, true)]);
+                } else {
+                    let rule = "too little memory is in the report as a device fault";
+                    instead(rule, vec![event(*device, *t, true)]);
+                }
+                let healthy = |d: &usize| !no_memory.contains(d) && !faulty.contains(d);
+                if let Some(d) = (0..scenario.devices).find(healthy) {
+                    let rule = "a device without a fault is in the report";
+                    instead(rule, vec![same, event(d, *t, *sticky)]);
                 }
             }
-            (8, Line::FoundResult(n, Some(v))) if *n > 1 => {
-                instead(vec![Line::FoundResult(n - 1, Some(v.clone()))]);
+            Line::Exit(0) => {
+                let rule = "result.json says ok and the exit status is 1";
+                instead(rule, vec![Line::Exit(1)]);
             }
-            (9, Line::Event { .. }) => instead(vec![]),
-            (10, Line::Exit(1)) => instead(vec![Line::Exit(0)]),
+            Line::Exit(_) => {
+                let rule = match ran {
+                    true => "the exit status is 0 and an output is infinite",
+                    false => "the exit status is 0 and the run failed",
+                };
+                instead(rule, vec![Line::Exit(0)]);
+            }
+            Line::FoundResult(n, Some(outputs)) => {
+                if *n > 1 {
+                    let rule = "result.json is of an earlier task";
+                    instead(rule, vec![Line::FoundResult(n - 1, Some(outputs.clone()))]);
+                }
+                let rule = "the exit status is 0 and result.json does not say ok";
+                instead(rule, vec![Line::FoundResult(*n, None)]);
+                let mut outputs = outputs.clone();
+                if let Some(x) = outputs.first_mut().and_then(|(_, v)| v.first_mut()) {
+                    *x = x.map(|x| x ^ 1);
+                }
+                let rule = "result.json has another value";
+                instead(rule, vec![Line::FoundResult(*n, Some(outputs))]);
+            }
+            Line::FoundReport(n, failed) if *n > 1 => {
+                let rule = "report.txt is of an earlier task";
+                instead(rule, vec![Line::FoundReport(n - 1, *failed)]);
+            }
             _ => {}
         }
     }
     all
 }
 
+/// One fault, as the words of a file, put into a scenario without any.
+fn single_faults(json: &Value) -> Vec<Value> {
+    let ticks: Vec<&Value> = json["workload"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|w| &w["at"])
+        .collect();
+    let mut all = Vec::new();
+    for (i, at) in ticks.into_iter().enumerate() {
+        for device in ["d0", "d1"] {
+            for number in [0, 1, 3] {
+                for call in [
+                    "reserve", "copy-in", "submit", "wait", "copy-out", "free", "work",
+                ] {
+                    // Each kind comes at each call; it does not need all combinations with the rest.
+                    let kinds = ["out-of-memory", "device-error", "timeout"];
+                    let kind =
+                        kinds[(i + number + call.len()) % if call == "work" { 2 } else { 3 }];
+                    all.push(json!({"at": at, "kind": kind, "device": device, "call": call, "number": number}));
+                }
+                all.push(json!({"at": at, "kind": "hang", "device": device, "number": number}));
+            }
+            for (key, value) in [("times", json!(2)), ("stays", json!(true))] {
+                for call in ["copy-in", "wait"] {
+                    let mut fault =
+                        json!({"at": at, "kind": "device-error", "device": device, "call": call});
+                    fault[key] = value.clone();
+                    all.push(fault);
+                }
+            }
+        }
+    }
+    all
+}
+
+/// Looks for the one fault of a scenario in the words of its log. Gives how often it struck, or what is wrong. This is a
+/// third way to count: it reads neither the scenario nor the log with the code of the harness.
+fn by_words(json: &Value, log: &str) -> std::result::Result<usize, String> {
+    let fault = &json["faults"][0];
+    let word = |key: &str| fault[key].as_str().unwrap_or("");
+    let (kind, device) = (word("kind"), word("device"));
+    let late = kind == "hang" || word("call") == "work";
+    let call = if late { "submit" } else { word("call") };
+    let number = fault["number"].as_u64().unwrap_or(0);
+    let last = match fault["stays"].as_bool() {
+        Some(true) => u64::MAX,
+        _ => number + fault["times"].as_u64().unwrap_or(1) - 1,
+    };
+    let mut counts = false;
+    let (mut seen, mut struck) = (0, 0);
+    // The calculations that it struck and nobody has waited for.
+    let mut tickets: Vec<&str> = Vec::new();
+    for (i, line) in log.lines().enumerate() {
+        let words: Vec<&str> = line.split(' ').collect();
+        if words[0] == "command" {
+            let n: usize = words[1].parse().map_err(|_| "a command has no number")?;
+            counts |= json["workload"][n - 1]["at"].as_i64() >= fault["at"].as_i64();
+            if words[2] == "task" {
+                tickets.clear();
+            }
+        }
+        if words[0] != "call" {
+            continue;
+        }
+        let here = words[1] == device;
+        let mut refused = false;
+        if here && counts && words[2] == call && !(late && words[3] == "none") {
+            let hit = (number..=last).contains(&seen);
+            seen += 1;
+            if hit && late {
+                struck += 1;
+                tickets.push(words[3]);
+            }
+            refused = hit && !late;
+            struck += usize::from(refused);
+        }
+        let mut expected = if refused {
+            format!(" refused {kind}:1")
+        } else {
+            " ok".into()
+        };
+        if here && words[2] == "wait" && late {
+            if kind == "hang" && !tickets.is_empty() {
+                // It is not known here whether this one comes before the one that hangs.
+                if words[3] == tickets[0] {
+                    expected = " refused timeout:1".into();
+                } else if line.ends_with(" refused timeout:1") {
+                    continue;
+                }
+            } else if let Some(at) = tickets.iter().position(|t| *t == words[3]) {
+                tickets.remove(at);
+                expected = format!(" failed {kind}:1");
+            }
+        }
+        if !line.ends_with(&expected) {
+            return Err(format!(
+                "line {}, \"{line}\", should end with \"{expected}\"",
+                i + 1
+            ));
+        }
+    }
+    Ok(struck)
+}
+
+/// The placement by the words of the file, for a scenario without a fault.
+fn words_of(case: &Case, json: &Value, out: &Path, score: &mut Score) -> Result<()> {
+    let name = &case.scenario.name;
+    for (n, fault) in single_faults(json).into_iter().enumerate() {
+        let mut json = json.clone();
+        json["faults"] = json!([fault]);
+        let file = out.join(format!("{name}-words-{n}.json"));
+        std::fs::write(&file, json.to_string()).map_err(|e| e.to_string())?;
+        let one = Case::read(&file.to_string_lossy())?;
+        let folder = out.join(format!("{name}-words")).join(n.to_string());
+        let setup = Setup {
+            scenario: &one.scenario,
+            file: &one.file,
+            engine: if n % 2 == 0 {
+                Engine::Late
+            } else {
+                Engine::Cpu
+            },
+            program: None,
+        };
+        let log = run(&setup, &folder)?;
+        let text = std::fs::read_to_string(folder.join("calls.log")).map_err(|e| e.to_string())?;
+        score.made += 1;
+        let seen = one.judged(setup.engine, &log).0;
+        let problem = match (by_words(&json, &text), seen.reasons.first()) {
+            (Err(why), _) => Some(why),
+            (Ok(struck), None) if (struck > 0) != !seen.struck.is_empty() => Some(format!(
+                "{struck} times by the words, and the witness says otherwise"
+            )),
+            (Ok(_), Some(why)) => Some(format!("the witness: {why}")),
+            (Ok(0), None) => {
+                score.empty += 1;
+                None
+            }
+            (Ok(_), None) => {
+                score.noticed += 1;
+                None
+            }
+        };
+        if let Some(why) = problem {
+            score.problems.push(format!("{name} with {fault}: {why}"));
+        }
+    }
+    Ok(())
+}
+
 pub fn check(files: &[String], out: &Path) -> Result<bool> {
+    std::fs::create_dir_all(out).map_err(|e| e.to_string())?;
+    let out = &out.canonicalize().map_err(|e| e.to_string())?;
     let mut faults = Score::default();
     let mut lines = Score::default();
-    let mut checks: Vec<Score> = CHECKS.iter().map(|_| Score::default()).collect();
+    let mut words = Score::default();
+    let mut rules: Vec<(usize, &str)> = RULES.to_vec();
+    if cfg!(feature = "repaired") {
+        rules.extend(REPAIRED_RULES);
+    }
+    let mut broke: Vec<Score> = rules.iter().map(|_| Score::default()).collect();
     for file in files {
         let case = Case::read(file)?;
         let name = &case.scenario.name;
         let text = std::fs::read_to_string(&case.file).map_err(|e| e.to_string())?;
         let json: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+        if case.scenario.faults.is_empty() {
+            words_of(&case, &json, out, &mut words)?;
+        }
         for engine in [Engine::Late, Engine::Cpu] {
             let folder = out.join(format!("{name}-{}", engine.word()));
             let setup = Setup {
@@ -240,6 +661,22 @@ pub fn check(files: &[String], out: &Path) -> Result<bool> {
                 faults
                     .problems
                     .push(format!("{name}, undisturbed: {reason}"));
+            }
+            let unready = |v: &&Value| v["task"]["ready"] == json!(false);
+            let unready = json["workload"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(unready)
+                .count();
+            let ended = right
+                .iter()
+                .filter(|l| l.to_string().ends_with(" unready"))
+                .count();
+            if unready != ended {
+                words.problems.push(format!(
+                    "{name}: {unready} tasks without inputs, not {ended}"
+                ));
             }
             for (n, (what, json)) in displaced(&json, &case.scenario).into_iter().enumerate() {
                 // Some are no faults at all, such as a calculation that is not done in time and is no hang.
@@ -276,16 +713,29 @@ pub fn check(files: &[String], out: &Path) -> Result<bool> {
                     true => lines.problems.push(format!("{name}, {what}: not noticed")),
                 }
             }
-            for (k, score) in checks.iter_mut().enumerate() {
+            for (rule, log) in broken(&case.scenario, &right) {
+                let Some(at) = rules.iter().position(|(_, r)| *r == rule) else {
+                    continue;
+                };
+                let k = rules[at].0 - 1;
                 if judged.checks[k] == Status::Fail {
                     // It cannot get worse.
                     continue;
                 }
-                for log in broken(k + 1, &case.scenario, &right) {
-                    score.made += 1;
-                    score.noticed +=
-                        usize::from(case.judged(engine, &log).1.checks[k] == Status::Fail);
+                broke[at].made += 1;
+                let mut asked = Case {
+                    scenario: case.scenario.clone(),
+                    file: case.file.clone(),
+                    right: case.right.clone(),
+                };
+                if rule == LAST_TRY {
+                    let start = log.iter().rposition(|l| matches!(l, Line::Command(..)));
+                    let run = &log[start.unwrap_or(0)..];
+                    let plans = run.iter().filter(|l| **l == Line::Plan).count();
+                    asked.scenario.recoveries = plans as u32 - 1;
                 }
+                let seen = asked.judged(engine, &log).1.checks[k] == Status::Fail;
+                broke[at].noticed += usize::from(seen);
             }
             for line in &right {
                 if log::parse(&line.to_string()) != Ok(vec![line.clone()]) {
@@ -297,6 +747,15 @@ pub fn check(files: &[String], out: &Path) -> Result<bool> {
         }
     }
     println!(
+        "faults found by the words of the file: {} placed, {} found, {} never reached",
+        words.made, words.noticed, words.empty
+    );
+    if words.noticed == 0 {
+        words
+            .problems
+            .push("no scenario without a fault to place one in".into());
+    }
+    println!(
         "faults somewhere else: {} made, {} noticed, {} without any effect",
         faults.made, faults.noticed, faults.empty
     );
@@ -304,18 +763,19 @@ pub fn check(files: &[String], out: &Path) -> Result<bool> {
         "lines that did not happen: {} made, {} noticed",
         lines.made, lines.noticed
     );
-    for (check, score) in CHECKS.iter().zip(&mut checks) {
+    println!("rules of the checks, broken in logs in which the check holds:");
+    for ((k, rule), score) in rules.iter().zip(&mut broke) {
         println!(
-            "{check}: broken {} times, seen {} times",
+            "  k{k:<3} {rule}: at {} places, seen at {}",
             score.made, score.noticed
         );
         if score.noticed == 0 {
-            score.problems.push(format!("{check} never fails"));
+            score.problems.push(format!("k{k} never fails when {rule}"));
         }
     }
-    let problems = [faults, lines]
+    let problems = [words, faults, lines]
         .into_iter()
-        .chain(checks)
+        .chain(broke)
         .flat_map(|s| s.problems);
     let mut good = true;
     for problem in problems {

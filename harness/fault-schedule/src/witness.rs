@@ -1,6 +1,9 @@
-//! Says whether the faults of a run landed where the scenario names them. It counts again, from the log alone, and
-//! shares no code with the placer: every call has to have the answer that this count expects, also those that no fault
-//! names. If one has not, the run says nothing about Constellation.
+//! Says whether the faults of a run landed where the scenario names them. It counts again, from the log alone, with code of
+//! its own: every call has to have the answer that this count expects, also those that no fault names. From the first line
+//! that has not, the run says nothing about Constellation.
+//!
+//! What it shares with the placer is the reader of the scenario (`scenario.rs`) and the table that says which use of a file
+//! begins which step (`trace::step`). The self-check tests the reader against the words of the file.
 
 use crate::log::{Answer, Call, Ending, Line, Named};
 use crate::scenario::{Command, Kind, Scenario, Step, Trouble, What};
@@ -10,6 +13,10 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 pub struct Witness {
     /// Why the run says nothing; empty if it does.
     pub reasons: Vec<String>,
+    /// The line from which on it says nothing, from 1.
+    pub from: usize,
+    /// The devices that the run goes on without, at each plan.
+    pub lost: Vec<BTreeSet<usize>>,
     /// The faults that struck, from 1.
     pub struck: BTreeSet<usize>,
 }
@@ -128,15 +135,19 @@ impl Count<'_> {
 
     /// Which devices the run goes on without, for the place of its operations.
     fn loses(&mut self, d: usize, call: &Call, answer: &Answer) {
-        let trouble = match answer {
-            Answer::Refused((t, _)) | Answer::Failed((t, _)) => *t,
+        let (trouble, came_back) = match answer {
+            Answer::Refused((t, _)) => (*t, false),
+            Answer::Failed((t, _)) => (*t, true),
             _ => return,
         };
         let old = matches!(call, Call::Wait(t) if self.given_up.contains(&(d, *t)));
         let frees = matches!(call, Call::Free(_));
         let ignored = match cfg!(feature = "repaired") {
             // Late work that is still not back, and memory that is not freed for lack of memory, say nothing new.
-            true => old && trouble == Trouble::Timeout || frees && trouble == Trouble::OutOfMemory,
+            true => {
+                let nothing_new = came_back || trouble == Trouble::Timeout;
+                old && nothing_new || frees && trouble == Trouble::OutOfMemory
+            }
             // Before the repairs, nothing that went wrong while things were cleared up counted.
             false => old || frees || !self.began,
         };
@@ -173,6 +184,12 @@ impl Count<'_> {
     }
 }
 
+/// Whether every step before this one has begun.
+fn before(step: Step, begun: &BTreeSet<Step>) -> bool {
+    let mut earlier = Step::ORDER.iter().take_while(|s| **s != step);
+    earlier.all(|s| begun.contains(s))
+}
+
 pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
     let mut reasons = Vec::new();
     let mut count = Count {
@@ -198,16 +215,28 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
     let mut gone = false;
     // The file whose write has to find the disk full.
     let mut full = false;
+    let mut from = 0;
+    let mut lost = Vec::new();
     for (i, line) in log.iter().enumerate() {
-        let mut wrong = |why: String| reasons.push(format!("line {}, \"{line}\": {why}", i + 1));
+        let mut wrong = |why: String| {
+            if reasons.is_empty() {
+                // What the executor asked for with a call does not depend on the answer, so the call itself still counts.
+                from = i + 1 + usize::from(matches!(line, Line::Called(..)));
+            }
+            reasons.push(format!("line {}, \"{line}\": {why}", i + 1));
+        };
         // A step begins: is it the one that the task is killed before?
         let begins = match line {
             Line::File(what, name, _) => step(what, name).filter(|s| steps.insert(*s)),
-            Line::Exit(_) if scenario.has_tasks() => Some(Step::Exit),
+            // Only a task that came through all steps comes to the last one.
+            Line::Exit(_) if scenario.has_tasks() && before(Step::Exit, &steps) => Some(Step::Exit),
             Line::Killed(step) => Some(*step),
             _ => None,
         };
         if let Some(step) = begins {
+            if !before(step, &steps) {
+                wrong(format!("{step} begins, and a step before it did not"));
+            }
             let fault = count.happens(|w| matches!(w, What::Kill { before } if *before == step));
             count.struck.extend(fault);
             match (fault, line) {
@@ -262,6 +291,7 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
                 }
             }
             Line::Plan => {
+                lost.push(count.lost.clone());
                 count.planned_without = count.lost.clone();
                 count.last = None;
             }
@@ -322,10 +352,21 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
                 ended = true;
                 gone = true;
             }
-            Line::Exit(_) => ended = true,
+            Line::Exit(code) => {
+                ended = true;
+                if !steps.contains(&Step::Prepare) {
+                    wrong("the task never began".into());
+                }
+                if !matches!(code, 0 | 1) {
+                    wrong("no task ends like this".into());
+                }
+            }
             Line::Broken(_) => wrong("the process did not end the way it should".into()),
             _ => {}
         }
+    }
+    if reasons.is_empty() {
+        from = log.len() + 1;
     }
     if !ended || commands != scenario.workload.len() {
         reasons.push(format!(
@@ -339,6 +380,8 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
         ));
     }
     Witness {
+        from,
+        lost,
         reasons,
         struck: count.struck,
     }
