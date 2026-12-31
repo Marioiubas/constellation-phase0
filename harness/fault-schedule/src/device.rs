@@ -164,6 +164,8 @@ pub struct World {
     /// Whether a device was called since the scheduler asked last.
     called: bool,
     began: bool,
+    /// How many commands have begun.
+    commands: usize,
     lines: u64,
 }
 
@@ -191,6 +193,7 @@ impl World {
             usable: BTreeSet::new(),
             called: true,
             began: false,
+            commands: 0,
             lines: 0,
         }))
     }
@@ -217,6 +220,7 @@ impl World {
         self.usable = usable.into_iter().collect();
         self.called = true;
         self.began = false;
+        self.commands += 1;
     }
 
     /// Counts something and gives the fault that strikes it: the first one of the file. The others count too.
@@ -446,6 +450,8 @@ struct Recorder {
     work: Arc<Work>,
     world: Shared,
     given_up: Mutex<BTreeSet<Ticket>>,
+    /// The command that took each memory.
+    taken: Mutex<BTreeMap<u64, usize>>,
 }
 
 impl Recorder {
@@ -463,7 +469,14 @@ impl Recorder {
         let mut world = lock(&self.world);
         world.called = true;
         world.began |= matches!(call, Call::Reserve(_));
-        if self.out_of_the_run(&call, &answer, world.began) {
+        if let (Call::Reserve(Some(b)), Answer::Ok) = (&call, &answer) {
+            lock(&self.taken).insert(*b, world.commands);
+        }
+        let old_memory = match &call {
+            Call::Free(b) => lock(&self.taken).get(b) != Some(&world.commands),
+            _ => false,
+        };
+        if self.out_of_the_run(&call, &answer, world.began, old_memory) {
             world.usable.remove(&self.id);
         }
         world.write(&Line::Called(self.id, call, answer));
@@ -471,7 +484,7 @@ impl Recorder {
 
     /// Whether the run goes on without this device after such an answer. Only the prices that the scheduler gets depend on
     /// it. The witness has a rule of its own, which is compared with what the checks think of each device.
-    fn out_of_the_run(&self, call: &Call, answer: &Answer, began: bool) -> bool {
+    fn out_of_the_run(&self, call: &Call, answer: &Answer, began: bool, old_memory: bool) -> bool {
         let (trouble, refused) = match answer {
             Answer::Refused((trouble, _)) => (trouble, true),
             Answer::Failed((trouble, _)) => (trouble, false),
@@ -483,7 +496,8 @@ impl Recorder {
         if cfg!(feature = "repaired") {
             // What given-up work comes back with is dropped, whatever it is.
             let nothing_new = old && (!refused || *trouble == Trouble::Timeout);
-            !(nothing_new || free && *trouble == Trouble::OutOfMemory)
+            // Memory of an earlier command that is not freed for lack of memory is tried again.
+            !(nothing_new || free && old_memory && *trouble == Trouble::OutOfMemory)
         } else {
             began && !old && !free
         }
@@ -727,6 +741,7 @@ pub fn devices(
             work: work.clone(),
             world: world.clone(),
             given_up: Mutex::default(),
+            taken: Mutex::default(),
         })
     };
     numbers.iter().map(one).collect()

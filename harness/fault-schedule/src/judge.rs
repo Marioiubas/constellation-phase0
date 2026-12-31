@@ -45,7 +45,7 @@ pub struct Judged {
     pub outcome: String,
     pub checks: [Status; 10],
     pub violations: Vec<Violation>,
-    /// The devices that had trouble in the present command, at each plan.
+    /// The devices that the run should go on without, at each plan.
     pub troubled: Vec<BTreeSet<usize>>,
     /// What could not be counted is not here.
     pub counts: Vec<(&'static str, u64)>,
@@ -91,6 +91,10 @@ struct Now {
     tries_failed: u32,
     this_try_failed: bool,
     this_try_began: bool,
+    /// Whether a plan of this command began.
+    any_try_began: bool,
+    /// The devices with trouble that this commit does not pass over.
+    lost: BTreeSet<usize>,
     outputs: BTreeMap<String, Values>,
     events: Vec<(usize, Trouble, bool, Vec<String>)>,
     /// How the run ended, of a run or in a task.
@@ -187,6 +191,8 @@ impl Judge<'_> {
             tries_failed: 0,
             this_try_failed: false,
             this_try_began: false,
+            any_try_began: false,
+            lost: BTreeSet::new(),
             outputs: BTreeMap::new(),
             events: Vec::new(),
             ending: None,
@@ -245,6 +251,7 @@ impl Judge<'_> {
         );
         if uses {
             now.this_try_began = true;
+            now.any_try_began = true;
             let allowed = match &now.command {
                 Command::Run { devices } | Command::Task { devices, .. } => devices.contains(&d),
                 Command::Restore { .. } => false,
@@ -357,6 +364,11 @@ impl Judge<'_> {
         }
         // Since the repairs, a wait that is refused leaves the calculation in an unknown state, whatever the reason.
         let fault = trouble != Trouble::OutOfMemory || REPAIRED && waits && refused;
+        // The commit before the repairs passes over what happens while it clears up (T1 to T3, T6).
+        let given_up = work.is_some_and(|w| w.given_up);
+        if REPAIRED || now.any_try_began && !frees && !given_up {
+            now.lost.insert(d);
+        }
         let t = now.troubled.entry(d).or_default();
         if fault {
             t.faults.insert(trouble);
@@ -685,7 +697,7 @@ pub fn judge(
         let n = now.number;
         match line {
             Line::Plan => {
-                j.troubled.push(now.troubled.keys().copied().collect());
+                j.troubled.push(now.lost.clone());
                 now.plans += 1;
                 now.this_try_failed = false;
                 now.this_try_began = false;

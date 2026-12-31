@@ -7,7 +7,7 @@ use crate::device::Engine;
 use crate::judge::Status;
 use crate::log::{self, Answer, Call, Ending, Line};
 use crate::run::{Setup, run};
-use crate::scenario::{Command, Kind, Result, Scenario, Step, Trouble};
+use crate::scenario::{Command, Kind, Result, Scenario, Step, Trouble, What};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -477,6 +477,182 @@ fn broken(scenario: &Scenario, log: &[Line]) -> Vec<(&'static str, Vec<Line>)> {
     all
 }
 
+/// Every key of a scenario with its default, read from the words of the file. It shares nothing with `scenario.rs`.
+fn meant(json: &Value) -> Value {
+    let or = |v: &Value, key: &str, default: Value| match &v[key] {
+        Value::Null => default,
+        given => given.clone(),
+    };
+    let list = |v: &Value| v.as_array().cloned().unwrap_or_default();
+    let cluster = &json["cluster"];
+    let count = cluster["devices"].as_u64().unwrap_or(2);
+    let all: Vec<Value> = (0..count).map(|d| json!(format!("d{d}"))).collect();
+    let operations = list(&cluster["operations"]).into_iter().map(|o| {
+        let mut on = list(&o["on"]);
+        on.extend(all.iter().filter(|d| !list(&o["on"]).contains(d)).cloned());
+        json!([o["makes"], o["from"], on, or(&o, "infinite", json!(false))])
+    });
+    let workload = list(&json["workload"]).into_iter().map(|w| {
+        let allowed = |v: &Value| {
+            let mut v = list(&or(v, "devices", json!(all)));
+            v.sort_by_key(|d| d.to_string());
+            v
+        };
+        if w["restore"].is_object() {
+            json!([w["at"], "restore", w["restore"]["device"]])
+        } else if w["task"].is_object() {
+            let ready = or(&w["task"], "ready", json!(true));
+            json!([w["at"], "task", allowed(&w["task"]), ready])
+        } else {
+            json!([w["at"], "run", allowed(&w["run"])])
+        }
+    });
+    let faults = list(&json["faults"]).into_iter().map(|f| {
+        let times = match f["stays"] == json!(true) {
+            true => json!("all"),
+            false => or(&f, "times", json!(1)),
+        };
+        let place = [
+            &f["device"],
+            &f["call"],
+            &f["waits"],
+            &f["file"],
+            &f["before"],
+        ];
+        json!([f["at"], f["kind"], place, or(&f, "number", json!(0)), times])
+    });
+    json!({
+        "devices": count,
+        "recoveries": or(cluster, "recoveries", json!(2)),
+        "operations": operations.collect::<Vec<_>>(),
+        "outputs": cluster["outputs"],
+        "workload": workload.collect::<Vec<_>>(),
+        "faults": faults.collect::<Vec<_>>(),
+    })
+}
+
+/// The same from what `scenario.rs` read.
+fn read(s: &Scenario) -> Value {
+    let name = |d: &usize| format!("d{d}");
+    let names = |v: &[usize]| v.iter().map(name).collect::<Vec<_>>();
+    let operations = s.operations.iter();
+    let operations = operations.map(|o| json!([o.makes, o.from, names(&o.on), o.infinite]));
+    let workload = s.workload.iter().map(|w| match &w.command {
+        Command::Run { devices } => json!([w.at, "run", names(devices)]),
+        Command::Restore { device } => json!([w.at, "restore", name(device)]),
+        Command::Task { devices, ready } => json!([w.at, "task", names(devices), ready]),
+    });
+    let faults = s.faults.iter().map(|f| {
+        let (kind, place) = match f.what {
+            What::Device {
+                device,
+                call,
+                trouble,
+            } => {
+                let kind = match trouble {
+                    Trouble::OutOfMemory => "out-of-memory",
+                    Trouble::DeviceError => "device-error",
+                    Trouble::Timeout => "timeout",
+                };
+                let call = match call {
+                    Kind::Reserve => "reserve",
+                    Kind::CopyIn => "copy-in",
+                    Kind::Submit => "submit",
+                    Kind::Wait => "wait",
+                    Kind::CopyOut => "copy-out",
+                    Kind::Free => "free",
+                    Kind::Work => "work",
+                };
+                (kind, json!([name(&device), call, null, null, null]))
+            }
+            What::Hang { device, waits } => {
+                ("hang", json!([name(&device), null, waits, null, null]))
+            }
+            What::Full { result } => {
+                let file = if result { "result" } else { "report" };
+                ("full", json!([null, null, null, file, null]))
+            }
+            What::Kill { before } => {
+                let before = match before {
+                    Step::ClearResult => "clear-result",
+                    Step::ClearReport => "clear-report",
+                    Step::Prepare => "prepare",
+                    Step::Run => "run",
+                    Step::WriteReport => "write-report",
+                    Step::RenameReport => "rename-report",
+                    Step::WriteResult => "write-result",
+                    Step::RenameResult => "rename-result",
+                    Step::Exit => "exit",
+                };
+                ("kill", json!([null, null, null, null, before]))
+            }
+        };
+        let times = f.times.map_or(json!("all"), |n| json!(n));
+        json!([f.at, kind, place, f.number, times])
+    });
+    json!({
+        "devices": s.devices,
+        "recoveries": s.recoveries,
+        "operations": operations.collect::<Vec<_>>(),
+        "outputs": s.outputs,
+        "workload": workload.collect::<Vec<_>>(),
+        "faults": faults.collect::<Vec<_>>(),
+    })
+}
+
+/// Two scenarios that use every key and every word of the format, none with its default.
+fn every_word() -> [Value; 2] {
+    let with = |workload: Value, faults: Vec<Value>| {
+        json!({
+            "schema": "chronos-scenario/1", "name": "every-word", "model": "constellation-exec-any",
+            "cluster": {
+                "devices": 3, "recoveries": 1, "outputs": ["d", "c"],
+                "operations": [
+                    {"makes": "c", "from": ["a", "b"], "on": ["d2", "d0"]},
+                    {"makes": "d", "from": ["c"], "on": ["d1"], "infinite": true},
+                ],
+            },
+            "workload": workload, "faults": faults,
+        })
+    };
+    let mut of_devices = vec![
+        json!({"at": 3, "kind": "hang", "device": "d1", "number": 2, "waits": 4}),
+        json!({"at": 4, "kind": "hang", "device": "d2", "stays": true}),
+    ];
+    for (i, call) in ["reserve", "copy-in", "submit", "wait", "copy-out", "free"]
+        .iter()
+        .enumerate()
+    {
+        for kind in ["out-of-memory", "device-error", "timeout"] {
+            of_devices.push(json!({"at": i, "kind": kind, "device": "d2", "call": call, "number": i, "times": 5}));
+        }
+    }
+    of_devices.push(
+        json!({"at": 1, "kind": "device-error", "device": "d1", "call": "work", "stays": true}),
+    );
+    let mut of_tasks = vec![
+        json!({"at": 7, "kind": "full", "file": "result", "number": 1}),
+        json!({"at": 8, "kind": "full", "file": "report", "times": 2}),
+    ];
+    for (i, step) in Step::ORDER.iter().enumerate() {
+        of_tasks.push(json!({"at": i, "kind": "kill", "before": step.to_string(), "number": i}));
+    }
+    [
+        with(
+            json!([
+                {"at": 1, "run": {"devices": ["d2", "d1"]}},
+                {"at": 2, "restore": {"device": "d2"}},
+                {"at": 9, "run": {}},
+            ]),
+            of_devices,
+        ),
+        with(
+            json!([{"at": 5, "task": {"devices": ["d1"], "ready": false}}, {"at": 9, "task": {}}]),
+            of_tasks,
+        ),
+    ]
+}
+
 /// One fault, as the words of a file, put into a scenario without any.
 fn single_faults(json: &Value) -> Vec<Value> {
     let ticks: Vec<&Value> = json["workload"]
@@ -639,11 +815,27 @@ pub fn check(files: &[String], out: &Path) -> Result<bool> {
         rules.extend(REPAIRED_RULES);
     }
     let mut broke: Vec<Score> = rules.iter().map(|_| Score::default()).collect();
+    for json in every_word() {
+        match Scenario::parse(&json.to_string()) {
+            Ok(s) if meant(&json) == read(&s) => {}
+            Ok(s) => words
+                .problems
+                .push(format!("{} is read as {}", meant(&json), read(&s))),
+            Err(e) => words
+                .problems
+                .push(format!("a scenario with every word is refused: {e}")),
+        }
+    }
     for file in files {
         let case = Case::read(file)?;
         let name = &case.scenario.name;
         let text = std::fs::read_to_string(&case.file).map_err(|e| e.to_string())?;
         let json: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+        if meant(&json) != read(&case.scenario) {
+            words
+                .problems
+                .push(format!("{name} is read as something else than it says"));
+        }
         if case.scenario.faults.is_empty() {
             words_of(&case, &json, out, &mut words)?;
         }
@@ -661,22 +853,6 @@ pub fn check(files: &[String], out: &Path) -> Result<bool> {
                 faults
                     .problems
                     .push(format!("{name}, undisturbed: {reason}"));
-            }
-            let unready = |v: &&Value| v["task"]["ready"] == json!(false);
-            let unready = json["workload"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter(unready)
-                .count();
-            let ended = right
-                .iter()
-                .filter(|l| l.to_string().ends_with(" unready"))
-                .count();
-            if unready != ended {
-                words.problems.push(format!(
-                    "{name}: {unready} tasks without inputs, not {ended}"
-                ));
             }
             for (n, (what, json)) in displaced(&json, &case.scenario).into_iter().enumerate() {
                 // Some are no faults at all, such as a calculation that is not done in time and is no hang.

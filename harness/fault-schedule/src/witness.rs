@@ -3,7 +3,7 @@
 //! that has not, the run says nothing about Constellation.
 //!
 //! What it shares with the placer is the reader of the scenario (`scenario.rs`) and the table that says which use of a file
-//! begins which step (`trace::step`). The self-check tests the reader against the words of the file.
+//! begins which step (`trace::step`). The self-check has a second reader of its own for the first.
 
 use crate::log::{Answer, Call, Ending, Line, Named};
 use crate::scenario::{Command, Kind, Scenario, Step, Trouble, What};
@@ -15,8 +15,8 @@ pub struct Witness {
     pub reasons: Vec<String>,
     /// The line from which on it says nothing, from 1.
     pub from: usize,
-    /// The devices that the run goes on without, at each plan.
-    pub lost: Vec<BTreeSet<usize>>,
+    /// The line of each plan, and the devices that the run goes on without.
+    pub lost: Vec<(usize, BTreeSet<usize>)>,
     /// The faults that struck, from 1.
     pub struck: BTreeSet<usize>,
 }
@@ -38,6 +38,8 @@ struct Count<'a> {
     over: BTreeMap<(usize, u64), Option<Named>>,
     struck: BTreeSet<usize>,
     given_up: BTreeSet<(usize, u64)>,
+    /// The memory that the present command took.
+    own: BTreeSet<(usize, u64)>,
     /// The devices that the present command may use, those that are out of it, and those that were when it was planned.
     allowed: Vec<usize>,
     lost: BTreeSet<usize>,
@@ -143,10 +145,11 @@ impl Count<'_> {
         let old = matches!(call, Call::Wait(t) if self.given_up.contains(&(d, *t)));
         let frees = matches!(call, Call::Free(_));
         let ignored = match cfg!(feature = "repaired") {
-            // Late work that is still not back, and memory that is not freed for lack of memory, say nothing new.
+            // Late work, whether it is back or not, and old memory that is not freed for lack of memory say nothing new.
             true => {
                 let nothing_new = came_back || trouble == Trouble::Timeout;
-                old && nothing_new || frees && trouble == Trouble::OutOfMemory
+                let old_memory = matches!(call, Call::Free(b) if !self.own.contains(&(d, *b)));
+                old && nothing_new || old_memory && trouble == Trouble::OutOfMemory
             }
             // Before the repairs, nothing that went wrong while things were cleared up counted.
             false => old || frees || !self.began,
@@ -200,6 +203,7 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
         over: BTreeMap::new(),
         struck: BTreeSet::new(),
         given_up: BTreeSet::new(),
+        own: BTreeSet::new(),
         allowed: Vec::new(),
         lost: BTreeSet::new(),
         planned_without: BTreeSet::new(),
@@ -273,6 +277,7 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
                 count.lost.clear();
                 count.planned_without.clear();
                 count.began = false;
+                count.own.clear();
                 count.last = None;
                 ended = false;
                 gone = false;
@@ -291,7 +296,7 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
                 }
             }
             Line::Plan => {
-                lost.push(count.lost.clone());
+                lost.push((i + 1, count.lost.clone()));
                 count.planned_without = count.lost.clone();
                 count.last = None;
             }
@@ -308,6 +313,9 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
                 }
                 // A run begins with reservations; everything before them clears up.
                 count.began |= matches!(call, Call::Reserve(_));
+                if let (Call::Reserve(Some(b)), Answer::Ok) = (call, answer) {
+                    count.own.insert((*d, *b));
+                }
                 count.loses(*d, call, answer);
                 if let Call::Abandon(t) = call {
                     count.given_up.insert((*d, *t));
@@ -358,7 +366,13 @@ pub fn witness(scenario: &Scenario, log: &[Line]) -> Witness {
                     wrong("the task never began".into());
                 }
                 if !matches!(code, 0 | 1) {
-                    wrong("no task ends like this".into());
+                    // Whether Constellation or this harness broke down, nobody can say. What the task left still counts.
+                    let first = reasons.is_empty();
+                    reasons.push(format!("line {}: no task ends with {code}", i + 1));
+                    if first {
+                        let next = log[i..].iter().position(|l| matches!(l, Line::Command(..)));
+                        from = next.map_or(log.len(), |n| i + n + 1) + 1;
+                    }
                 }
             }
             Line::Broken(_) => wrong("the process did not end the way it should".into()),

@@ -90,21 +90,16 @@ impl Case {
         let mut seen = witness(&self.scenario, log);
         let calls = engine != Engine::Program;
         let judged = judge(&self.scenario, &self.right, log, calls, seen.struck.len());
-        // Two rules that were written apart have to agree on the devices that a run goes on without. Before the repairs,
-        // the executor passed over some faults, which the checks count.
-        for (n, (lost, troubled)) in seen.lost.iter().zip(&judged.troubled).enumerate() {
-            let agree = match cfg!(feature = "repaired") {
-                true => lost == troubled,
-                false => lost.is_subset(troubled),
-            };
-            if !agree {
+        // Two rules that were written apart have to agree on the devices that a run goes on without.
+        for ((line, lost), other) in seen.lost.iter().zip(&judged.troubled) {
+            if lost != other {
                 let words = |s: &BTreeSet<usize>| log::devices(&Vec::from_iter(s.iter().copied()));
-                let (lost, troubled) = (words(lost), words(troubled));
+                let (lost, other) = (words(lost), words(other));
                 seen.reasons.push(format!(
-                    "plan {} of the log: the run goes on without {lost}, and for the checks without {troubled}",
-                    n + 1
+                    "line {line}: the run goes on without {lost}, and for the checks without {other}"
                 ));
-                seen.from = 0;
+                seen.from = seen.from.min(*line);
+                break;
             }
         }
         (seen, judged)
@@ -125,14 +120,16 @@ fn statuses(seen: &Witness, judged: &Judged) -> [Status; 10] {
     })
 }
 
-fn failing(checks: &[Status; 10]) -> Option<String> {
-    let failing = CHECKS
-        .iter()
-        .zip(checks)
-        .filter(|(_, s)| **s == Status::Fail);
-    let names: Vec<&str> = failing
+/// The short names of the checks with this result.
+fn named(checks: &[Status; 10], status: Status) -> Vec<&'static str> {
+    let those = CHECKS.iter().zip(checks).filter(|(_, s)| **s == status);
+    those
         .map(|(k, _)| k.split('-').next().unwrap_or(k))
-        .collect();
+        .collect()
+}
+
+fn failing(checks: &[Status; 10]) -> Option<String> {
+    let names = named(checks, Status::Fail);
     (!names.is_empty()).then(|| format!("fails {}", names.join(" ")))
 }
 
@@ -303,7 +300,11 @@ fn run_all(o: &Options) -> Result<bool> {
                     let before = fails.map_or(String::new(), |f| format!("; before that it {f}"));
                     format!("INCONCLUSIVE, {reason}{before}")
                 } else {
-                    let fails = fails.unwrap_or("all checks hold".into());
+                    let mut fails = fails.unwrap_or("all checks hold".into());
+                    let hidden = named(&judged.checks, Status::NotObservable);
+                    if !hidden.is_empty() && engine != Engine::Program {
+                        fails += &format!(" ({} not observable)", hidden.join(" "));
+                    }
                     let known = known.as_ref().map(|k| match k.get(name) {
                         None => vec!["nothing is known about it".to_string()],
                         Some(k) => differs(k, &judged),

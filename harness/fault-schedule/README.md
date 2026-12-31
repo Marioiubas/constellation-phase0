@@ -72,8 +72,10 @@ The witness and the placer share the reader of scenarios (`src/scenario.rs`) and
 begins which step (`src/trace.rs`). They also need the same rule for which devices a run goes on without. It is written
 down three times, in the placer, the witness and the judge, and the last two are compared at each plan.
 
-`fault-schedule check` tests all of this in four ways, and ends with 1 if one of them fails:
+`fault-schedule check` tests all of this in five ways, and ends with 1 if one of them fails:
 
+- It reads each scenario a second time, with other code, and compares what was understood, also for two scenarios that use
+  every key and every word of the format.
 - It puts single faults into the scenarios that have none, and looks for them by the words of the file and of the log,
   without the reader of scenarios, the placer or the witness.
 - It puts each fault of each scenario somewhere else (another count, device, call, kind, step, or nowhere). The witness,
@@ -88,7 +90,11 @@ What this cannot see:
 - A fault whose place the run never reaches. That is no mistake; `faults_that_struck` counts the faults that were met.
 - How the run of a task ended that is killed, or that cannot write its files: the task ends before anything could say it.
   `k5`, `k6` and `k9` of such a scenario then say `not_observable`, and so do `k1` and `k3` unless all outputs had been
-  read. A failure that is seen still counts.
+  read. A failure that is seen still counts. `run` names the checks that it could not observe, and does not compare them
+  with `known.json`. One such task hides the pass of another task in the same scenario, but no failure.
+- How a task ended that broke down, with an exit status other than 0 and 1: the run is inconclusive, because it may be the
+  harness's own fault. What the task left behind is still judged.
+- Which devices a plan chose. `k7` sees only the devices that were called; the model's `k7` also sees the plan.
 - An executor that asks for ever: it is stopped after 100,000 lines or 60 seconds, and the run is inconclusive.
 
 ## The checks
