@@ -10,7 +10,7 @@ are easily confused with the gates VC0–VC3.
 
 | Proposal | Here | State | What it adds |
 |---|---|---|---|
-| V0 Reconcile and freeze | C0; `REVIEWER_PACKAGE_V0_1.md` | In progress; independent review pending | Nothing new |
+| V0 Reconcile and freeze | C0; `REVIEWER_PACKAGE_V0_1.md` | Inventory in [V0_RECONCILIATION.md](V0_RECONCILIATION.md); independent review pending | Nothing new |
 | V1 Hardware characterization | C0; X1–X5 | M4: pilots. PC: not started | Nothing new |
 | V2 Prediction and uncertainty | C1 ADR-03, then v0.2 | [Draft](adr/ADR-03-confidence-aware-cost-prediction.md) | Intervals judged by their coverage; whole graphs held out; a comparison with every placement (`results_runtime/placement_oracle_m4/`) |
 | V3 Residency and memory safety | C1 ADR-04, then v0.3 | [Draft](adr/ADR-04-memory-residency-and-transfers.md); code held | A state for every copy; budgets |
@@ -22,7 +22,7 @@ are easily confused with the gates VC0–VC3.
 | V9 Product and publication | v0.8–v1.0 | Held | A package for independent reproduction |
 
 ## Taken up now, inside the freeze
-- The every-placement test: protocol registered, not run.
+- The every-placement test: run on 2026-12-29, inconclusive (`results_runtime/placement_oracle_m4/`).
 - Drafts of ADR-03 and ADR-04.
 
 ## Where this repository differs from the proposal
@@ -34,7 +34,7 @@ are easily confused with the gates VC0–VC3.
 3. **X1 with the 3B model.** The proposal says the CPU *may* slow the combined workload. It did, in
    all three repetitions (`results_runtime/x1_m4/`; the host was busy during that run).
 4. **Which code to measure.** The proposal wants the fixes of 2026-12-25 in the next measurement.
-   The tracker-variants rerun stays on the revision it was queued with. New experiments use the
+   The tracker-variants rerun was measured on the revision it was queued with. New experiments use the
    fixed code.
 
 ## Not adopted

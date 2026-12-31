@@ -40,6 +40,8 @@ pub struct Observation {
     /// Clock-state label the runtime attached (None: unlabelled).
     pub state: Option<ClockState>,
     pub seconds: Seconds,
+    /// When the sample was recorded, seconds since the Unix epoch.
+    pub at_unix_s: f64,
 }
 
 /// Shared log of observations.
@@ -77,6 +79,7 @@ impl RecordingCostModel {
                 work: op.flops(dims) + op.bytes_moved(dims),
                 state,
                 seconds: t,
+                at_unix_s: unix_now(),
             });
         }
     }
@@ -287,6 +290,13 @@ pub struct SyncStat {
     pub median_s: f64,
 }
 
+fn unix_now() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs_f64())
+        .unwrap_or(0.0)
+}
+
 fn quantile(sorted: &[f64], q: f64) -> f64 {
     let i = ((sorted.len() - 1) as f64 * q).round() as usize;
     sorted[i.min(sorted.len() - 1)]
@@ -443,10 +453,7 @@ pub fn build(
 
     CapabilityExport {
         schema: SCHEMA.to_string(),
-        produced_at_unix: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs_f64())
-            .unwrap_or(0.0),
+        produced_at_unix: unix_now(),
         producer: Producer {
             name: "constellation".into(),
             version: env!("CARGO_PKG_VERSION").into(),

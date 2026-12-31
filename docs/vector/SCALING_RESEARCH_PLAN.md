@@ -32,7 +32,7 @@ A technique is attempted only after the one before it is measured on the target 
 | 1 | Independent workload parallelism | No intra-request communication; the cheapest way to use a second device | X1 (M4, done as a pilot); VC2 on M4 and PC | A device whose throughput is low enough to raise the makespan (X1 3B) is excluded or speed-weighted |
 | 2 | Batch / data parallelism | Communication only at batch boundaries | After VC2: split a batch across devices in proportion to calibrated throughput | Predicted gain LCB ≤ δ once a gather and per-device setup are counted |
 | 3 | Pipeline / layer parallelism | One activation transfer per stage boundary | After v0.3 residency: two-stage pipeline on the PC (CPU and CUDA) | Per-boundary transfer time × stages ≥ compute saved |
-| 4 | Intra-operator partitioning | A transfer and a sync per operator | The existing admission probe (pass 6) is this. 2 of 280 admitted on the M4 | Already the default outcome on the M4. Needs discrete-GPU data before more work |
+| 4 | Intra-operator partitioning | A transfer and a sync per operator | The existing admission probe (pass 6) is this. 2 of 280 admitted on the M4 | Already the default outcome on the M4, though a later test found faster splits that it did not take (`placement_oracle_m4/`). Needs discrete-GPU data before more work |
 | 5 | Tensor parallelism | Collective communication inside every layer | Not planned | Research-gated. Not attempted over PCIe-only consumer hardware without peer data |
 | — | Distributed training collectives | Out of scope for Constellation | None | — |
 

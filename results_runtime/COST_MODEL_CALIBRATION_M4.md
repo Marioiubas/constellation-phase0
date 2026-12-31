@@ -391,6 +391,11 @@ worse. `--heat-model v1` remains for comparison. No claim that it improves place
   changed decision was correct, cutting mean regret from ~14.5% to ~2%.
 - The gain comes from choosing the right **single** device, not from admitting splits.
 - No claim beyond M4 / Metal+CPU; no claim about G1/G2.
+- **Later test (2026-12-29, `placement_oracle_m4/`).** It timed every placement of 12 small graphs.
+  - Whether four candidates were enough is inconclusive, and its regret figures are not usable.
+  - Descriptively: some splits beat the best single device by 11–57%, one admitted split was harmful, and
+    a "cold" CPU ran at warm speed whenever the GPU had just been busy. The last point is visible in the
+    data of this pass as well.
 
 # Correction to the raw `interp%` columns of passes 4 and 5 (2026-12-22)
 - `interp%` is meant to be the error of calibration alone, before that size has run. From commit

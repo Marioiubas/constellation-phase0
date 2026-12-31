@@ -1,0 +1,134 @@
+{
+ "idle_rule": [
+  {
+   "load_start": 1.37,
+   "load_end": 3.71,
+   "load_ok": false,
+   "max_other_process": 28.8,
+   "process_ok": false,
+   "readings_over_process_limit": 1,
+   "readings": 21,
+   "load_5min_after": 1.61
+  },
+  {
+   "load_start": 2.34,
+   "load_end": 3.77,
+   "load_ok": false,
+   "max_other_process": 17.6,
+   "process_ok": true,
+   "readings_over_process_limit": 0,
+   "readings": 21,
+   "load_5min_after": 2.65
+  }
+ ],
+ "idle_rule_met": false,
+ "condition_1_missing_fields": [],
+ "condition_1_met": true,
+ "condition_2": {
+  "cpu/cold": {
+   "export1_s": 0.0007731634575054749,
+   "ci95": [
+    0.0007615093901050072,
+    0.0007785657713266817
+   ],
+   "export2_s": 0.0007264343003342621,
+   "inside": false
+  },
+  "cpu/warm": {
+   "export1_s": 0.00011063557937145191,
+   "ci95": [
+    0.00010948781346239421,
+    0.00011276484486137119
+   ],
+   "export2_s": 0.00011261989666700506,
+   "inside": true
+  },
+  "metal/cold": {
+   "export1_s": 0.00022100653915877342,
+   "ci95": [
+    0.00021836645965899598,
+    0.0002223056540106706
+   ],
+   "export2_s": 0.00021587313945943345,
+   "inside": false
+  },
+  "metal/warm": {
+   "export1_s": 5.053971165578032e-05,
+   "ci95": [
+    5.039606831136166e-05,
+    5.081967793468472e-05
+   ],
+   "export2_s": 6.300561339870069e-05,
+   "inside": false
+  }
+ },
+ "condition_2_met": false,
+ "condition_3_labels": [
+  {
+   "all": 1.0,
+   "cpu": 1.0,
+   "metal": 1.0
+  },
+  {
+   "all": 1.0,
+   "cpu": 1.0,
+   "metal": 1.0
+  }
+ ],
+ "condition_3_met": true,
+ "groups_moved_over_25_percent": [
+  {
+   "group": "metal/warm copy 1 65536 1",
+   "ratio": 1.797
+  },
+  {
+   "group": "metal/warm copy 1 262144 1",
+   "ratio": 1.665
+  },
+  {
+   "group": "metal/warm copy 1 1048576 1",
+   "ratio": 3.025
+  },
+  {
+   "group": "metal/warm fill 1 262144 1",
+   "ratio": 2.553
+  },
+  {
+   "group": "metal/warm fill 1 1048576 1",
+   "ratio": 2.117
+  },
+  {
+   "group": "metal/warm fill 1 4194304 1",
+   "ratio": 3.978
+  },
+  {
+   "group": "metal/warm mul 1 65536 1",
+   "ratio": 1.535
+  },
+  {
+   "group": "metal/warm mul 1 262144 1",
+   "ratio": 1.903
+  },
+  {
+   "group": "metal/warm mul 1 1048576 1",
+   "ratio": 1.433
+  },
+  {
+   "group": "metal/warm scale 1 262144 1",
+   "ratio": 0.684
+  },
+  {
+   "group": "metal/warm softmax_rows 256 256 1",
+   "ratio": 2.435
+  },
+  {
+   "group": "metal/warm softmax_rows 1024 256 1",
+   "ratio": 2.365
+  },
+  {
+   "group": "metal/warm softmax_rows 4096 256 1",
+   "ratio": 2.349
+  }
+ ],
+ "note": "Measurement only. Whether VC0 is passed is for the independent reviewer."
+}

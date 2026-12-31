@@ -8,7 +8,7 @@
 #include <string.h>
 
 int main(void) {
-    CHECK(cst_abi_version() == CST_ABI_VERSION, "abi %u", cst_abi_version());
+    require_abi();
     CHECK(cst_version() != NULL && cst_version()[0] != '\0', "empty version");
     printf("constellation %s (abi %u)\n", cst_version(), cst_abi_version());
 

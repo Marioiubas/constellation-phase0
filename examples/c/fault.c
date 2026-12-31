@@ -111,6 +111,7 @@ static void calibration_failure(void) {
 }
 
 int main(void) {
+    require_abi();
     test_data(a, L, 11);
     test_data(b, L, 12);
     scenario("0:1:hang", 1);

@@ -1,0 +1,98 @@
+gate passed after 0 s
+== start 1 07:35:29 load: { 1.49 1.65 1.86 }
+  16.5 other
+   4.9 WindowServer
+   3.4 other
+   1.5 other
+   1.3 other
+   1.2 other
+   0.8 other
+  48.2 sum
+block 0: 27 s
+block 1: 50 s
+block 2: 73 s
+block 3: 95 s
+block 4: 118 s
+block 5: 141 s
+block 6: 164 s
+block 7: 187 s
+block 8: 210 s
+block 9: 233 s
+block 10: 255 s
+block 11: 278 s
+block 12: 301 s
+block 13: 324 s
+block 14: 347 s
+block 15: 370 s
+block 16: 392 s
+block 17: 415 s
+block 18: 438 s
+block 19: 461 s
+block 20: 484 s
+block 21: 507 s
+block 22: 530 s
+block 23: 552 s
+block 24: 575 s
+block 25: 598 s
+block 26: 621 s
+block 27: 644 s
+block 28: 667 s
+block 29: 689 s
+== end 1 07:47:03 load: { 2.81 3.48 2.99 }
+   7.1 WindowServer
+   4.2 other
+   3.2 other
+   3.1 other
+   2.7 other
+   0.4 other
+   0.3 other
+  27.9 sum
+gate passed after 0 s
+== start 2 07:47:03 load: { 2.81 3.48 2.99 }
+   7.1 WindowServer
+   4.2 other
+   3.2 other
+   3.1 other
+   2.7 other
+   0.4 other
+   0.3 other
+  27.9 sum
+block 0: 27 s
+block 1: 50 s
+block 2: 73 s
+block 3: 95 s
+block 4: 118 s
+block 5: 141 s
+block 6: 164 s
+block 7: 187 s
+block 8: 210 s
+block 9: 232 s
+block 10: 255 s
+block 11: 278 s
+block 12: 301 s
+block 13: 324 s
+block 14: 347 s
+block 15: 369 s
+block 16: 392 s
+block 17: 415 s
+block 18: 438 s
+block 19: 461 s
+block 20: 484 s
+block 21: 506 s
+block 22: 529 s
+block 23: 552 s
+block 24: 575 s
+block 25: 598 s
+block 26: 621 s
+block 27: 644 s
+block 28: 666 s
+block 29: 689 s
+== end 2 07:58:37 load: { 2.42 3.64 3.49 }
+   1.3 other
+   0.8 other
+   0.6 other
+   0.3 other
+   0.2 WindowServer
+   0.2 other
+   0.2 other
+   4.5 sum

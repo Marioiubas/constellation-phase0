@@ -1,0 +1,9 @@
+devices: [(0, 'Apple M4', 'Metal'), (1, 'Apple M4', 'Cpu'), (2, 'slow', 'Cpu')]
+     n  admit       reason  pred_net_ms  meas_net_ms consistent
+     4  False  below_delta        0.002       -0.220       True
+    16  False  below_delta        0.000       -0.823       True
+    64  False  below_delta       -0.234       -0.172       True
+   160  False  below_delta        0.309       -0.815       True
+   256   True     admitted        1.005        0.009      False
+consistent 4/5; max abs err 5.72e-06; wrote <repo>_tmp/constellation-sweep.json
+exit 0

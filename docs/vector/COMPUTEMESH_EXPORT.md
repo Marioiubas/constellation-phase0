@@ -27,6 +27,7 @@ constellation mesh-capabilities --out capability.json --source-commit "$(git rev
 - Warm pass: 5 samples per (op, size), 500 ms of sustained load before each batch.
 - Element sizes 64K–4M, square matrix edges 64–512, and the runtime's transfer sizes.
 - `--quick` is for smoke checks only.
+- `--raw-out FILE` also writes every timed sample as JSON lines. It is not part of the schema.
 
 **Cost:** 262–264 s of wall time on the M4, both devices.
 
@@ -117,6 +118,41 @@ cmesh submit -n cst-capabilities --require constellation --cpus <all logical CPU
 ## Versioning
 `v1` may gain optional fields. Renaming, removing or changing the meaning of a field means
 `v2`. Consumers should reject an unknown `schema` value instead of guessing.
+
+## What a read-only consumer can rely on
+For a consumer such as IntelligenceOS. The schema is a draft and nothing reads it yet. It describes
+**Constellation's own kernels, not model workloads**, so it cannot say how fast a model will run.
+"Rely on" means that the name and meaning stay the same within `v1`. It does not mean that the
+measured value is stable.
+
+| Rely on | Notes |
+|---|---|
+| `schema` | Reject any value other than the one you know |
+| `produced_at_unix` | The producer's own clock |
+| `node.os`, `node.arch` | `logical_cpus` may be absent |
+| `devices[].key` | Only for joining **within one file** |
+| `devices[].backend`, `kind`, `name`, `vendor`, `unified_memory` | |
+| `devices[].memory_bytes` | A limit per device. **Never add them up:** on the M4 both devices list the same physical memory. For Metal it is the recommended working set |
+| `devices[].computemesh_gpu_index` | `null` for CPUs |
+| `calibration.compute[]`: `device`, `op`, `m`, `n`, `k`, `state`, `samples`, `median_s`, `mean_s`, `p10_s`, `p90_s`, `min_s`, `max_s` | `samples` is a count. Which groups exist differs between files |
+| `calibration.links[]`: `device`, `direction`, `bandwidth_bytes_per_s`, `measured` | Ignore the number when `measured` is false |
+| `calibration.failures[]` | Empty means no device failed. The text itself is not fixed |
+
+| May still change, or is weak | Why |
+|---|---|
+| The meaning of `state` | Labels are wrong on a loaded host (C1-R1), and the tracker may change |
+| `calibration.links[].latency_s` | Below what the fit can resolve |
+| `calibration.compute[].work` | An internal cost unit (flops plus bytes) |
+| `calibration.sync[]` | An internal overhead estimate |
+| `producer.version`, `producer.source_commit` | The version has stayed 0.1.0 through many fixes, and the commit is whatever the caller typed. Neither proves which binary ran |
+| `devices[].key` **across files** | On D3D12 it can change at every boot, and two equal cards without ids can share one |
+| `devices[].driver` | Free text, may be absent |
+| `computemesh{…}` | Mirrors another project's contract. `vram_mb` is 0 on the M4 |
+| `calibration.protocol[]`, `validity[]` | Sentences for people. Show them, don't parse them |
+
+**Not in the file:** whether the machine was idle, confidence intervals, an expiry, raw samples
+(`--raw-out` writes them separately), and any signature. Nothing in it says that a level or a gate was
+reached.
 
 ## Measured example
 `results_runtime/computemesh_export_m4/`: Apple M4, Metal + CPU, source `54047c3`. See its

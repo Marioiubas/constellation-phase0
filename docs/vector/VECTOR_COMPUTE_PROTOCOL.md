@@ -27,7 +27,7 @@ evidence.
 | Binary | sha256 of every executable used | `binary.sha256` |
 | Hardware identity | CPU model and core layout, GPU model, memory size, PCI ids where available | `constellation devices`, topology |
 | Software | OS version and build, driver versions, runtime (CUDA/Metal/…) versions, Rust and Python versions | to be added per experiment |
-| Clock configuration | Power mode, whether any overclock/undervolt is active. Recorded, never changed | X3–X5 runbook step 1 |
+| Clock configuration | Power mode, whether any overclock/undervolt is active. Recorded, never changed | X3–X5 runbook step 0 |
 | Conditions | Load average at start and end; thermal state where readable; memory pressure; list of top CPU processes at start and end | partial: `run.log` |
 | Configuration | Every parameter, environment variable and its value | experiment JSON `protocol` blocks |
 | Order | The execution order of configurations and repetitions | raw JSONL order |
@@ -141,6 +141,8 @@ rules.
   - pass condition: zero false admits.
 - **Current state (M4):**
   - Pilot only. Pass 6: 40 cases, one run pair, mean regret ~2% vs ~14.5%, no interval.
+  - Every-placement test (`results_runtime/placement_oracle_m4/`, 48 cases): regret not usable, because
+    95.3% of labels were as intended and 99% was required.
   - Estimator study: conditional estimators 0.8–3% regret, under a pre-registered protocol.
   - Its pre-registered interval addendum gives:
     - conditional estimators: 95% intervals for mean regret of [0.0, 6.0]%;

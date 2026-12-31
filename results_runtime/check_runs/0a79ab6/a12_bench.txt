@@ -1,0 +1,47 @@
+dev   state   op            runs     pred_ms   actual_ms    mape%    bias%     cv%   noise%  interp%    blind_ms   blind% result 
+dev0  warm    fill             5      0.0754      0.0755      0.4     -0.1     0.4      0.3    -32.8      0.0754      0.4 ok     
+dev0  warm    copy             5      0.0931      0.1006     15.0     -5.3    13.5      9.7     -5.4      0.0937     14.8 ok     
+dev0  warm    add              5      0.1444      0.1632     12.8    -10.1    12.6     11.3    -13.7      0.1633     14.8 ok     
+dev0  warm    mul              5      0.1530      0.2009     22.7    -13.3    41.8     22.9     -7.0      0.1668     26.5 ok     
+dev0  warm    scale            5      0.2657      0.4385    178.5    140.6   155.3     26.8     +4.8      0.1822     99.5 ok     
+dev0  warm    saxpy            5      1.0116      0.5497    570.1    533.2   141.6     26.2   +121.2      1.0116    570.1 ok     
+dev0  warm    relu             5      0.3157      0.3391    207.1    170.4   135.2     24.1    -15.5      0.2402    146.9 ok     
+dev0  warm    matmul           5      0.4231      1.1086     41.9     -8.8   125.2     34.1     -2.9      0.4442     39.4 ok     
+dev0  warm    reduce_sum       5      0.5693      0.6975     30.3    -12.2    22.1     20.6     +0.7      0.5536     37.2 ok     
+dev0  warm    softmax_rows     5      0.6382      1.0938     61.7     -6.4    69.8     80.8    -28.9      0.6382     61.7 ok     
+dev1  warm    fill             5      1.0611      1.4832     20.0    -20.0    41.4     12.7     -9.7      1.4293     37.4 ok     
+dev1  warm    copy             5      0.3387      0.5764     34.7    -17.8    59.8     31.4     +6.5      0.5524     90.2 ok     
+dev1  warm    add              5      3.9658      2.6201     55.2     55.2    14.4     11.1    +46.4      4.1320     58.6 ok     
+dev1  warm    mul              5      2.7860      2.5864     15.5     10.0    14.5     13.0     +7.3      2.7733     20.7 ok     
+dev1  warm    scale            5      1.8377      2.5033     18.8    -17.1    43.1     14.6     -9.9      2.5647     42.9 ok     
+dev1  warm    saxpy            5      2.9607      5.1607     38.8    -38.8    22.6     21.8    -44.4      3.9033     31.8 ok     
+dev1  warm    relu             5      3.2963      4.1414     17.8    -16.8    21.5     15.1     -7.2      3.1740     25.9 ok     
+dev1  warm    matmul           5     22.3807     24.4506     18.2     -4.2    21.5     15.5     +3.8     22.3807     18.2 ok     
+dev1  warm    reduce_sum       5      2.4212      2.9672     17.9    -15.1    20.8     14.5     -8.5      2.8832     21.9 ok     
+dev1  warm    softmax_rows     5      6.0073      8.1244     22.9    -22.9    22.0     13.8    -23.9      6.8008     15.5 ok     
+clock-state input (mean per-op bench MAPE, predicted before each run):
+  dev0 warm: state-aware 114.0%  state-blind 101.1%  (plan assumed warm in 47/50 runs)
+  dev1 warm: state-aware 26.0%  state-blind 36.3%  (plan assumed warm in 50/50 runs)
+faster device per op (compute only) for each device state: measured | state-aware | state-blind  [wrong picks]
+  dev0=warm dev1=warm: 10 ops, wrong picks state-aware 0, state-blind 0
+    add           dev0 | dev0 | dev0
+    copy          dev0 | dev0 | dev0
+    fill          dev0 | dev0 | dev0
+    matmul        dev0 | dev0 | dev0
+    mul           dev0 | dev0 | dev0
+    reduce_sum    dev0 | dev0 | dev0
+    relu          dev0 | dev0 | dev0
+    saxpy         dev0 | dev0 | dev0
+    scale         dev0 | dev0 | dev0
+    softmax_rows  dev0 | dev0 | dev0
+bench prediction error (predicted before each run, sizes not calibrated):
+  dev0: ops=10 mean MAPE 114.0% mean bias +78.8% worst op 570.1% | median-oracle (noise ref) 25.7%
+  dev1: ops=10 mean MAPE 26.0% mean bias -8.8% worst op 55.2% | median-oracle (noise ref) 16.3%
+cost model online error over every observation (calibration + bench); fitted = predicted from a fit, prior = before any observation:
+  compute dev0: fitted n=221 MAPE 386.2% bias +364.5% max 25665.8% | prior n=10 MAPE 80.2%
+  compute dev1: fitted n=221 MAPE 48.3% bias +36.9% max 1589.3% | prior n=10 MAPE 96.2%
+  transfer host -> dev0: fitted n=85 MAPE 65.0% bias -20.7% | prior n=2 MAPE 288.5%
+  transfer host -> dev1: fitted n=85 MAPE 26.7% bias -12.3% | prior n=2 MAPE 2828.3%
+  transfer dev0 -> host: fitted n=67 MAPE 82.6% bias -24.6% | prior n=2 MAPE 318.3%
+  transfer dev1 -> host: fitted n=67 MAPE 46.9% bias -32.2% | prior n=2 MAPE 2772.2%
+exit 0

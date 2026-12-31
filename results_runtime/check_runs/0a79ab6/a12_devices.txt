@@ -1,0 +1,21 @@
+constellation 0.1.0 on 192.168.1.51
+
+backend     available devices  detail
+metal       yes             1  metal (macOS Version 26.5.2 (Build 25F84))
+cuda        no              0  libcuda: no loadable library (/usr/local/cuda/lib/libcuda.dylib: dlopen failed; libcuda.dylib: dlopen failed)
+hip         no              0  libamdhip64: no loadable library (libamdhip64.dylib: dlopen failed)
+level-zero  no              0  ze_loader not found: libze_loader.1.dylib: dlopen failed
+vulkan      no              0  Vulkan loader not found: dlopen(libvulkan.dylib, 0x0005): tried: 'libvulkan.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibvulkan.dylib' (no such file), '/usr/lib/libvulkan.dylib' (no such file, not in dyld cache), 'libvulkan.dylib' (no such file)
+d3d12       no              0  Direct3D 12 is only available on Windows
+cpu         yes             1  cpu: Apple M4 (10 threads)
+
+id    backend     kind           name                               memory unified  ops async ts      gflops~    GB/s~  physical_id
+dev0  metal       IntegratedGpu  Apple M4                         11.8 GiB true    10/10 true  true     4000.0    120.0  uuid:<id>
+      driver Metal / macOS Version 26.5.2 (Build 25F84); cc apple9; vendor Apple
+dev1  cpu         Cpu            Apple M4                         16.0 GiB true    10/10 true  true       80.0     50.0  -
+      driver constellation-cpu 0.1.0; cc aarch64; vendor Apple
+
+links (seeded unless calibrated):
+  dev0: h2d Unified 8.0 GB/s 20.0 us, d2h 8.0 GB/s
+  dev1: h2d Unified 8.0 GB/s 20.0 us, d2h 8.0 GB/s
+exit 0

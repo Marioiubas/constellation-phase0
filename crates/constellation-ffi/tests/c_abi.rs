@@ -10,7 +10,7 @@
 #![cfg(unix)]
 
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
@@ -59,19 +59,31 @@ fn compiler() -> String {
     std::env::var("CC").unwrap_or_else(|_| "clang".into())
 }
 
-/// Compile `examples/c/<name>.c`, run it, and return (stdout, stderr).
+/// Compile `examples/c/<name>.c`, run it, require exit 0 and return
+/// (stdout, stderr).
 fn build_and_run(name: &str) -> (String, String) {
+    let (status, stdout, stderr) = build_and_run_with(name, &repo_root().join("include"), name);
+    assert!(
+        status.success(),
+        "{name} exited with {status}\nstdout:\n{stdout}\nstderr:\n{stderr}"
+    );
+    (stdout, stderr)
+}
+
+/// Same, against the header in `include`, as program `exe_name`, with any
+/// exit status.
+fn build_and_run_with(name: &str, include: &Path, exe_name: &str) -> (ExitStatus, String, String) {
     let root = repo_root();
     let lib = lib_dir();
     let out_dir = lib.join("c-abi-tests");
     std::fs::create_dir_all(&out_dir).expect("mkdir");
-    let exe = out_dir.join(name);
+    let exe = out_dir.join(exe_name);
     let src = root.join("examples/c").join(format!("{name}.c"));
     let mut cc = Command::new(compiler());
     cc.arg("-std=c11")
         .args(["-Wall", "-Wextra", "-Werror", "-O1"])
         .arg("-I")
-        .arg(root.join("include"))
+        .arg(include)
         .arg(&src)
         .arg("-o")
         .arg(&exe)
@@ -114,12 +126,8 @@ fn build_and_run(name: &str) -> (String, String) {
     let out = child.wait_with_output().expect("output");
     let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
     let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
-    println!("--- {name} stdout ---\n{stdout}--- {name} stderr ---\n{stderr}");
-    assert!(
-        status.success(),
-        "{name} exited with {status}\nstdout:\n{stdout}\nstderr:\n{stderr}"
-    );
-    (stdout, stderr)
+    println!("--- {exe_name} stdout ---\n{stdout}--- {exe_name} stderr ---\n{stderr}");
+    (status, stdout, stderr)
 }
 
 /// Enumeration, versioning and argument-validation paths (no execution).
@@ -142,4 +150,36 @@ fn c_smoke_example_exits_zero() {
 fn c_fault_example_exits_zero() {
     let (stdout, _) = build_and_run("fault");
     assert!(stdout.contains("fault.c: OK"));
+}
+
+/// A program built for another ABI version must stop before it uses the
+/// library. Same sources, but compiled against a header that says one more.
+#[test]
+fn c_programs_built_for_another_abi_stop_at_once() {
+    let header = std::fs::read_to_string(repo_root().join("include/constellation.h")).unwrap();
+    let ours = constellation_ffi::ABI_VERSION;
+    let define = format!("#define CST_ABI_VERSION {ours}\n");
+    assert_eq!(
+        header.matches(&define).count(),
+        1,
+        "header and library agree"
+    );
+    let other = ours + 1;
+    let include = lib_dir().join("c-abi-tests/other-abi");
+    std::fs::create_dir_all(&include).unwrap();
+    std::fs::write(
+        include.join("constellation.h"),
+        header.replace(&define, &format!("#define CST_ABI_VERSION {other}\n")),
+    )
+    .unwrap();
+    for name in ["devices", "smoke", "fault"] {
+        let (status, stdout, stderr) =
+            build_and_run_with(name, &include, &format!("{name}-other-abi"));
+        assert_eq!(status.code(), Some(3), "{name}: {status}");
+        assert!(
+            stderr.contains(&format!("ABI {other}, library has ABI {ours}")),
+            "{name}: {stderr}"
+        );
+        assert_eq!(stdout, "", "{name} went on after the mismatch");
+    }
 }

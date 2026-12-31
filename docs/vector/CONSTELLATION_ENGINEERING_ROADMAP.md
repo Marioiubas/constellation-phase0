@@ -53,7 +53,9 @@ repository's own evidence and corrects or qualifies three points.
      It is a strong pilot signal, not an established effect size.
    - "Best" meant the fastest of at most four placements (all-GPU, all-CPU and the two planners'
      choices), and the cost model kept learning during the run. True regret could be higher.
-     `results_runtime/placement_oracle_m4/PROTOCOL.md` registers a test against every placement.
+   - A test against every placement ran on 2026-12-29 (`results_runtime/placement_oracle_m4/`). Whether
+     four candidates were enough is **inconclusive**, and its regret figures are **not usable**: 95.3% of
+     labels were as intended, and 99% was required.
 2. **The controlled estimator study supports the same direction under a pre-registered protocol.**
    - Source: `results_runtime/estimators_m4/`.
    - Pooled estimators had 22–39% placement regret; clock-state-conditional ones had 0.8–3%.
@@ -67,11 +69,21 @@ repository's own evidence and corrects or qualifies three points.
      `cooling`/`cold`.
    - One group labelled warm ran at the cold time.
    - Any milestone that relies on state-aware placement inherits this open problem (§4, C1-R1).
+4. **A correct label may still not give the speed, even on a quiet host.**
+   - Source: `results_runtime/placement_oracle_m4/README.md` (descriptive); also visible in pass 6.
+   - A CPU labelled `cold` ran about four times faster than cold when only the GPU had been heated.
+   - **Confirmed for the CPU by a registered test** (`results_runtime/clock_coupling_m4/`, 2026-12-29): 0.17
+     of its cold time, explained by GPU activity. One clock state is not enough for the CPU on this chip.
+   - The GPU half of that test was not measured, because too many labels failed.
 
 **Accepted as an engineering principle** (pending review): most of the measured benefit came
 from choosing the right single device, not from splitting work. A split was admitted 2 of 280
 times. The one split that measured fastest was declined by the conservative rule, a missed 17%
 gain rather than a harmful offload.
+
+**This principle is weaker since 2026-12-29** (`results_runtime/placement_oracle_m4/`, descriptive). On
+graphs with several matrix products, some splits beat the best single device by 11–57% and were not
+chosen, and one admitted split was harmful.
 
 ## 2. Target architecture (v1.0) mapped to what exists
 The seven layers are labels for responsibilities. Most of them exist as v0.1 modules and should
@@ -124,7 +136,7 @@ Every milestone below states six things:
 | 2 | X1–X5 in order | X1 pilot done (`results_runtime/x1_m4/`); X2 done (`CPU_WORK_SPLIT_M4.md`); X3–X5 need the Windows PC (`X3_X5_WINDOWS_RUNBOOK.md`) |
 | 3 | A1–A14 reviewer package | `REVIEWER_PACKAGE_V0_1.md` |
 | 4 | Measurement protocol and VC0–VC3 definitions | `VECTOR_COMPUTE_PROTOCOL.md` (thresholds proposed, not ruled) |
-| 5 | Windows PC inventory without changing drivers, firmware or clocks | Runbook step 1; needs the owner at the PC |
+| 5 | Windows PC inventory without changing drivers, firmware or clocks | Runbook step 0; needs the owner at the PC |
 | 6 | CUDA first light on the GTX 1080 | X3; needs authorized hardware access |
 | 7 | Host↔device transfer curves; discrete placement | X4, X5 |
 | 8 | Calibration mispredictions and estimator alternatives | Estimator study done (`estimators_m4/`). Interval estimates need a pre-registered addendum. Label reliability under load is open |
@@ -178,11 +190,13 @@ lifted.
       warm.
     - Candidate tracker changes for ADR-03: a longer GPU `settle`, idle measured from device
       timestamps, and heating to a busy-time target. Each needs its own pre-registered test.
-    - First test of those variants (`results_runtime/tracker_variants_m4/`): **inconclusive**,
-      because another project's build ran concurrently in 6 of 8 runs. The pre-registered
-      outputs were a candidate `settle` of 10 ms (resting on one run) and "no effect" for
-      busy-target heating (the control already ran fast). It needs a clean rerun with a
-      quiet-machine gate.
+    - Test of two of those variants (`results_runtime/tracker_variants_m4/`). The first run was
+      contaminated. The rerun of 2026-12-28 is valid:
+      - **`settle`:** the candidate is 10 ms. It removes the false `cooling` labels on fast
+        samples, but 22–29% of samples keep a `cold` label. Its cost is unmeasured.
+      - **Busy-target heating: no effect** on speed. It removes the `cold` labels, but a fifth of
+        the samples are then slow and mostly labelled `warm`.
+      - Neither makes labels trustworthy on a saturated host. C1-R1 stays open.
   - the CPU-load level at which labels fail.
   - Until then, state-conditional placement should be considered valid only on an unsaturated
     host.
@@ -366,6 +380,7 @@ lifted.
 2. **VC0–VC3:** the reviewer rules on the definitions and proposed thresholds in
    `VECTOR_COMPUTE_PROTOCOL.md`.
 3. **Clean export pair:** the owner schedules a pair of exports on an idle M4 (about 9 minutes)
-   to settle C1-R1.
+   to settle C1-R1. Taken on 2026-12-28 (`results_runtime/idle_pair_m4/`), but both exports broke the
+   idle rule, very likely through their own work. The reviewer's ruling on that rule comes first.
 4. **X3–X5:** the owner schedules access to the Windows PC.
 5. **ADRs:** confirm that C1 ADRs should be written now, as documents only.

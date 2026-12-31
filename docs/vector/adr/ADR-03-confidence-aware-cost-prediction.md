@@ -41,6 +41,20 @@ lower bound on the gain computed?
    which may be the reason *(hypothesis)*.
 7. **Metal's warm labels fail when the host CPU is saturated.** 26–50% of warm-pass samples lost
    their label (`results_runtime/label_load_m4/`). This is open problem C1-R1.
+8. **One device's state changes the other's speed.** With only the GPU heated, the CPU was labelled `cold`
+   but ran in 0.26 of its cold time (median of 12 graphs, 0.20–0.43). With both heated, the GPU took 1.3
+   to 3.5 times longer than when heated alone (`results_runtime/placement_oracle_m4/`; descriptive, not
+   registered).
+   - **Registered test (2026-12-29, `results_runtime/clock_coupling_m4/`):** confirmed for the CPU, at 0.17
+     of its cold time for both ops. GPU activity is sufficient for it; the host work beside it is not. A
+     `warm` CPU was not affected.
+   - **The GPU half was not measured,** because its labels failed. Afterwards it was seen that they came
+     out backwards when both devices were loaded: slow GPUs were labelled `warm`, because the tracker adds
+     up busy time. After such a load `matmul` ran at idle speed, but `add` mostly did not. A label that uses
+     speed instead has a registered protocol and no result yet: two attempts are void (`results_runtime/speed_label_m4/README.md`).
+9. **The v0.1 bound admitted a losing split.** `mm2_128` with a `cold` CPU was split in 26 of 26 plans and
+   took 27–63% longer than all-CPU. In 5 of 48 cases a clearly faster split was not chosen (same source,
+   descriptive).
 
 ## Proposed decision
 1. **Keep the state-conditional size tables and the current centre.** Nothing measured supports
@@ -98,10 +112,11 @@ Fixed in a pre-registered protocol before any data, against the v0.1 rule on the
 ## What has to be settled first
 | Open point | Settled by |
 |---|---|
-| Can the tracker's labels be fixed (`settle`, busy-time heating)? | `tracker_variants_m4` rerun; one attempt left |
+| Can the tracker's labels be fixed (`settle`, busy-time heating)? | Not by these two (`tracker_variants_m4`, rerun of 2026-12-28). `settle` 10 ms removes false `cooling` labels only. Busy-time heating gives `warm` labels on samples of which a fifth are slow. Point 4 of the decision is still needed |
 | At what CPU load do labels fail? | Not planned yet |
-| Is pass 6's regret real, or an effect of comparing at most four placements? | `placement_oracle_m4` Q1 and Q2; registered, not run |
-| Do errors shared by a device really cancel? | Partly: `placement_oracle_m4` records every placement's prediction beside its time, on the M4 |
+| Is pass 6's regret real, or an effect of comparing at most four placements? | **Still open.** `placement_oracle_m4` ran on 2026-12-29: Q1 inconclusive, Q2 not usable |
+| Is one clock state per device enough (evidence 8)? | **Not for the CPU on the M4; not measured for the GPU** (`clock_coupling_m4`, 2026-12-29). Points 1 and 2 of the decision assume that it is, so they need revising: a `cold` CPU would at least need to know whether the GPU was just busy |
+| Do errors shared by a device really cancel? | Not analysed yet. `placement_oracle_m4` has every placement's prediction beside its time, on the M4 |
 | Does any of this hold on a discrete GPU? | X3–X5 on the Windows PC |
 
 ## Questions for the reviewer

@@ -1,0 +1,33 @@
+gate passed after 0 s
+== start 01:03:34 load: { 1.74 1.91 2.07 }
+   6.1 WindowServer
+   5.2 other
+   3.6 other
+   3.4 other
+   1.4 other
+   1.4 other
+   0.9 other
+  38.5 sum
+calibrated in 382 s
+stage 1 rep 0: 1039 s
+stage 1 rep 1: 1697 s
+stage 1 rep 2: 2355 s
+stage 2 rep 0: 2554 s
+stage 2 rep 1: 2753 s
+stage 2 rep 2: 2952 s
+stage 2 rep 3: 3150 s
+stage 2 rep 4: 3349 s
+stage 2 rep 5: 3548 s
+stage 2 rep 6: 3747 s
+stage 2 rep 7: 3946 s
+stage 2 rep 8: 4145 s
+stage 2 rep 9: 4344 s
+== end 02:16:02 load: { 4.46 4.40 4.59 }
+   2.6 WindowServer
+   1.8 other
+   1.8 other
+   1.2 other
+   0.4 other
+   0.2 other
+   0.1 other
+  14.2 sum

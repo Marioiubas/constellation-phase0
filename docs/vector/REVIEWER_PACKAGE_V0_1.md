@@ -11,8 +11,15 @@ human sign-off.
 | Repository | `constellation-phase0`, branch `runtime-rust` (public) |
 | Code and evidence revision | `b1eff5f822cb66253142dfd3a822c4356820523b` |
 | Phase 0 base (frozen) | `e17169a` (`main`, unchanged) |
-| Documents-only commits after it | This package and its companions (`docs/vector/*.md`). Verify that they touch no code: `git diff --stat b1eff5f HEAD -- crates python scripts include examples` must print nothing |
+| Documents-only commits after it | This package and its companions (`docs/vector/*.md`). This stopped being true later on 2026-12-20: see "Code after the pin" below |
 | Tags | None. Release tags are not authorized |
+
+**Code after the pin (added 2026-12-25).** Bug fixes and measurement tools were committed after
+`b1eff5f`, so the head is no longer the reviewed code. List them with
+`git log --oneline b1eff5f..HEAD -- crates python scripts include examples`. The main ones are
+`e8bcb74`, `b6a04a3`, `3b678be` and `facb0dd`. The review target has **not** been moved: whether to
+review the pin or the head is for the owner and the reviewer to decide. The current inventory is
+[V0_RECONCILIATION.md](V0_RECONCILIATION.md).
 
 The branch also holds local-only backup refs (`backup/runtime-rust-prescrub`, `refs/original`)
 from the commit-message scrub. They were never pushed, and they are not part of the review.
@@ -80,6 +87,14 @@ measured by the author's agent, and none has been independently reproduced.
 | Capability export, 2 runs | `computemesh_export_m4/` | `0d22ada`, `b1eff5f` | physical-pilot | Run-to-run spread; **labels unreliable under load** (negative) | Second run under load 1.9 → 12.9 |
 | CodeProof gate compatibility | `codeproof_gate_v0.36.0/` | `90ba1a5`, `b1eff5f` | tool test | Gate v0.36.0 evaluates the reports; both real exports → block | Reports unsealed; policy digest not pinned |
 
+Studies added after the pin, with their own READMEs: `label_load_m4/` (labels fail on a saturated
+host), `gap_probe_m4/` (mixed), `tracker_variants_m4/` (first run contaminated, two rerun attempts
+invalid, the third valid: `settle` candidate 10 ms, busy-target heating no effect),
+`idle_pair_m4/` (both exports broke the idle rule; warm Metal differed by 25%),
+`placement_oracle_m4/` (every placement of 12 small graphs: Q1 inconclusive, Q2 not usable, Q3 pass; a
+"cold" CPU ran at warm speed when the GPU was busy),
+`clock_coupling_m4/` (registered test of that: confirmed for the CPU, not measured for the GPU).
+
 ## 5. Questions the reviewer is asked to rule on
 1. **A1–A14:** whether each criterion is met as stated, and whether any STATUS claim
    overstates its evidence.
@@ -89,7 +104,7 @@ measured by the author's agent, and none has been independently reproduced.
    any "physical-pilot" result may be cited as more than a pilot.
 4. **Freeze:** whether the evidence justifies lifting the v0.1 freeze for v0.2 (roadmap §4),
    or which experiments must come first. The author's recommendation is that it does not,
-   until X3–X5 and the idle export pair (C1-R1) exist.
+   until X3–X5 and an export pair inside the idle rule (C1-R1) exist.
 5. **Interfaces:** whether the capability export (`COMPUTEMESH_EXPORT.md`) and the interface
    drafts (`interfaces/`) are acceptable as proposals to their owning projects.
 
@@ -98,12 +113,14 @@ measured by the author's agent, and none has been independently reproduced.
 - No discrete GPU, no PCIe transfer and no multi-GPU result exists.
 - **Clock-state labels (C1-R1):**
   - They are reliable at low load and under GPU-only load.
-  - Metal warm labels are unreliable when the host CPU is saturated (`label_load_m4/`).
+  - Metal warm labels are unreliable when the host CPU is saturated (`label_load_m4/`). The two
+    fixes tested do not solve this (`tracker_variants_m4/`).
   - These results were added after the review revision `b1eff5f`. They are data and
     documentation only: no code changed.
 - **Confidence intervals:**
-  - Only the estimator study has them, from a pre-registered addendum (`estimators_m4/ci.json`).
-  - No other compute result has an interval.
+  - Up to the pin, only the estimator study has them, from a pre-registered addendum
+    (`estimators_m4/ci.json`).
+  - Of the later studies, `idle_pair_m4/`, `placement_oracle_m4/` and `clock_coupling_m4/` have them.
 - Graphics G1/G2 are not passed. Nothing in this package bears on them.
 
 **Latest `check_all.sh` on the review revision** (author's run, 2026-12-20, M4, load average

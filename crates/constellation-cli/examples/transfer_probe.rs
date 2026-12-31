@@ -7,7 +7,8 @@
 //! is NOT the raw pinned `cudaMemcpy` peak; on Apple unified memory it is a
 //! copy within one memory. Compare against the link's negotiated
 //! generation/width from `scripts/vector/windows_fingerprint.ps1` taken
-//! under load.
+//! under load. The raw driver arms (pinned and pageable, no runtime) are in
+//! `crates/constellation-cuda/examples/pinned_probe.rs`.
 //!
 //! cargo run --release -p constellation-cli --example transfer_probe
 //! Env: BACKENDS (e.g. "cuda" or "metal"; default all GPUs), REPS (9),
@@ -15,6 +16,7 @@
 //! Output: JSON lines on stdout (one per sample), a summary on stderr.
 
 use constellation_core::{BackendKind, Result, Runtime, RuntimeConfig};
+use constellation_ffi::context::parse_backends;
 use std::time::{Duration, Instant};
 
 fn env(k: &str, d: u64) -> u64 {
@@ -25,19 +27,11 @@ fn env(k: &str, d: u64) -> u64 {
 }
 
 fn main() -> Result<()> {
-    let only = std::env::var("BACKENDS").ok().map(|s| {
-        s.split(',')
-            .filter_map(|b| match b.trim() {
-                "cuda" => Some(BackendKind::Cuda),
-                "metal" => Some(BackendKind::Metal),
-                "hip" => Some(BackendKind::Hip),
-                "vulkan" => Some(BackendKind::Vulkan),
-                "d3d12" => Some(BackendKind::D3d12),
-                "level-zero" | "level_zero" => Some(BackendKind::LevelZero),
-                _ => None,
-            })
-            .collect::<Vec<_>>()
-    });
+    // A misspelt name is an error, not an empty selection.
+    let only = match std::env::var("BACKENDS") {
+        Ok(s) => parse_backends(&s)?,
+        Err(_) => None,
+    };
     let rt = Runtime::new(
         &constellation_ffi::default_registry(),
         RuntimeConfig {

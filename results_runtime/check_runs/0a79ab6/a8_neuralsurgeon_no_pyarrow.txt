@@ -1,0 +1,74 @@
+.sF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_torch_offload_logs_into_session _____________________
+
+rt = Runtime([0:Apple M4(metal), 1:Apple M4(cpu), 2:slow(cpu), 3:slower(cpu)])
+tmp_path = PosixPath('<repo>_tmp/pytest-of-user/pytest-2/test_torch_offload_logs_into_s0')
+
+    def test_torch_offload_logs_into_session(rt, tmp_path):
+        torch = _need("torch")
+>       ns = _need("neuralsurgeon")
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+python/tests/test_neuralsurgeon.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python/tests/test_neuralsurgeon.py:37: in _need
+    return importlib.import_module(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:759: in exec_module
+    ???
+<frozen importlib._bootstrap>:491: in _call_with_frames_removed
+    ???
+<neuralsurgeon>/src/neuralsurgeon/__init__.py:9: in <module>
+    from . import analysis, surgery, tune
+<neuralsurgeon>/src/neuralsurgeon/analysis.py:14: in <module>
+    from .store import Run, atomic_write
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Run store: an append-only directory of Parquet and JSON files.
+    
+    Layout of a run directory::
+    
+        meta.json         run name, creation time, config, model summary
+        tensors.json      [{id, name, kind, module, module_type, order, shape}]
+        stats/*.parquet   long format: step, tensor, <one column per stat>
+        hist/*.parquet    step, tensor, counts (list<float32>), sampled steps only
+        scalars/*.parquet step, key, value (loss, lr, user-logged values)
+        events.jsonl      discrete events (mode problems, uncleared grads, ...)
+        findings.json     output of the diagnosis engine
+    
+    The format is documented in docs/FORMAT.md so other tools can read or write it.
+    """
+    
+    from __future__ import annotations
+    
+    import json
+    import os
+    import queue
+    import threading
+    import time
+    import warnings
+    from dataclasses import dataclass, field
+    from pathlib import Path
+    from typing import Any
+    
+    import numpy as np
+>   import pyarrow as pa
+E   ModuleNotFoundError: No module named 'pyarrow'
+
+<neuralsurgeon>/src/neuralsurgeon/store.py:29: ModuleNotFoundError
+=========================== short test summary info ============================
+SKIPPED [1] python/tests/test_neuralsurgeon.py:26: torch and neuralsurgeon are installed
+1 failed, 1 passed, 1 skipped in 9.44s
+exit 1

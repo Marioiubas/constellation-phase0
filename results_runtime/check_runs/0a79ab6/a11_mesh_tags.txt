@@ -1,0 +1,4 @@
+tags: metal,constellation,cst-cpu,cst-metal,cst-hetero
+gpu 0: Apple M4 kind=metal vram_mb=0 uuid=000000010000050e
+cmesh worker --tag metal --tag constellation --tag cst-cpu --tag cst-metal --tag cst-hetero
+exit 0
