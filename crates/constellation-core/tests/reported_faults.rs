@@ -213,6 +213,24 @@ fn memory_is_kept_while_waits_fail() {
     assert_eq!(dev.live.load(Ordering::SeqCst), 0, "buffers still held");
 }
 
+/// Out of memory from `wait` itself is a device fault on restore too.
+#[test]
+fn restore_says_that_old_work_cannot_be_waited_for() {
+    let dev = Scripted::new(0, u32::MAX, 0);
+    let rt = with_cpu(&dev);
+    let g = chain();
+    rt.run_with(&g, &inputs_for(&g), &pinned_to_dev0(&g))
+        .unwrap();
+    let e = rt.restore(DeviceId(0)).unwrap_err();
+    assert!(matches!(e, Error::OutOfMemory { .. }), "{e}");
+    assert_eq!(rt.quarantined(), vec![DeviceId(0)]);
+    assert!(dev.live.load(Ordering::SeqCst) > 0, "freed under a launch");
+    dev.lost_waits.store(0, Ordering::SeqCst);
+    rt.restore(DeviceId(0)).unwrap();
+    assert_eq!(rt.quarantined(), vec![]);
+    assert_eq!(dev.live.load(Ordering::SeqCst), 0, "buffers still held");
+}
+
 #[test]
 fn a_device_fault_after_out_of_memory_quarantines_and_is_named() {
     let dev = Scripted::new(1, 0, 1);
@@ -227,7 +245,8 @@ fn a_device_fault_after_out_of_memory_quarantines_and_is_named() {
     assert!(f.sticky && f.error.contains("lost while freeing"), "{f:?}");
 }
 
-/// `free` fails when the attempt ends, when the run ends and on restore.
+/// `free` fails when the attempt ends, when the run ends and on restore,
+/// which says so.
 #[test]
 fn a_free_that_keeps_failing_is_tried_again() {
     let dev = Scripted::new(0, 0, 3);
@@ -237,7 +256,7 @@ fn a_free_that_keeps_failing_is_tried_again() {
     rt.run_with(&g, &inputs, &pinned_to_dev0(&g)).unwrap();
     let held = dev.live.load(Ordering::SeqCst);
     assert!(held > 0);
-    rt.restore(DeviceId(0)).unwrap();
+    rt.restore(DeviceId(0)).unwrap_err();
     assert_eq!(dev.live.load(Ordering::SeqCst), held);
     rt.run(&g, &inputs).unwrap();
     assert_eq!(dev.live.load(Ordering::SeqCst), 0, "buffers still held");

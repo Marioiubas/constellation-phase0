@@ -221,11 +221,14 @@ impl Completion {
 ///   outstanding: at the end of the same run if nothing was in flight or all
 ///   of it came back, else in a later run or on restore. `abandon` is called
 ///   for every ticket given up on.
-/// * An error of `wait` itself, or an `is_device_fault()` error of `free`,
-///   says that the memory may still be in use: the executor keeps the buffer
-///   and calls again later. `wait` should not return `OutOfMemory`; the
-///   executor takes it for a device fault. A launch that ran out of memory
-///   is a completion with status `Failed(OutOfMemory)`.
+/// * An `is_device_fault()` error (device error or timeout) or an
+///   `OutOfMemory`, from `wait` itself or from `free`, says that the memory
+///   may still be in use: the executor keeps the buffer and calls again
+///   later. Any other error says that the ticket or buffer is unknown: the
+///   executor forgets it, and frees the memory an unknown ticket could use.
+/// * `wait` should not return `OutOfMemory`; the executor takes it for a
+///   device fault. A launch that ran out of memory is a completion with
+///   status `Failed(OutOfMemory)`.
 pub trait Device: Send + Sync {
     fn info(&self) -> &DeviceInfo;
 

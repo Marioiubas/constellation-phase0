@@ -182,6 +182,11 @@ impl Runtime {
     /// Lift a device's quarantine (operator action / successful re-probe).
     /// Its generation is NOT rolled back, so late completions from the
     /// failed generation stay stale.
+    ///
+    /// Memory that earlier work left behind is freed first. If the device
+    /// fails at that, it is back in quarantine and its error is returned;
+    /// calling again is safe. Another device that fails meanwhile is
+    /// quarantined as well, which only [`Runtime::quarantined`] shows.
     pub fn restore(&self, device: DeviceId) -> Result<()> {
         if self.device(device).is_none() {
             return Err(Error::InvalidArgument(format!("unknown device {device}")));
@@ -190,8 +195,11 @@ impl Runtime {
         exec.guard.restore(device);
         // Free buffers whose abandoned work has come back since.
         let t = exec.config.drain_timeout;
-        exec.reclaim(t);
-        Ok(())
+        let (_, late) = exec.clear_up(t);
+        match late.into_iter().find(|(f, _)| f.device == device) {
+            Some((_, e)) => Err(e),
+            None => Ok(()),
+        }
     }
 
     /// Check a completion against the runtime's own generation guard

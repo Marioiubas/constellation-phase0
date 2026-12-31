@@ -371,7 +371,30 @@ and compares against the reference; disabling the fence wait makes it fail.
   The outputs are complete by then, so the run still succeeds. That buffer
   and the device's remaining ones stay on the deferred list and are tried
   again at the end of the run, at the start of the next one and on restore.
-  Calibration has no such list: it reports the device as failed and
+* A device can fail again at one of those later tries, or at a later `wait`
+  for its abandoned work. Unless it is in quarantine already, that
+  quarantines it, and it is reported:
+  - On restore: `restore` returns the error of the device it was asked
+    about, which is back in quarantine. Calling it again is safe. Another
+    device that fails meanwhile is quarantined too; only `quarantined()`
+    shows that.
+  - At the start of a run: as a `FaultEvent` with an empty `reexecuted`,
+    also for a device outside `RunOptions::devices`. If the plan uses the
+    device, the graph is planned again without it, as after a fault in the
+    run (pins are dropped). That does not count as a recovery. With no other
+    device the run ends with `NoDevices`, which names the error.
+  - At the end of a run: as a `FaultEvent`. If the run already has an
+    out-of-memory event for the device, that event names the device fault.
+  A run that itself fails returns no report, so then only `quarantined()`
+  shows it.
+* Two things are not a new failure. A `Timeout` of abandoned work only says
+  that it is not back yet; otherwise a device with one lost launch could
+  never be restored. A late completion belongs to a retired generation and
+  is dropped whatever its status.
+* `OutOfMemory` from `free` keeps the buffer for a later try. During an
+  attempt it is reported like any other out-of-memory; at the later tries
+  nobody is told.
+* Calibration has no such list: it reports the device as failed and
   quarantines it, and what was not freed is leaked.
 * A resident copy is valid only after its producer's completion was
   checked and Ok. A failed completion (sticky or OOM) invalidates the

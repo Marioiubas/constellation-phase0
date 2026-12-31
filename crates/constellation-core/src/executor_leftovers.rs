@@ -4,8 +4,9 @@
 //! across runs and retried at the start of every run and on restore, so a
 //! hung device's buffers are freed once its work finally comes back.
 
-use super::run::may_hold_memory;
+use super::run::{late_wait_failed, may_hold_memory};
 use crate::device::Device;
+use crate::error::Error;
 use crate::types::{BufferHandle, DeviceId, Ticket};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -36,8 +37,11 @@ impl Leftovers {
     /// times out or reports a device fault stays outstanding. Then free
     /// the deferred buffers of every device with nothing outstanding; one
     /// whose `free` fails on the device stays deferred, with that device's
-    /// later ones. Returns the number of buffers freed.
-    pub fn retry(&mut self, timeout: Duration) -> usize {
+    /// later ones. Returns the number of buffers freed, and each device that
+    /// failed meanwhile with its error. Work that is merely not back yet is
+    /// no failure, and neither is a `free` that is out of memory.
+    pub fn retry(&mut self, timeout: Duration) -> (usize, Vec<(DeviceId, Error)>) {
+        let mut failed = Vec::new();
         let mut outstanding: BTreeSet<DeviceId> = BTreeSet::new();
         let abandoned = std::mem::take(&mut self.abandoned);
         for (dev, d, t) in abandoned {
@@ -52,6 +56,9 @@ impl Leftovers {
             {
                 outstanding.insert(d);
                 self.abandoned.push((dev, d, t));
+                if late_wait_failed(&e) {
+                    failed.push((d, e));
+                }
             }
         }
         let mut freed = 0;
@@ -66,11 +73,14 @@ impl Leftovers {
                 Err(e) if may_hold_memory(&e) => {
                     outstanding.insert(d);
                     self.deferred.push((dev, d, b));
+                    if e.is_device_fault() {
+                        failed.push((d, e));
+                    }
                 }
                 // Unknown buffer: nothing left to free.
                 Err(_) => {}
             }
         }
-        freed
+        (freed, failed)
     }
 }

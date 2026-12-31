@@ -33,7 +33,9 @@
 //!   = false`), however often it happens. Only when `wait` itself returns
 //!   it, so that the launch's state is unknown, is it a device fault.
 //! * A device fault from `free` quarantines the device; the buffer is kept
-//!   and freed later.
+//!   and freed later. The same holds while work left over from earlier is
+//!   cleared up: at the end of a run, at the start of the next one (which is
+//!   then planned again without the device) and on restore.
 //! * Before returning (success or error), drain abandoned tickets with
 //!   `wait(t, config.drain_timeout)`; pass each late completion through
 //!   `guard.check`; count `StaleGeneration` in `stale_rejected`. Late
@@ -187,6 +189,8 @@ pub struct FaultEvent {
     pub new_generation: Generation,
     pub error: String,
     /// Nodes (original-graph ids) re-executed on the remaining devices.
+    /// Empty when the device failed before the run began or after its last
+    /// node: nothing had to run again.
     pub reexecuted: Vec<NodeId>,
     /// True when the device was quarantined in the persistent guard
     /// (device fault); false for a per-run exclusion (OOM).
@@ -249,19 +253,27 @@ impl Executor {
 
     /// Retry draining work left over from earlier runs (late completions of
     /// abandoned tickets) and free the buffers it no longer uses. Called at
-    /// the start of every run and by `Runtime::restore`. Returns the number
-    /// of buffers freed.
+    /// the start of every run and by `Runtime::restore`. A device that fails
+    /// meanwhile is quarantined (see `guard`). Returns the number of buffers
+    /// freed.
     pub fn reclaim(&mut self, timeout: Duration) -> usize {
+        self.clear_up(timeout).0
+    }
+
+    /// [`Executor::reclaim`] that also returns the devices it quarantined.
+    pub(crate) fn clear_up(&mut self, timeout: Duration) -> (usize, Vec<(FaultEvent, Error)>) {
         if self.leftovers.is_empty() {
-            return 0;
+            return (0, Vec::new());
         }
-        self.leftovers.retry(timeout)
+        let (freed, failed) = self.leftovers.retry(timeout);
+        (freed, run::quarantine_late(&mut self.guard, failed))
     }
 
     /// Execute `plan`. `devices` are the ONLY slots this run may use (the
     /// runtime passes the usable, non-quarantined, caller-allowed set);
     /// replans after a fault choose among `devices` minus faulted ones.
-    /// `scheduler` is used to replan.
+    /// `scheduler` is used to replan. A device that fails while earlier work
+    /// is cleared up first is reported and not used, even if `plan` does.
     #[allow(clippy::too_many_arguments)]
     pub fn execute(
         &mut self,
@@ -274,7 +286,7 @@ impl Executor {
         memory: &MemoryPlan,
         inputs: &HostTensors,
     ) -> Result<ExecutionResult> {
-        self.reclaim(Duration::from_millis(10));
+        let (_, late) = self.clear_up(Duration::from_millis(10));
         run::execute(
             &self.config,
             &mut self.guard,
@@ -288,6 +300,7 @@ impl Executor {
                 plan,
                 memory,
                 inputs,
+                late: late.into_iter().map(|(event, _)| event).collect(),
             },
         )
     }

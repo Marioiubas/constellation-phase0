@@ -221,7 +221,7 @@ On hardware this Mac lacks:
   salvage reports it, instead of discarding it.
 * Repairs of faults found by external testing with a scripted device on
   Linux (regression tests: `reported_faults` in `constellation-core` and
-  `constellation-computemesh`, plus the `mesh-run` test of the CLI). All of
+  `constellation-computemesh`, `later_faults` in `constellation-core`, plus the `mesh-run` test of the CLI). All of
   it is shown with scripted devices only; no real GPU has produced these
   errors here.
   * T1, documents only: ARCHITECTURE sections 3 and 10 and the `Device`
@@ -242,3 +242,8 @@ On hardware this Mac lacks:
   * T5: a failed attempt could leave the `result.json` of an older success
     in a reused `--out` folder. It is now removed first, a failed write
     leaves no `.tmp` file, and `result.json` is written last.
+  * T6: a device that failed while old work or memory was cleared up (at the
+    end of a run, at the start of the next one, on restore) was reported
+    nowhere and stayed in use. It is now quarantined and reported. `restore`
+    can therefore return a device error, and a run whose only device has
+    just failed ends with `NoDevices`.

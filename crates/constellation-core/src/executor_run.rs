@@ -13,6 +13,7 @@ use crate::error::{Error, Result};
 use crate::graph::Graph;
 use crate::memory::MemoryPlan;
 use crate::registry::DeviceSlot;
+use crate::residual::ResidualMap;
 use crate::scheduler::{Location, Plan, ScheduleMode, Scheduler};
 use crate::topology::Topology;
 use crate::types::{BufferHandle, DeviceId, Generation, NodeId, Seconds, TensorId, Ticket};
@@ -73,6 +74,39 @@ pub(crate) fn wait_fault(d: DeviceId, e: Error) -> Stop {
 /// errors mean that the ticket or buffer is unknown: nothing is left.
 pub(crate) fn may_hold_memory(e: &Error) -> bool {
     e.is_device_fault() || e.is_resource_exhaustion()
+}
+
+/// True when an error of `wait` for ABANDONED work says that the device
+/// failed. A timeout does not: the work is merely not back yet, which is why
+/// it was abandoned. Counting it would keep a device with one lost launch
+/// from ever being restored. `OutOfMemory` does, as in [`wait_fault`].
+pub(crate) fn late_wait_failed(e: &Error) -> bool {
+    may_hold_memory(e) && !matches!(e, Error::Timeout { .. })
+}
+
+/// Quarantine the devices that failed while old work or memory was cleared
+/// up. One that is in quarantine already is left alone: that is no news.
+pub(crate) fn quarantine_late(
+    guard: &mut GenerationGuard,
+    failed: Vec<(DeviceId, Error)>,
+) -> Vec<(FaultEvent, Error)> {
+    let mut news = Vec::new();
+    for (device, error) in failed {
+        if guard.is_quarantined(device) {
+            continue;
+        }
+        let (old_generation, new_generation) = guard.quarantine(device);
+        let event = FaultEvent {
+            device,
+            old_generation,
+            new_generation,
+            error: error.to_string(),
+            reexecuted: Vec::new(),
+            sticky: true,
+        };
+        news.push((event, error));
+    }
+    news
 }
 
 #[derive(Debug, Default, Clone)]
@@ -215,6 +249,9 @@ pub(crate) struct Args<'a> {
     pub plan: Plan,
     pub memory: &'a MemoryPlan,
     pub inputs: &'a HostTensors,
+    /// Devices that failed while earlier work was cleared up, just before
+    /// this run. They are in quarantine and the run must not use them.
+    pub late: Vec<FaultEvent>,
 }
 
 pub(crate) fn execute(
@@ -269,14 +306,14 @@ pub(crate) fn execute(
         nodes: Vec::new(),
         transfers: Vec::new(),
         devices: Vec::new(),
-        faults: Vec::new(),
+        faults: a.late,
         stale_rejected: 0,
         abandoned: 0,
         peak_bytes: a.memory.peak_bytes(),
         naive_bytes: a.memory.naive_bytes(),
     };
     let outcome = run_loop(&mut ctx, a.scheduler, graph, a.plan, a.memory, &mut report);
-    drain(&mut ctx, leftovers);
+    drain(&mut ctx, leftovers, &mut report);
     report.wall_time = t0.elapsed().as_secs_f64();
     report.stale_rejected = ctx.stale_rejected;
     report.abandoned = ctx.abandoned.len() as u32;
@@ -327,8 +364,16 @@ fn run_loop(
     let ident_t: Vec<TensorId> = original.tensors.iter().map(|t| t.id).collect();
     let ident_n: Vec<NodeId> = original.nodes.iter().map(|n| n.id).collect();
     let mut owned: Option<Residual> = None;
-    let mut excluded: BTreeSet<DeviceId> = BTreeSet::new();
     let mut recoveries = 0u32;
+    // Devices that failed before the run began. If the plan uses one, plan
+    // again without it. Nothing has run yet, so this is not a recovery.
+    let mut excluded: BTreeSet<DeviceId> = report.faults.iter().map(|f| f.device).collect();
+    let used = plan.devices_used();
+    if let Some(f) = report.faults.iter().find(|f| used.contains(&f.device)) {
+        let why = f.error.clone();
+        let rest = original.residual(&ctx.host.keys().copied().collect())?;
+        owned = Some(plan_rest(ctx, sched, rest, &excluded, report, why)?);
+    }
     loop {
         let mut attempt = match &owned {
             None => Attempt::new(original, &plan, memory, ident_t.clone(), ident_n.clone(), 0),
@@ -379,32 +424,46 @@ fn run_loop(
         if rg.nodes.is_empty() {
             return Ok(());
         }
-        let remaining: Vec<DeviceId> = ctx
-            .devices
-            .keys()
-            .copied()
-            .filter(|d| !excluded.contains(d))
-            .collect();
-        if remaining.is_empty() {
-            return Err(Error::NoDevices(format!(
-                "every usable device faulted: {}",
-                first_err.map(|e| e.to_string()).unwrap_or_default()
-            )));
-        }
-        let (p, m) = replan(sched, &rg, ctx.topo, &*ctx.cost, &remaining)?;
-        report.replans.push(p.clone());
-        report.replan_maps.push(map.clone());
-        let mut ot = vec![TensorId(0); rg.tensors.len()];
-        for (o, r) in &map.tensor {
-            ot[r.0 as usize] = *o;
-        }
-        let on: Vec<NodeId> = rg
-            .nodes
-            .iter()
-            .map(|n| map.original_node(n.id).unwrap_or(n.id))
-            .collect();
-        owned = Some((rg, p, m, ot, on));
+        let why = first_err.map(|e| e.to_string()).unwrap_or_default();
+        owned = Some(plan_rest(ctx, sched, (rg, map), &excluded, report, why)?);
     }
+}
+
+/// Plan the residual graph over the devices of this run that are not
+/// `excluded`, and note the new plan in the report. `why` is the error that
+/// made it necessary.
+fn plan_rest(
+    ctx: &Ctx,
+    sched: &mut Scheduler,
+    (rg, map): (Graph, ResidualMap),
+    excluded: &BTreeSet<DeviceId>,
+    report: &mut ExecutionReport,
+    why: String,
+) -> Result<Residual> {
+    let remaining: Vec<DeviceId> = ctx
+        .devices
+        .keys()
+        .copied()
+        .filter(|d| !excluded.contains(d))
+        .collect();
+    if remaining.is_empty() {
+        return Err(Error::NoDevices(format!(
+            "every usable device faulted: {why}"
+        )));
+    }
+    let (p, m) = replan(sched, &rg, ctx.topo, &*ctx.cost, &remaining)?;
+    let mut ot = vec![TensorId(0); rg.tensors.len()];
+    for (o, r) in &map.tensor {
+        ot[r.0 as usize] = *o;
+    }
+    let on: Vec<NodeId> = rg
+        .nodes
+        .iter()
+        .map(|n| map.original_node(n.id).unwrap_or(n.id))
+        .collect();
+    report.replans.push(p.clone());
+    report.replan_maps.push(map);
+    Ok((rg, p, m, ot, on))
 }
 
 /// Separate device faults from the first fatal error in `stops`.
@@ -469,7 +528,11 @@ fn record_faults(
 /// outstanding and their device's buffers move to `leftovers` (retried at
 /// the next run and on restore) instead of being leaked, and so do a
 /// buffer whose `free` fails on the device and that device's later ones.
-fn drain(ctx: &mut Ctx, leftovers: &mut Leftovers) {
+/// A device that fails here and is not in quarantine yet is quarantined and
+/// reported. If the run has an out-of-memory event for it, that event now
+/// names the device fault.
+fn drain(ctx: &mut Ctx, leftovers: &mut Leftovers, report: &mut ExecutionReport) {
+    let mut failed = Vec::new();
     let mut outstanding: BTreeSet<DeviceId> = BTreeSet::new();
     for (d, t) in ctx.abandoned.clone() {
         let Ok(dev) = ctx.dev(d) else { continue };
@@ -487,6 +550,9 @@ fn drain(ctx: &mut Ctx, leftovers: &mut Leftovers) {
             Err(e) if may_hold_memory(&e) => {
                 outstanding.insert(d);
                 leftovers.abandoned.push((dev, d, t));
+                if late_wait_failed(&e) {
+                    failed.push((d, e));
+                }
             }
             // Unknown ticket: nothing left in flight for it.
             Err(_) => {}
@@ -502,6 +568,21 @@ fn drain(ctx: &mut Ctx, leftovers: &mut Leftovers) {
         {
             outstanding.insert(d);
             leftovers.deferred.push((dev, d, b));
+            if e.is_device_fault() {
+                failed.push((d, e));
+            }
+        }
+    }
+    for (event, _) in quarantine_late(ctx.guard, failed) {
+        match report.faults.iter_mut().find(|f| f.device == event.device) {
+            Some(f) => {
+                let reexecuted = std::mem::take(&mut f.reexecuted);
+                *f = FaultEvent {
+                    reexecuted,
+                    ..event
+                };
+            }
+            None => report.faults.push(event),
         }
     }
 }
