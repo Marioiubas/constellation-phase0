@@ -1,0 +1,65 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "t5-old-result-stays",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "stale",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "task": {}
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "task": {
+        "ready": false
+      }
+    }
+  ],
+  "faults": [],
+  "description": "T5: a task fails before its run in a folder that holds an older result. At 0a79ab6 the old result.json stays and says ok."
+}

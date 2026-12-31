@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "no-fault-crowded",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "busy",
+  "seed": 1,
+  "conditions": {
+    "jitter": 5,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 3,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "c",
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "d",
+          "b"
+        ],
+        "on": [
+          "d2"
+        ]
+      },
+      {
+        "makes": "f",
+        "from": [
+          "c",
+          "e"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "g",
+        "from": [
+          "f",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "h",
+        "from": [
+          "g",
+          "e"
+        ],
+        "on": [
+          "d2"
+        ]
+      },
+      {
+        "makes": "i",
+        "from": [
+          "h",
+          "f"
+        ],
+        "on": [
+          "d0"
+        ]
+      }
+    ],
+    "outputs": [
+      "g",
+      "i"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 200,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [],
+  "description": "No fault: three devices pass results on, and memory is used again within a run."
+}

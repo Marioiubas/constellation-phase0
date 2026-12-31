@@ -1,0 +1,65 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "t1-refused-calculation",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "refused",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "device-error",
+      "device": "d0",
+      "call": "submit"
+    }
+  ],
+  "description": "T1: a device refuses a calculation with nothing else running on it. At 0a79ab6 its memory is freed in the same run, and the documents said never. The repair changed the documents."
+}

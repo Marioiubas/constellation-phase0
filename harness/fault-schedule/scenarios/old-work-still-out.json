@@ -1,0 +1,82 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "old-work-still-out",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "behind",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "restore": {
+        "device": "d0"
+      }
+    },
+    {
+      "at": 200,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "hang",
+      "device": "d0"
+    },
+    {
+      "at": 200,
+      "kind": "device-error",
+      "device": "d0",
+      "call": "submit"
+    }
+  ],
+  "description": "Found by the model: a restored device still has a calculation of an earlier run outstanding when it fails again. The memory of the new run is freed on it in that run. No unfinished work uses that memory, but the documents of f38e3d1 say that a faulted device's memory is freed only when none of its work is outstanding."
+}

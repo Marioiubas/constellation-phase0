@@ -1,0 +1,88 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "hangs-for-ever",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "stuck",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "restore": {
+        "device": "d0"
+      }
+    },
+    {
+      "at": 200,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 300,
+      "node": "n1",
+      "restore": {
+        "device": "d0"
+      }
+    },
+    {
+      "at": 400,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "hang",
+      "device": "d0"
+    }
+  ],
+  "description": "A calculation never comes back. Its memory stays taken, and the device can be restored and used again."
+}

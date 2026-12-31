@@ -1,0 +1,79 @@
+name: fault-schedule
+
+# Fault schedules against the executor of two pinned commits. See harness/fault-schedule/README.md. It says nothing about
+# the commit it runs in, so it runs only when the harness changes.
+on:
+  pull_request:
+    paths:
+      - "harness/fault-schedule/**"
+      - ".github/workflows/fault-schedule.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  RUST: "1.100.1"
+
+jobs:
+  run:
+    name: ${{ matrix.commit }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        commit: [0a79ab6, f38e3d1]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # build.sh takes the pinned commits from the history.
+          fetch-depth: 0
+      - name: Rust
+        run: rustup toolchain install "$RUST" --profile minimal -c clippy -c rustfmt && rustup default "$RUST"
+      - name: Build
+        run: harness/fault-schedule/build.sh ${{ matrix.commit }} "$RUNNER_TEMP/fs"
+      - name: Format and lints
+        working-directory: ${{ runner.temp }}/fs/harness
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/fs/target
+          FEATURES: ${{ matrix.commit == 'f38e3d1' && 'repaired' || '' }}
+        run: |
+          cargo fmt --check
+          cargo clippy --release --locked --features "$FEATURES" -- -D warnings
+      - name: Does the harness notice its own mistakes?
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/fs/target/release/fault-schedule" check --out "$RUNNER_TEMP/check" \
+            harness/fault-schedule/scenarios/*.json | tee "$RUNNER_TEMP/check.txt"
+      - name: Runs
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/fs/target/release/fault-schedule" run --out "$RUNNER_TEMP/runs" --runs 3 \
+            --program "$RUNNER_TEMP/fs/target/release/constellation" \
+            --known harness/fault-schedule/known.json \
+            harness/fault-schedule/scenarios/*.json | tee "$RUNNER_TEMP/runs.txt"
+      - name: Summary
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP"
+          {
+            echo "Implementation tests on one host, at ${{ matrix.commit }}. Nothing here is hardware-validated."
+            for f in check.txt runs.txt; do
+              if [ -f "$f" ]; then printf '\n```\n'; cat "$f"; printf '```\n'; fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: fault-schedule-${{ matrix.commit }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/runs
+            ${{ runner.temp }}/runs.txt
+            ${{ runner.temp }}/check.txt
+            ${{ runner.temp }}/fs/build.json
+          retention-days: 30
+          if-no-files-found: warn

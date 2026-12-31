@@ -1,0 +1,82 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "late-result",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "late",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a",
+          "b"
+        ],
+        "on": [
+          "d0"
+        ]
+      },
+      {
+        "makes": "d",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d1"
+        ]
+      },
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ]
+  },
+  "horizon": 2000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 200,
+      "node": "n1",
+      "restore": {
+        "device": "d0"
+      }
+    },
+    {
+      "at": 300,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "hang",
+      "device": "d0",
+      "waits": 1
+    }
+  ],
+  "description": "A calculation comes back after its device was given up on. Its result is dropped, and its memory is freed."
+}
